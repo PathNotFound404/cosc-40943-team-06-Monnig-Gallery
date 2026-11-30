@@ -36,6 +36,7 @@ _Why this matters more with an agent than it used to: ask an agent to insert a n
 | 10/1/2021 | Alpha 1.0 | Starting Documents | Asa Tuten |
 | 11/17/2021 | Alpha 2.0 | Updating Documents | Aparajita Biswas |
 | 10/22/2026 | 1.0 | Updating Documents | Cody Pinkston |
+| 11/30/2026 | 1.1 | Add enabling feature `FEAT-content-administration` so the `ADM` use case area traces to a feature | Cody Pinkston |
 ---
 
 ## 1. Introduction
@@ -289,6 +290,10 @@ _Guidelines:_
 - `FEAT-find-map`: Interactive map of where meteorites were found, with a heat map if data allows.
 - `FEAT-section-screens`: Detail screens for each gallery section.
 - `FEAT-videos-games`: Gallery videos and games.
+
+#### Enabling
+
+- `FEAT-content-administration`: Gallery administrators keep the meteorite and gallery content current, through an admin portal that edits the same database the app reads (`OI-11`). It serves no business objective directly; it keeps the content the other features show up to date.
 
 
 ### 4.3 MVP Scope

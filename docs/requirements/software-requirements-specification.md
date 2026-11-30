@@ -40,6 +40,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | Date | Version | Description | Author |
 |---|---|---|---|
 | 2026-11-07 | 0.1 | Initial draft from vision and scope, use cases (v2.0), business rules (v0.1), the client interview, and team minutes through 2026-11-06 | Edwin Rodriguez |
+| 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
 
 ---
 
@@ -168,7 +169,7 @@ See [vision-and-scope.md](vision-and-scope.md).
 
 _[Link to [use-cases.md](use-cases.md). Most of your system's behavior is specified there, as use cases, and it does not get restated here.]_
 
-See [use-cases.md](use-cases.md). As of version 2.0 it specifies `UC-PREF-identify-language-preference`, `UC-PREF-customize-visual-preferences`, `UC-DAT-display-database`, `UC-DAT-filter-database`, and `UC-DAT-display-meteorite`. Use cases still to be written, per the team minutes of 2026-11-04 and 2026-11-06: a Settings use case, one general reset use case, text-to-speech (`UC-TTS-read-display-contents` is listed but empty), and the Tour area (room selection). The requirements below that depend on them say so.
+See [use-cases.md](use-cases.md). As of version 2.4 it specifies 26 use cases in five areas: `PREF` (user preferences), `TTS` (text-to-speech), `DAT` (meteorite catalog), `TOUR` (gallery tour), and `ADM` (content administration). Its Use Case List (§3) is the index. Earlier identifiers it replaced: `UC-PREF-identify-language-preference` by `UC-PREF-first-launch-survey`, `UC-DAT-display-database` by `UC-DAT-browse-database`, `UC-DAT-display-meteorite` by `UC-DAT-view-meteorite`, and `UC-TTS-read-display-contents` by `UC-TTS-listen-to-content`.
 
 ### 5.2 Non-use-case functional requirements
 
@@ -186,15 +187,15 @@ _Example: `FR-SAVE-autosave-active`: While a student is editing a weekly activit
 
 _**Every requirement here needs an oracle.** If you cannot say how a tester would tell whether it holds, it is not a requirement yet.]_
 
-#### Meteorite data (lifted from the three `UC-DAT-*` use cases)
+#### Meteorite data (lifted from the `UC-DAT-*` use cases)
 
 - `FR-DATA-load-failure`: If the app cannot retrieve meteorite data, or retrieves only part of what it requested, then the app shall show a message saying the information could not be loaded, offer a way to try again, and keep the rest of the app usable.
-  _Applies to:_ `UC-DAT-display-database` 3a and 4a, `UC-DAT-filter-database` 8a and 9a, `UC-DAT-display-meteorite` 3a and 4a.
+  _Applies to:_ `UC-DAT-browse-database` 3a and 6a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
   _Oracle:_ with the data source unreachable (airplane mode, or a test double that fails or returns a partial result), open each of the three screens. Each shows the message and a retry control, the app does not crash, and Settings still opens.
 - `FR-DATA-missing-field`: If a meteorite record has no value for a field the app displays, then the app shall show "[NOT INDICATED]" in place of that value and show every field that does have a value.
-  _Lifted from_ `UC-DAT-display-meteorite` 4b, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
+  _Lifted from_ `UC-DAT-view-meteorite` 3c, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
   _Oracle:_ load a test record with each displayed field empty in turn.
-- `FR-DATA-no-results`: If no meteorite matches the active filters, then the app shall show "No meteorites match current filters." in place of the list (`UC-DAT-filter-database` 9b).
+- `FR-DATA-no-results`: If no meteorite matches the active filters, then the app shall show "No meteorites match current filters." in place of the list (`UC-DAT-filter-database` 6b).
 
 #### Content ownership
 
@@ -207,7 +208,7 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
 - `FR-PREF-apply-everywhere`: When a visitor confirms a change to language, font size, font style, or light/dark mode, the app shall apply it to every screen, including screens opened afterward, without restarting.
   _Oracle:_ change each preference, then visit every screen in `UI-visitor-views`.
 - `FR-PREF-settings-reachable`: The app shall make Settings reachable in one tap from every main screen (decision, minutes 2026-11-06: preferences live in one Settings tab, not a floating control).
-- `FR-PREF-persist`: When the app is closed and reopened on the same device, the app shall restore the visitor's last confirmed preferences and shall not show the first-launch language screen again. **Conflict to resolve:** `UC-PREF-identify-language-preference` POST-1 says the preference is stored "temporarily" for the session; the 2026-11-02 decision says preferences are set on first launch and kept. Settle in `OI-8`, then fix whichever document is wrong.
+- `FR-PREF-persist`: When the app is closed and reopened on the same device, the app shall restore the visitor's last confirmed preferences and shall not show the first-launch language screen again. Settled in `OI-8` (2026-11-20): preferences are kept across launches. `UC-PREF-first-launch-survey`, which replaced the use case that said otherwise, follows this.
 - `FR-PREF-reset-for-new-visitor`: Where the app runs on a gallery-owned device, when a "new visitor" reset is chosen, the app shall clear all preferences and return to the first-launch language screen (decision, minutes 2026-11-02 and 2026-11-04; the general reset use case is not yet written). Required only if `OI-7` confirms gallery devices.
 
 #### Language
@@ -219,7 +220,7 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
 
 #### Text-to-speech
 
-- `FR-TTS-read-description`: Where text-to-speech is included, when a visitor asks for a meteorite's description to be read aloud, the app shall read it in the selected language, and shall let the visitor stop it. Starting scope per minutes 2026-11-06; `UC-TTS-read-display-contents` is still to be written, and what else must be readable depends on the accessibility standard chosen (`OI-3`).
+- `FR-TTS-read-description`: Where text-to-speech is included, when a visitor asks for a meteorite's description to be read aloud, the app shall read it in the selected language, and shall let the visitor stop it. Starting scope per minutes 2026-11-06; `UC-TTS-listen-to-content` specifies it, and what else must be readable depends on the accessibility standard chosen (`OI-3`).
 - `FR-TTS-stop-on-leave`: When the visitor leaves the screen that is reading aloud, the app shall stop reading.
 
 #### Visit planning
@@ -305,7 +306,7 @@ _[Each entity's fields, with data type, allowed values, defaults, and validation
 | Field | Type | Required | Allowed values / validation | Used by | Glossary |
 |---|---|---|---|---|---|
 | `monnigNumber` | text | Yes | The gallery's catalog number; unique | identity | Monnig # |
-| `meteoriteName` | text | Yes | — | `UC-DAT-display-database` (card), `UC-DAT-display-meteorite` | Meteorite Name |
+| `meteoriteName` | text | Yes | — | `UC-DAT-browse-database` (list item), `UC-DAT-view-meteorite` | Meteorite Name |
 | `class` | enum | No | Iron, Stone, Stony-iron | type filter | Class |
 | `group` | enum | No | Chondrite, Primitive achondrite, Achondrite (per glossary; confirm list) | type filter | Group |
 | `composition` | text | No | Allowed values TBD (`OI-4`) | composition filter | — |
@@ -315,7 +316,7 @@ _[Each entity's fields, with data type, allowed values, defaults, and validation
 | `fall` | boolean | No | Whether the fall was observed | detail | Fall |
 | `onDisplay` | boolean | Yes | Default `false` | on-display filter | — |
 | `description` | long text, per language | No | — | detail, `FR-TTS-read-description` | — |
-| `images` | list of Image | No | Card shows the first image if any (`UC-DAT-display-database` step 6) | card, detail | — |
+| `images` | list of Image | No | List item shows the first image if any (`UC-DAT-browse-database` step 4) | card, detail | — |
 
 Any field with no value is displayed per `FR-DATA-missing-field`.
 
@@ -323,7 +324,7 @@ Any field with no value is displayed per `FR-DATA-missing-field`.
 
 | Field | Type | Allowed values | Default | Source |
 |---|---|---|---|---|
-| `language` | enum | English, Spanish | English | `UC-PREF-identify-language-preference` 1a; `FR-LANG-supported-languages` |
+| `language` | enum | English, Spanish | English | `UC-PREF-first-launch-survey` step 2; `FR-LANG-supported-languages` |
 | `fontSize` | enum | One of four sizes | TBD (`OI-8`) | `UC-PREF-customize-visual-preferences` step 4 |
 | `fontStyle` | enum | One of four styles | TBD (`OI-8`) | `UC-PREF-customize-visual-preferences` step 3 |
 | `colorMode` | enum | Light, Dark | TBD; dark was suggested, not decided (minutes, 2026-11-06) | `UC-PREF-customize-visual-preferences` step 6 |
@@ -354,9 +355,9 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 
 _[The user-facing surfaces, at requirement level: which views exist, standards they must conform to, accessibility requirements. Link to wireframes or prototypes rather than describing pixel layouts.]_
 
-- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch language selection (`UC-PREF-identify-language-preference`); Home; Meteorite Database list (`UC-DAT-display-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-display-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Plan a Visit (`FR-PLAN-contact-link`).
+- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Plan a Visit (`FR-PLAN-contact-link`).
 - `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where tapping a room lists what is in it (decision, minutes 2026-11-04). The Tour use cases that specify it are not yet written; until they are, this requirement is **Proposed**, and whether it ships in 1.0 depends on `OI-1`.
-- `UI-language-picker`: The language choice shall show each language's name, with or without a flag (`UC-PREF-identify-language-preference` step 1). Flags stand for countries rather than languages, so the name is the label that counts.
+- `UI-language-picker`: The language choice shall show each language's name, with or without a flag (`UC-PREF-first-launch-survey` step 2). Flags stand for countries rather than languages, so the name is the label that counts.
 - `UI-branding`: Every view shall follow `CO-monnig-branding`.
 - `UI-accessibility`: Every view shall meet `USE-accessibility-standard`.
 

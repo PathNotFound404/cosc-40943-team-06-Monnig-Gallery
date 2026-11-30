@@ -1,9 +1,9 @@
 # Traceability Matrix
 
-**Project:** _[Your project name]_
-**Team:** _[Team NN]_
+**Project:** Monnig Meteorite Gallery Tour App
+**Team:** 06
 **Version:** 0.1
-**Last checked:** _[YYYY-MM-DD, by whom]_
+**Last checked:** 2026-11-30, drafted and checked by Claude (agent) for Cody Pinkston; every link still needs a human check against the other document
 
 ---
 
@@ -25,12 +25,23 @@ _[Your vision and scope lists product **features** (`FEAT-<slug>`), each a capab
 
 _Features and areas are deliberately many-to-many. A feature that lands on exactly one area is probably too narrow, and a feature that reads "create, edit, and delete X" is a list of use cases wearing a feature's clothes._
 
-_Worked example, from Project Pulse:]_
+_Project Pulse's worked example was removed when this table was filled in.]_
 
 | Feature | Business objectives | Use case areas |
 |---|---|---|
-| `FEAT-performance-tracking` | `BO-PERF-instructor-efficiency`, `BO-PERF-student-participation` | `WAR`, `EVA` |
-| `FEAT-administration` | (enabling, serves no objective directly) | `SEC`, `TEA`, `STU`, `INS`, `ACC`, `RUB` |
+| `FEAT-accessibility-settings` | `BO-accessability`, `BO-language-options` | `PREF` |
+| `FEAT-audio-tts` | `BO-accessability` | `TTS`, `PREF` (captions) |
+| `FEAT-exhibit-content` | `BO-tour`, `BO-display-collection` | `TOUR`, `DAT` (on-display items) |
+| `FEAT-collection-search` | `BO-display-collection` | `DAT` |
+| `FEAT-translation` | `BO-language-options` | `PREF`, `TTS`, `DAT` |
+| `FEAT-section-screens` | `BO-tour` | `TOUR` |
+| `FEAT-scavenger-hunt` | `BO-interactive-components` | (none yet; out of MVP) |
+| `FEAT-quizzes` | `BO-interactive-components` | (none yet; out of MVP) |
+| `FEAT-find-map` | `BO-interactive-components` | (none yet; out of MVP) |
+| `FEAT-videos-games` | `BO-interactive-components` | (none yet; out of MVP) |
+| `FEAT-content-administration` | (enabling, serves no objective directly) | `ADM` |
+
+`BO-store-release` is attached to no feature: it is met by publishing the app, not by a capability a visitor sees.
 
 _[An enabling feature that serves no measurable objective on its own says so, as the second row does. That is different from forgetting to fill the column in.]_
 
@@ -38,6 +49,12 @@ _[An enabling feature that serves no measurable objective on its own says so, as
 
 1. **Every feature has at least one area.** A feature with none means your vision promises something nobody has specified.
 2. **Every area is reached by a feature.** An area no feature points at means you have use cases no stakeholder asked for.
+
+**Check results (2026-11-30).**
+
+1. **Fails for four features, as expected.** `FEAT-scavenger-hunt`, `FEAT-quizzes`, `FEAT-find-map`, and `FEAT-videos-games` have no use cases. All four are out of MVP scope (vision and scope §4.3). `UC-TTS-narrate-activities` narrates their activities, but it belongs to `TTS`, so no area is theirs yet.
+2. **Passes.** `PREF`, `TTS`, `DAT`, `TOUR`, and `ADM` are each reached by at least one feature. `ADM` is reached by `FEAT-content-administration`, added to vision and scope §4.2 on 2026-11-30.
+3. **Related, not a check failure.** Vision and scope §4.3 still lists `FEAT-section-screens` as out of the MVP, but `OI-25` and `OI-32` put section browsing and the gallery map in release 1.0. §4.3 also does not yet say whether `FEAT-content-administration` (the separate admin portal, `OI-11`) is in the MVP.
 
 ---
 
@@ -47,17 +64,32 @@ _[A business rule is a property of your client's business, so it has no implemen
 
 _The **Source** column is duplicated here from `business-rules.md` on purpose, and it is the one exception in this file. It is the column reviewers and clients actually read, and a rule whose source is one click away is a rule nobody checks._
 
-_Worked example, from Project Pulse:]_
+_Project Pulse's worked example was removed when this table was filled in.]_
 
 | Business rule | Source | Enforced by |
 |---|---|---|
-| `BR-evaluation-submission-window` | Not recorded | `UC-EVA-submit-evaluation` step 7 and extension 1b |
-| `BR-section-admin-only` | Not recorded | `UC-RUB-assign-rubric`, `UC-SEC-create-section`, `UC-SEC-edit-section`, `UC-SEC-setup-active-weeks` |
+| `BR-accessibility-standard` | Heather Stepp, interview §2 and §3, 2026-10-30; minutes 2026-11-02 | `UC-PREF-first-launch-survey`, `UC-PREF-customize-visual-preferences`, `UC-PREF-retake-setup-survey`, `UC-PREF-toggle-captions`, `UC-TTS-control-playback`, `UC-TTS-listen-to-content`, `UC-TTS-voice-speed`, `UC-TTS-narrate-activities`, `UC-TTS-play-in-selected-language`, `UC-DAT-browse-database`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `UC-DAT-view-meteorite`, `UC-DAT-save-favorite`, `UC-DAT-view-on-display-items`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-gallery-map`; SRS `USE-accessibility-standard` |
+| `BR-only-admin-can-edit-database` | Minutes 2026-11-02 and 2026-10-21 (team, not yet confirmed by the client) | `UC-DAT-browse-database`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `UC-DAT-view-meteorite`, `UC-DAT-save-favorite`, `UC-DAT-view-on-display-items`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-gallery-map`, `UC-ADM-log-in`, `UC-ADM-update-content`; SRS `FR-CONTENT-visitor-read-only`, `SEC-admin-authenticated` |
+| `BR-permanent-exhibit` | 10/15 kickoff brief (interview §7); minutes 2026-10-21 | `UC-DAT-view-on-display-items`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-gallery-map`, `UC-TOUR-take-self-guided-tour`, `UC-TOUR-view-exhibit`, `UC-ADM-update-content`; SRS `MNT-content-update` |
+| `BR-monnig-branding` | Heather Stepp, interview §9, 2026-10-30 | `UC-PREF-first-launch-survey`, `UC-PREF-customize-visual-preferences`, `UC-PREF-retake-setup-survey`, `UC-ADM-log-in`; SRS `CO-monnig-branding` (and `UI-branding`) |
+| `BR-no-tcu-affiliation` | Heather Stepp, interview §9, 2026-10-30; minutes 2026-11-02 | SRS `CO-monnig-branding`; SRS §11 (app store listings) |
+| `BR-monnig-funds-costs` | Heather Stepp, interview §9, 2026-10-30 | `UC-TTS-listen-to-content`; SRS `CO-client-funded-services` |
+| `BR-group-size-split` | Heather Stepp, interview §7, 2026-10-30; minutes 2026-11-02 | SRS `SCA-group-concurrency` |
+| `BR-no-gallery-photography` | Heather Stepp, interview §5 and §9, 2026-10-30 | SRS `CO-no-in-gallery-photography` |
+| `BR-visitor-survey-data` | Heather Stepp, interview §3 and §9, 2026-10-30; minutes 2026-11-02 | SRS `FR-SURVEY-optional`, SRS §7.3. The survey is not in release 1.0 (`OI-10`), so neither ships in 1.0. |
+| `BR-final-signoff` | Heather Stepp, interview §12, 2026-10-30; minutes 2026-11-02 | SRS §11 (Approval). A release process, not software behavior. |
+| `BR-guided-tour-window` | Heather Stepp, interview §4, 2026-10-30 | None, deliberately (`OI-57`) |
+| `BR-grant-timeline` | Heather Stepp, interview §9, 2026-10-30 | None, deliberately (`OI-58`) |
 
 **Checks.**
 
 1. **Every rule is enforced by something.** A rule with an empty third column is a policy your software ignores. That may be the right answer, and it is only the right answer if you decided it on purpose. Write the decision in `OPEN-ISSUES.md` rather than leaving the cell blank.
 2. **Every requirement that cites a rule cites one that exists.** Search your use cases and specification for every `BR-` identifier and confirm each one is defined in `business-rules.md`. This is the check that catches a draft citing `BR-late-penalty` because a late penalty is the kind of thing a course usually has. A generated document cites plausible identifiers with complete confidence, and nothing else in your process will notice.
+
+**Check results (2026-11-30).**
+
+1. **Passes.** Every rule has at least one enforcing requirement, or a recorded decision that none is needed (`OI-57`, `OI-58`). Two rows deserve a second look. `BR-visitor-survey-data` is enforced only by requirements that are not in release 1.0. `BR-final-signoff` is enforced by a process, not by the app.
+2. **Passes for the use cases and the specification.** Every `BR-` identifier they cite is defined in `business-rules.md`. **One dangling reference inside `business-rules.md` itself:** the note on `BR-only-admin-can-edit-database` mentions `BR-database-access`, which is not defined anywhere. Either define it or reword the note.
 
 ---
 
@@ -72,19 +104,72 @@ _**Build** and **Verify** are two separate states, so that a use case which is b
 
 _**Release** is your **release plan**: the release the row's code ships in. It tracks the build only; a shipped row with missing tests keeps its Release, and the gap shows in Verify. Use `v0.1.0` (the proving slice, Checkpoint 2), `v0.2.0` (Checkpoint 3), `v1.0.0` (the December MVP), `Spring`, or `Out`. Every row has one by Checkpoint 2; an empty cell is work nobody planned. Place rows by risk first, then by what your client needs first, then by dependency, and change a Release cell only by pull request, saying why. Your client's agreement on scope by feature stays in vision and scope's MVP Scope section; this column carries it down to use cases. How to forecast from it: [Process and Planning](https://washingtonwei.github.io/cosc-40943/modules/process-and-planning/#46-from-estimates-to-a-release-plan)._
 
-_Worked example, from Project Pulse, which numbers its releases from its own tags:]_
+_Project Pulse's worked example was removed when this table was filled in.]_
 
 | Use case or FR | Build | Verify | Release | Design | Code | Tests |
 |---|---|---|---|---|---|---|
-| `UC-EVA-submit-evaluation` | ✅ Built | ✅ Verified | `≤ v1.5.0` |  | `EvaluationController.addPeerEvaluation`, `SubmitTeamsEvaluations.vue` | `EvaluationServiceTest`, `EvaluationIntegrationTest` (main flow and extensions) |
-| `UC-NOT-remind-non-submitters` | 📐 Designed |  | `v1.6.0` | `design/not.md` |  |  |
-| `FR-NOT-weekly-reminder` | 📐 Designed |  | `v1.6.0` | `design/not.md` | `WeeklyReminderScheduler` (predates the amended requirement) | `WeeklyReminderSchedulerTest` (predates it too) |
-| `UC-AI-critique` | ❌ Not started |  | `v1.8.0` |  |  |  |
+| `UC-DAT-browse-database` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `FR-DATA-load-failure` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `FR-DATA-missing-field` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `UC-DAT-view-meteorite` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-DAT-search-database` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-TTS-listen-to-content` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-TTS-control-playback` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-TTS-play-in-selected-language` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-PREF-persist` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-TTS-read-description` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-TTS-stop-on-leave` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-DAT-filter-database` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-DAT-view-on-display-items` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-view-gallery-map` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-browse-gallery-section` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-view-exhibit` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-take-self-guided-tour` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-view-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TTS-voice-speed` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-PREF-reset-preferences` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `FR-DATA-no-results` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `FR-PLAN-contact-link` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `FR-PLAN-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-PREF-retake-setup-survey` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-DAT-view-favorites` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-DAT-view-similar-meteorites` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-DAT-view-3d-model` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-TTS-narrate-activities` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-ADM-log-in` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-ADM-update-content` | ❌ Not started |  | `Spring` |  |  |  |
+| `FR-PREF-reset-for-new-visitor` | ❌ Not started |  | `Spring` |  |  |  |
+| `FR-SURVEY-optional` | ❌ Not started |  | `Out` |  |  |  |
+
+**Release plan (proposed 2026-11-30; the team confirms or changes it by pull request).** Rows are placed by risk first, then by what the client needs first, then by dependency.
+
+- **`v0.1.0`, the proving slice (Checkpoint 2):** `UC-DAT-browse-database`. It carries the biggest unknown, getting real meteorite data from the reworked old-app data and catalog (`OI-4`, `OI-56`) into a running app on both platforms, through every layer. The read-only and load-failure requirements come with it because the first screen that reads data has to have them.
+- **`v0.2.0` (Checkpoint 3):** the second-largest risk, text-to-speech built into the app (`OI-26`, `OI-55` not yet answered), plus the preferences and language requirements. Those apply to every screen, so building them early avoids reworking every screen later. Viewing and searching a meteorite come here because text-to-speech reads the meteorite view.
+- **`v1.0.0` (the December MVP):** the rest of what the client asked for in release 1.0. That covers the tour (Dr. Mayne's priority, `OI-1`; `BO-tour`), filters, on-display items, visitor information, voice speed, and reset. The tour sits here rather than earlier because its content depends on the gallery's section list (`OI-23`, `OI-24`), which the client has not yet given.
+- **`Spring`:** use cases marked Low or deferred. Captions are planned for 1.1 to 1.3 (team decision, 2026-11-20). Favorites can be left off if time runs out (minutes 2026-11-11). 3D models wait on scans (`OI-27`). Retaking the survey is still in question (`OI-49`). Narration belongs to interactive features that are out of the MVP. The admin portal is a separate build (`OI-11`). `FR-PREF-reset-for-new-visitor` is needed only if the gallery provides tablets (`OI-7`).
+- **`Out`:** `FR-SURVEY-optional`, because the survey is not in release 1.0 and not yet planned (`OI-10`, `OI-16`).
+- **Dependency to watch:** `UC-DAT-view-meteorite` (`v0.2.0`) shows Save favorite and View similar controls, but those use cases are planned for `Spring`. Either hide the controls until then, or move those use cases earlier.
 
 **Checks.**
 
 1. **Every use case and FR has a row, and every row has a Release.** A missing row is a requirement nothing tracks; an empty Release is work nobody planned.
 2. **Nothing reads Verified without a test you can name.** Open the test cited in each `✅ Verified` row and confirm it exercises that use case, extensions included.
+
+**Check results (2026-11-30).**
+
+1. **Passes.** All 26 use cases in `use-cases.md` (v2.4) and all 17 FRs in SRS §5.2 have a row, and every row has a Release. The releases are a proposal until the team merges them.
+2. **Nothing to check yet.** No design, code, or tests exist, so no row is Verified.
 
 ---
 
