@@ -42,6 +42,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-07 | 0.1 | Initial draft from vision and scope, use cases (v2.0), business rules (v0.1), the client interview, and team minutes through 2026-11-06 | Edwin Rodriguez |
 | 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
+| 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
 
 ---
 
@@ -141,7 +142,7 @@ _[An assumption is a factor you believe true without proof, which would change t
 Assumptions and dependencies already recorded in [vision-and-scope.md](vision-and-scope.md) §2.7 are cited, not restated: `AS-prior-assets-from-asa`, `AS-collection-db-access`.
 
 - `AS-visitor-own-device`: Visitors use their own phones (vision and scope §3.1, "Own Device"). If the gallery provides tablets instead or as well, `FR-PREF-reset-for-new-visitor` becomes required and `OE-gallery-tablets` needs a device list (`OI-7`).
-- `AS-cellular-in-gallery`: Visitors' phones have usable cellular data inside the gallery (interview §7). If false, the app must work without a network (`OI-12`).
+- `AS-cellular-in-gallery`: Visitors' phones have usable cellular data inside the gallery (interview §7). If false, the app must work without a network (`OI-12`). Release 1.0 does not depend on this: its content is bundled with the app (`KD-bundled-content`), and only the "Plan a visit" link needs a network. It matters again once content moves to Firestore (`KD-firestore`).
 - `AS-catalog-data-sufficient`: The catalog holds, or can be made to hold, the fields the use cases display and filter on (name, type, composition, location found, date found, on display). The team has noted that the database it was sent "has very little information on each meteorite" (minutes, 2026-11-06). If false, the content has to come from somewhere else (`OI-4`).
 - `DE-monnig-catalog`: Building the app's content depends on the team's copy of the old app's data and the catalog at monnigcatalog.tcu.edu (`docs/data`, `OI-4`), and on knowing which parts of it the team may use (`OI-56`). The app does not connect to the catalog at run time (`SI-monnig-catalog`).
 - `DE-app-store-accounts`: Release depends on an Apple Developer account and a Google Play developer account, paid for by the gallery (`BR-monnig-funds-costs`) and owned by whoever publishes the app (`OI-5`, `OI-17`).
@@ -192,7 +193,7 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
 
 - `FR-DATA-load-failure`: If the app cannot retrieve meteorite data, or retrieves only part of what it requested, then the app shall show a message saying the information could not be loaded, offer a way to try again, and keep the rest of the app usable.
   _Applies to:_ `UC-DAT-browse-database` 3a and 6a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
-  _Oracle:_ with the data source unreachable (airplane mode, or a test double that fails or returns a partial result), open each of the three screens. Each shows the message and a retry control, the app does not crash, and Settings still opens.
+  _Oracle:_ with the content source failing (a test double for the Content Repository that fails or returns a partial result; in release 1.0 also a damaged bundled file, and from the Spring also airplane mode against Firestore), open each of the three screens. Each shows the message and a retry control, the app does not crash, and Settings still opens.
 - `FR-DATA-missing-field`: If a meteorite record has no value for a field the app displays, then the app shall show "[NOT INDICATED]" in place of that value and show every field that does have a value.
   _Lifted from_ `UC-DAT-view-meteorite` 3c, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
   _Oracle:_ load a test record with each displayed field empty in turn.
@@ -346,7 +347,7 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 - `DI-catalog-source-of-truth`: The app shall treat the gallery's catalog (or the database the client designates in its place, `OI-4`) as the only source of meteorite data, and shall never write to it (`FR-CONTENT-visitor-read-only`).
 - `DI-preferences-on-device`: The app shall store visitor preferences only on the visitor's device, and shall delete them when the app is uninstalled or reset (`FR-PREF-reset-for-new-visitor`).
 - `DI-no-personal-data`: Release 1.0 shall collect no personal information about visitors: no name, email, account, precise location, or photo. **Proposed**; if the survey is added, what it collects, how long it is kept, and how it is disposed of must come from the grant's terms (`BR-visitor-survey-data`, `OI-10`), and collecting anything from children under 13 brings in federal children's-privacy rules and both stores' rules for children's apps (`OI-16`).
-- **Retention and disposal of meteorite data** are the gallery's, not the app's. If the app keeps a cached copy (`OI-4`), the copy shall be refreshed or discarded when the catalog changes (`MNT-content-update`).
+- **Retention and disposal of meteorite data** are the gallery's, not the app's. In release 1.0 the app carries its own copy, bundled in the package (`KD-bundled-content`), and that copy changes only with a new release (`TD-content-needs-release` in [architectural-design.md](../design/architectural-design.md) §11). From the Spring the copy lives in Firestore and is updated there (`KD-firestore`, `MNT-content-update`).
 
 ---
 
@@ -415,7 +416,7 @@ _Write one subsection per attribute your project actually has, and say "not appl
 - `PER-detail-load`: A meteorite's detail view shall be complete within **TBD** seconds at the 95th percentile, under the same conditions.
 - `PER-filter-response`: Applying filters shall show the filtered list within **TBD** seconds over the full collection (`SCA-full-collection`).
 
-All three thresholds are TBD (`OI-13`). Set them from a measurement taken in the gallery once a first build exists, and have the client agree to them; the answer to `OI-4` (live queries or a local copy) will change them by a lot.
+All three thresholds are TBD (`OI-13`). Set them from a measurement taken in the gallery once a first build exists, and have the client agree to them; in release 1.0 the content is bundled with the app (`KD-bundled-content`), so they measure the device alone, not the network. Measure them again when content moves to Firestore (`KD-firestore`), because network reads will change them by a lot.
 
 ### 9.3 Security
 
@@ -429,17 +430,17 @@ All three thresholds are TBD (`OI-13`). Set them from a measurement taken in the
 
 ### 9.5 Availability
 
-- `AVL-gallery-hours`: The app's meteorite data shall be available during the gallery's public hours (currently Monday to Saturday, 1:00 to 4:00 p.m., per monnigmuseum.tcu.edu) and during booked group tours. The required level is **TBD** (`OI-12`). If the data is read live from the catalog (`OI-4`), the app's availability can be no better than the catalog's, which this team does not control (`DE-monnig-catalog`).
+- `AVL-gallery-hours`: The app's meteorite data shall be available during the gallery's public hours (currently Monday to Saturday, 1:00 to 4:00 p.m., per monnigmuseum.tcu.edu) and during booked group tours. The required level is **TBD** (`OI-12`). In release 1.0 the data is bundled with the app (`KD-bundled-content`), so it is available whenever the app runs. From the Spring, when the data is read from Firestore (`KD-firestore`), the app's availability can be no better than Firestore's and its quota allows (`OI-59`).
 
 ### 9.6 Robustness
 
 - `ROB-no-crash-on-bad-data`: If a record from the data source is malformed or missing fields, then the app shall show it per `FR-DATA-missing-field` and shall not crash. _Oracle:_ feed the app a test set with empty, oversized, and wrongly typed values.
-- `ROB-offline`: If the device has no network connection, then the app shall still open, show Settings, and show any data it has already loaded. Whether the full collection must be readable offline is open (`RI-connectivity`, `OI-12`).
+- `ROB-offline`: If the device has no network connection, then the app shall still open, show Settings, and show any data it has already loaded. The full collection need not be readable offline (`OI-12`). In release 1.0 it is anyway, because the content is bundled with the app (`KD-bundled-content`). From the Spring (`KD-firestore`), this requirement still holds, but meteorite data may then need a network.
 
 ### 9.7 Scalability, interoperability, maintainability
 
 - `SCA-full-collection`: The app shall list, filter, and display the entire collection, about 3,000 meteorites (vision and scope §2.1), and not only those on display (`BO-display-collection`). _Oracle:_ load the full catalog, or a synthetic set of 3,000 records if it is not yet available, and repeat the `PER-*` measurements.
-- `SCA-group-concurrency`: The app shall meet the `PER-*` thresholds while 30 visitors use it at the same time in the gallery, the largest group the gallery takes (`BR-group-size-split`). _Oracle:_ a load test of 30 simultaneous clients against whatever data source `OI-4` chooses.
+- `SCA-group-concurrency`: The app shall meet the `PER-*` thresholds while 30 visitors use it at the same time in the gallery, the largest group the gallery takes (`BR-group-size-split`). In release 1.0 the visitors share no data source, because the content is bundled with each copy of the app (`KD-bundled-content`), so this holds as long as each device meets the `PER-*` thresholds. _Oracle (from the Spring, `KD-firestore`):_ a load test of 30 simultaneous clients against Firestore, including a check that a day of group visits stays within the plan's read quota (`OI-59`).
 - `INT-two-platforms`: Every release 1.0 feature shall behave the same on iOS and Android. _Oracle:_ run the acceptance tests on one device of each.
 - `MNT-content-update`: When an administrator adds or changes a meteorite, the change shall reach visitors without a new app-store release. **Proposed** (Cody's leaning, minutes 2026-11-06, not decided); it follows from `BR-only-admin-can-edit-database` and the Texas map being replaced with each new find (`BR-permanent-exhibit`). Depends on `OI-4` and `OI-11`.
 - `MNT-setup-docs`: The repository shall contain instructions that let a developer new to the project build and run the app on the Android emulator and the iOS simulator, and publish a release to both stores. _Oracle:_ before hand-off, someone outside the team follows them without help; time allowed is **TBD** (`OI-5`).

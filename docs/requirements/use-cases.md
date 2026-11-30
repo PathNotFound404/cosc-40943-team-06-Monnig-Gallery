@@ -36,6 +36,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/18/26 | 2.2 | Add `UC-TTS-play-in-selected-language`, missed in the 2.1 merge | Bradley Helmholz, Cody Pinkston |
 | 11/20/26 | 2.3 | Resolve conflicts between use cases (team meeting 2026-11-20): favorites, reset, hidden meteorites, 3D model, Listen, captions, Settings confirm step, narration, room and section flow, tour, `onDisplay`; fix stale references and open-issue numbers | Cody Pinkston |
 | 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
+| 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
 
 ---
 
@@ -643,7 +644,7 @@ _Data fields (stored on the device only; no account, no server):_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The device's text-to-speech engine, or a paid speech service (`SI-device-speech`, `DE-device-tts`)
+**Secondary Actors:** The device's built-in text-to-speech engine, reached through `flutter_tts` (`KD-flutter-tts`; `SI-device-speech`, `DE-device-tts`)
 
 **Trigger:** While text-to-speech is reading aloud or paused on the current screen, the visitor selects Pause, Resume, Replay, Skip forward, or Skip back.
 
@@ -710,7 +711,7 @@ _The visitor may use the controls in any order, any number of times. The steps b
 
 **Priority:** High
 
-**Frequency of Use:** Several times each time Listen to content is used, for visitors who use text-to-speech, in the gallery or remotely. With the device's built-in speech engine it adds no network load. With a paid speech service (`DE-device-tts`), each Replay or skip may be a new request to that service.
+**Frequency of Use:** Several times each time Listen to content is used, for visitors who use text-to-speech, in the gallery or remotely. The device's built-in speech engine adds no load to any server (`KD-flutter-tts`).
 
 **Business Rules:** `BR-accessibility-standard`
 
@@ -763,7 +764,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
 
 **Primary Actor:** Visitor or Remote Visitor
 
-**Secondary Actors:** The device's text-to-speech engine, or a paid speech service (`SI-device-speech`, `DE-device-tts`)
+**Secondary Actors:** The device's built-in text-to-speech engine, reached through `flutter_tts` (`KD-flutter-tts`; `SI-device-speech`, `DE-device-tts`)
 
 **Trigger:** On a screen that shows a meteorite or an exhibit, the visitor selects Listen.
 
@@ -805,7 +806,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
     - 4a1. The system does not read. It shows a message in the selected language saying a voice for this language is not available on this device. It does not read in a different language (`SI-device-speech`).
     - 4a2. Listen stays available, and the rest of the screen stays usable.
     - 4a3. Use case ends.
-- **5a. The speech engine fails to start (an engine error, or a paid speech service cannot be reached, `DE-device-tts`).**
+- **5a. The speech engine fails to start (an engine error, `DE-device-tts`).**
     - 5a1. The system shows a message in the selected language saying reading could not start. No playback controls are shown.
     - 5a2. Listen stays available, and the rest of the screen stays usable.
     - 5a3. If the visitor selects Listen again, flow rejoins at step 2. Otherwise use case ends.
@@ -826,7 +827,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
 
 **Priority:** High
 
-**Frequency of Use:** For visitors who use text-to-speech, once for most items they open, in the gallery or remotely, so many times per visit. A visit runs about 30 to 60 minutes. With the device's built-in speech engine it adds no network load. With a paid speech service (`DE-device-tts`), each Listen is at least one request to that service.
+**Frequency of Use:** For visitors who use text-to-speech, once for most items they open, in the gallery or remotely, so many times per visit. A visit runs about 30 to 60 minutes. The device's built-in speech engine adds no load to any server (`KD-flutter-tts`).
 
 **Business Rules:** `BR-accessibility-standard`, `BR-monnig-funds-costs`
 
@@ -875,7 +876,7 @@ _Content read (read-only to visitors, from the screen's own use case):_
 - `OI-20`: What the accessibility standard requires when the screen reader and the app's text-to-speech both speak.
 - `OI-21`: Does the text being read come with paragraph breaks?
 - `OI-52`: Can text that fell back to English be read aloud when the selected language is Spanish?
-- `OI-55`: How text-to-speech is built into the app (a bundled engine or a paid service). It no longer depends on voices installed on the device (`OI-26`).
+- `RISK-no-spanish-voice`: release 1.0 uses the device's own engine (`KD-flutter-tts`, which settled `OI-55`), so a device may have no voice for the selected language (4a).
 
 
 ### UC-TTS-voice-speed: Change Voice Speed
@@ -888,7 +889,7 @@ _Content read (read-only to visitors, from the screen's own use case):_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The app's built-in text-to-speech (`OI-26`, `OI-55`; `SI-device-speech`, `DE-device-tts`)
+**Secondary Actors:** The device's built-in text-to-speech engine, reached through `flutter_tts` (`KD-flutter-tts`; `SI-device-speech`, `DE-device-tts`)
 
 **Trigger:** The visitor opens Settings and changes the voice speed.
 
@@ -966,7 +967,7 @@ _Data field (saved on the visitor's device only):_
 
 **Open Issues:**
 
-- `OI-33`: Can the app's built-in text-to-speech read at all four speeds on both iOS and Android? If not, what should the app do?
+- `OI-33`: Can the device's speech engine, through `flutter_tts` (`KD-flutter-tts`), read at all four speeds on both iOS and Android? If not, what should the app do?
 - `OI-53`: Should voice speed have a sample voice the visitor can listen to before saving?
 
 
@@ -1054,11 +1055,11 @@ _Data field (saved on the visitor's device only):_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The text-to-speech engine (`SI-device-speech`, `DE-device-tts`)
+**Secondary Actors:** The device's built-in text-to-speech engine, reached through `flutter_tts` (`KD-flutter-tts`; `SI-device-speech`, `DE-device-tts`)
 
 **Trigger:** The visitor starts text-to-speech reading, for example by selecting Listen (`UC-TTS-listen-to-content`).
 
-**Description:** Text-to-speech always reads in the language the visitor chose for the app, English or Spanish (`FR-LANG-supported-languages`). There is no separate voice language setting. When reading starts, the system finds a voice for the selected language and reads in it. If there is no voice for that language, the system does not read in a different language (`SI-device-speech`). It tells the visitor that a voice is not available. Text-to-speech is built into the app and does not rely on voices installed on the device (`OI-26`); how it is built in is `OI-55`, so this use case says only that the text-to-speech engine supplies the voice. One voice per language is in scope (`OI-36`). Checking that the text exists in the selected language, starting and controlling playback, and changing the speed belong to other use cases.
+**Description:** Text-to-speech always reads in the language the visitor chose for the app, English or Spanish (`FR-LANG-supported-languages`). There is no separate voice language setting. When reading starts, the system finds a voice for the selected language and reads in it. If there is no voice for that language, the system does not read in a different language (`SI-device-speech`). It tells the visitor that a voice is not available. In release 1.0 the voice comes from the device's own speech engine, through `flutter_tts` (`KD-flutter-tts`), so it depends on the voices installed on the device (`RISK-no-spanish-voice`). One voice per language is in scope (`OI-36`). Checking that the text exists in the selected language, starting and controlling playback, and changing the speed belong to other use cases.
 
 **Preconditions:**
 
@@ -1133,14 +1134,14 @@ _Data fields (held in memory on the device only; never saved):_
 
 - There is no separate voice language setting. The voice follows the app language (decision for this draft; the other TTS drafts assume the same).
 - English and Spanish are the only languages in release 1.0 (`FR-LANG-supported-languages`).
-- Text-to-speech is built into the app rather than relying on the device's installed voices (`OI-26`). Whether that is a bundled engine or a paid service is `OI-55`; nothing here depends on the answer.
+- Text-to-speech uses the device's built-in engine through `flutter_tts`, so it depends on the voices installed on the device (`KD-flutter-tts`, which supersedes the `OI-26` answer and settles `OI-55`). 4a is therefore a real case (`RISK-no-spanish-voice`).
 - Names in the text, such as a meteorite's name, are read by the selected language's voice as it pronounces them.
 - Listen's 4a and this use case's 4a describe the same case. This draft keeps them the same so they cannot disagree, and the two authors can merge them.
 
 **Open Issues:**
 
-- `OI-37`: What should the "voice not available" message say, in each language? With text-to-speech built into the app (`OI-26`), can this case still happen?
-- `OI-55`: How text-to-speech is built into the app, and which Spanish voice (for example US or Mexican) it provides.
+- `OI-37`: What should the "voice not available" message say, in each language? The case can happen with the device's engine (`KD-flutter-tts`).
+- `OI-60`: Which Spanish voice locale the app asks the device for (for example US or Mexican Spanish), and what it does if only another Spanish locale is installed.
 
 
 ## DAT: Meteorite database
@@ -1155,7 +1156,7 @@ _Data fields (held in memory on the device only; never saved):_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The Monnig catalog, or the data source that replaces it (`SI-monnig-catalog`, `OI-4`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
 **Trigger:** The visitor selects the Meteorite Database on the Home screen.
 
@@ -1185,7 +1186,7 @@ _Data fields (held in memory on the device only; never saved):_
 
 **Extensions:**
 
-- **2a. The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
     - 2a1. The system shows the meteorites it already has, in the same order, with a notice that the list may be incomplete while offline.
     - 2a2. Flow continues at step 4. When the visitor reaches the end of those meteorites, step 6 fails as in 6a.
 - **3a. The catalog cannot be reached (including when the device is offline and has no meteorites loaded yet), returns an error, or returns only part of the first batch.**
@@ -1237,7 +1238,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Batches.** The batch size is left to the design. It must let the first screen of results meet `PER-database-list` (threshold TBD, `OI-13`).
 - **Scale.** The list covers the whole collection, not only items on display (`SCA-full-collection`, `BO-display-collection`).
 - **Accessibility.** Each item's screen-reader label is the meteorite's name (`USE-screen-reader`). Every item stays readable at every text size (`USE-text-scaling`).
-- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). 3a and 6a happen when that database cannot be reached.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a and 6a happen only if the bundled content is damaged. All three apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1271,7 +1272,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The Monnig catalog, or the data source that replaces it (`SI-monnig-catalog`, `OI-4`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
 **Trigger:** The visitor selects the search box at the top of the Meteorite Database screen.
 
@@ -1312,7 +1313,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **3d. The visitor types more than 100 characters.**
     - 3d1. The system accepts no more characters.
     - 3d2. Flow continues at step 4.
-- **4a. The device has no network connection, and the app has catalog data loaded already (`ROB-offline`).**
+- **4a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has catalog data loaded already (`ROB-offline`).**
     - 4a1. The system searches only the meteorites it already has and shows a notice that results may be incomplete while offline.
     - 4a2. Flow continues at step 6.
 - **5a. The catalog cannot be reached, returns an error, or returns only part of the results.**
@@ -1360,7 +1361,7 @@ _Data fields:_
 - **Names are not translated** (SRS §10), so the same text finds the same meteorites in English and Spanish.
 - **Accessibility.** The search box has a screen-reader label, and the result count is announced when results change (`USE-screen-reader`). The box and results stay readable at every text size (`USE-text-scaling`).
 - **Performance.** Results must appear within `PER-filter-response` (threshold TBD, `OI-13`), which applies to search as well as filters.
-- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). Search runs on that database, and 5a happens when it cannot be reached.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). Search runs on that source. In 1.0 the device needs no network, so 4a cannot happen, and 5a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Privacy.** The search text is not saved or used for anything else (`DI-no-personal-data`).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
@@ -1392,7 +1393,7 @@ _Data fields:_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The Monnig catalog, or the data source that replaces it (`SI-monnig-catalog`, `OI-4`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
 **Trigger:** The visitor selects Filter at the top of the Meteorite Database screen.
 
@@ -1447,7 +1448,7 @@ _Data fields:_
 - **4b. The visitor applies with every filter at "All".**
     - 4b1. The system removes all filters, and the list shows every meteorite (with any search text still applied). The Filter control shows no count.
     - 4b2. Flow continues at step 5.
-- **5a. The device has no network connection, and the app has catalog data loaded already (`ROB-offline`).**
+- **5a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has catalog data loaded already (`ROB-offline`).**
     - 5a1. The system filters only the meteorites it already has and shows a notice that the results may be incomplete while offline.
     - 5a2. Flow continues at step 7.
 - **6a. The catalog cannot be reached, returns an error, or returns only part of the results.**
@@ -1488,10 +1489,10 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - **How filters combine.** Within one filter, selected values are joined by OR (Iron or Stony-iron). Across filters, and with the search text, they are joined by AND.
 - **Changes from the 2022 draft.** Location filters by country only; `locationFound` is free text and too varied to filter, but it is still shown in View meteorite. Closing the panel without applying keeps the filters already applied, rather than resetting them all (old 7a). The old 2a is covered by 4a.
-- **Values come from the data.** The composition and country lists, and the ends of the year range, come from the catalog, not from a list kept in the app, so new finds appear without an app update (`MNT-content-update`).
+- **Values come from the data.** The composition and country lists, and the ends of the year range, come from the catalog, not from a list kept in the app, so new finds appear without a code change. With bundled content (1.0) they still need a new release; once content is in Firestore they need no app update at all (`MNT-content-update`, `KD-firestore`).
 - **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range can be set by typing as well as by dragging, so it works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
 - **Performance.** The filtered list must appear within `PER-filter-response` (threshold TBD, `OI-13`) over the full collection (`SCA-full-collection`).
-- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). Filtering runs on that database, and 6a happens when it cannot be reached.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). Filtering runs on that source. In 1.0 the device needs no network, so 5a cannot happen, and 6a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1522,7 +1523,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Primary Actor:** Visitor or Remote Visitor
 
-**Secondary Actors:** The Monnig catalog, or the data source that replaces it (`SI-monnig-catalog`, `OI-4`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
 **Trigger:** The visitor selects a meteorite in any list that shows meteorites: the Meteorite Database list, search or filter results, favorites, on-display items, a gallery section, an exhibit, or similar meteorites.
 
@@ -1561,10 +1562,10 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Extensions:**
 
-- **2a. The device has no network connection, and the app already has this meteorite's record (`ROB-offline`).**
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app already has this meteorite's record (`ROB-offline`).**
     - 2a1. The system shows the record it has, with a notice that the details may be out of date while offline. Photos and the 3D model it does not already have are handled as in 4b and 4c.
     - 2a2. Flow continues at step 4.
-- **2b. The device has no network connection, and the app does not have this meteorite's record.**
+- **2b. (From the Spring, `KD-firestore`.) The device has no network connection, and the app does not have this meteorite's record.**
     - 2b1. As in 3a.
 - **3a. The catalog cannot be reached, returns an error, or returns only part of the record.**
     - 3a1. The system shows, in the view, a message saying the meteorite's details could not be loaded, with a way to try again (`FR-DATA-load-failure`). The view can still be closed, and the rest of the app stays usable.
@@ -1646,7 +1647,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in the platform's default image view (5b).
 - **Accessibility.** Every photo, the 3D model, and every control has a screen-reader label (`USE-screen-reader`); a photo with no caption is labeled with the meteorite's name and its position, such as "photo 2 of 4". Every field stays readable at every text size, in both languages (`USE-text-scaling`). Swiping has a non-gesture alternative, such as next and previous buttons, so it works with a screen reader.
 - **Performance.** The details must be complete within `PER-detail-load` (threshold TBD, `OI-13`). The name and text fields should not wait for photos or the 3D model to load (4b, 4c).
-- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). 3a happens when that database cannot be reached.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network for the record, so 2a and 2b cannot happen, and 3a happens only if the bundled content is damaged. All three apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1974,7 +1975,7 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Primary Actor:** Visitor, usually in the gallery
 
-**Secondary Actors:** The Monnig catalog, or the data source that replaces it (`SI-monnig-catalog`, `OI-4`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
 **Trigger:** The visitor selects On Display on the Home screen.
 
@@ -2003,7 +2004,7 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Extensions:**
 
-- **2a. The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
     - 2a1. The system shows the meteorites on display that it already has, with a notice that the list may be incomplete while offline.
     - 2a2. Flow continues at step 4.
 - **3a. The catalog cannot be reached, returns an error, or returns only part of the first batch.**
@@ -2054,7 +2055,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Freshness.** What is on display changes rarely (`BR-permanent-exhibit`), but the Texas map changes with each new find. The list is only as current as the `onDisplay` values, which gallery administrators keep current (`UC-ADM-update-content`, `MNT-content-update`).
 - **Not by room.** Grouping by room, section, or display is left to the Tour use cases (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`), which need location data this use case does not.
 - **Accessibility.** The screen title and the total count are read by the screen reader when the list loads (`USE-screen-reader`).
-- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20).
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -2088,7 +2089,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The content database the app reads (`OI-24`)
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog` (`OI-24`)
 
 **Trigger:** The visitor selects a section on a room screen (`UC-TOUR-view-gallery-map` step 7) or taps a section on the gallery map (its 5b), or the self-guided tour moves to a section (`UC-TOUR-take-self-guided-tour`).
 
@@ -2116,8 +2117,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Extensions:**
 
-- **2a. The device has no network connection.**
-    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a.
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection.**
+    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a. In release 1.0 this cannot happen: the content is bundled with the app (`KD-bundled-content`), and 3a happens only if that content is damaged.
 - **3a. The section's details cannot be loaded.**
     - 3a1. The system shows a message on the section screen saying the section could not be loaded, with a way to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the room screen (`UC-TOUR-view-gallery-map` step 6), and use case ends.
@@ -2199,7 +2200,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The content database the app reads, which holds the map and room content
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`. It holds the map and room content.
 
 **Trigger:** The visitor selects Gallery Map on the Home screen, or goes back to the map from a room screen.
 
@@ -2229,8 +2230,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Extensions:**
 
-- **2a. The device has no network connection.**
-    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a.
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection.**
+    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a. In release 1.0 this cannot happen: the content is bundled with the app (`KD-bundled-content`), and 3a happens only if that content is damaged.
 - **3a. The map and rooms cannot be loaded.**
     - 3a1. The system shows a message saying the gallery map could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
@@ -2492,8 +2493,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 
 **Extensions:**
 
-- **2a. The device has no network connection.**
-    - 2a1. The system shows the visitor information it already has, with a note that it may be out of date.
+- **2a. (From the Spring, `KD-firestore`.) The device has no network connection.**
+    - 2a1. The system shows the visitor information it already has, with a note that it may be out of date. In release 1.0 this cannot happen: the visitor information is bundled with the app (`KD-bundled-content`).
     - 2a2. Rejoin at step 3.
 - **3a. The visitor chooses directions instead.**
     - 3a1. The system opens the gallery's address in the device's maps app.
@@ -2516,7 +2517,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 
 **Open Issues:**
 
-- `OI-51`: Where are the hours kept so they stay current when they change?
+- `OI-51`: Where are the hours kept so they stay current when they change? In release 1.0 they are bundled with the app, so a change needs a new release (`KD-bundled-content`, `TD-content-needs-release`); from the Spring they can live in Firestore (`KD-firestore`).
 
 
 ## ADM: Content administration
