@@ -98,7 +98,9 @@ The country the meteorite was found in
 
 ### Display
 
-“A case in a museum room containing one or more samples”
+“A case in a museum room containing one or more samples”. Every display is in exactly one section.
+
+**Not to be confused with:** Section, which holds displays. Browse flow: gallery map → room → section → display → meteorite (`OI-48`).
 
 ### Exhibit
 
@@ -111,6 +113,10 @@ Whether or not a fall was observed
 ### Font
 
 “A set of type of one particular face and size”
+
+### Gallery
+
+The whole Monnig Meteorite Gallery. It is made up of three rooms (`OI-47`).
 
 ### Group
 
@@ -140,11 +146,17 @@ The catalog number of the specific meteorite
 
 ### Room
 
-“One of three large rooms composing the Monnig
+“One of three large rooms composing the Monnig Gallery.” Each room holds several sections (`OI-47`).
 
 ### Sample
 
 “An individual meteorite, either on display or in the collection”
+
+### Section
+
+A themed area within a room, where the gallery's displays, exhibits, and meteorites are. Each section is in exactly one room and holds one or more displays (`OI-47`).
+
+**Not to be confused with:** Room (holds sections) or Display (a case within a section).
 
 ### Staff
 
