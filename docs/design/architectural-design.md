@@ -1,8 +1,8 @@
 # Architectural Design
 
-**Project:** _[Your project name]_
-**Team:** _[Team NN]_
-**Client:** _[Client name and organization]_
+**Project:** Monnig Meteorite Gallery Tour App
+**Team:** Team 06
+**Client:** Heather Stepp and Dr. Rhiannon Mayne, Monnig Meteorite Gallery
 **Version:** 0.1
 
 ---
@@ -34,7 +34,7 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1 | | | Initial draft for Checkpoint 1 |
+| 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
 
 ---
 
@@ -46,6 +46,8 @@ _Due: Checkpoint 1._
 
 _[Your [specification](../requirements/software-requirements-specification.md) and your [use cases](../requirements/use-cases.md) are the requirements overview. Link them here; do not summarize them.]_
 
+See the [software requirements specification](../requirements/software-requirements-specification.md) and the [use cases](../requirements/use-cases.md). Which use cases ship in which release is in [traceability.md](../traceability.md) §3.
+
 ### 1.2 Quality goals
 
 _[The **three** quality attributes that most shape your system, in priority order. Pick them from section 9 of your [specification](../requirements/software-requirements-specification.md) and cite their identifiers. If you cannot rank them, ask your client which one they would give up first; that answer is the ranking._
@@ -56,13 +58,15 @@ _Example, from the Cafeteria Ordering System:]_
 
 | Priority | Quality goal | Specification handles | Why it shapes the architecture |
 |---|---|---|---|
-| 1 | _Payroll data stays confidential_ | _`SEC-payroll-auth`, `SEC-employee-own-orders`_ | _Orders are paid by payroll deduction, so an order record carries an employee's pay account. A leak is a legal problem, not a bug._ |
-| 2 | _Orders placed before 10:00 are not lost_ | _`ROB-order-persisted`, `AVL-lunch-window`_ | _The lunch rush is the only load that matters, and a lost order is a hungry employee with a payroll charge._ |
-| 3 | _Cafeteria staff can run it without IT_ | _`CO-no-dedicated-ops`, `MNT-menu-self-service`_ | _Nobody on the cafeteria side can deploy, restart, or patch anything._ |
+| 1 | Every visitor can use the app, whatever their abilities | `USE-accessibility-standard`, `USE-screen-reader`, `USE-text-scaling` | Making the gallery accessible to everyone is the reason the project exists (`BO-accessability`), and the app it replaces served only visually impaired visitors. Text size, font, color mode, language and text-to-speech each change every screen, so they have to be built into the structure from the start, not added screen by screen. |
+| 2 | Gallery content can change without a new app release | `MNT-content-update` (**Proposed**) | Gallery administrators keep the content current (`OI-11`, `OI-44`), and the exhibits change over time (`BR-permanent-exhibit`). **Release 1.0 does not meet this goal**: its content ships inside the app (`KD-bundled-content`). It shapes the architecture anyway, because all content is read through a single component, so moving to Firestore in Spring changes only that component (`KD-firestore`). |
+| 3 | Someone new can maintain it after the team graduates | `CO-maintainer-stack`, `MNT-setup-docs`, `MNT-handoff` | Who maintains the app is still unknown (`OI-5`), and nobody at the gallery is a developer. Every piece the system adds is one more thing that person has to understand, pay for, or fix. |
 
 ### 1.3 Stakeholders
 
 _[Your stakeholders are profiled in section 3.1 of [vision and scope](../requirements/vision-and-scope.md). Link it here; do not copy it.]_
+
+See [vision and scope](../requirements/vision-and-scope.md) §3.1, and the user classes in the [specification](../requirements/software-requirements-specification.md) §2.2.
 
 ## 2. Architecture Constraints
 
@@ -71,6 +75,17 @@ _Due: Checkpoint 1._
 _[The constraints the architecture has to honor. They are already written as `CO-*` in section 2.4 of your specification, and `OE-*` in section 2.3; **list the identifiers here, do not restate them.** Add one sentence only where a constraint narrows an architectural choice in a way that is not obvious from its text._
 
 _Your technology stack is a constraint only if something external fixes it: the client's IT department, an existing system, or the person who maintains this after you graduate. A stack your team chose is a decision, and it goes in section 9 with the alternative you rejected.]_
+
+From the [specification](../requirements/software-requirements-specification.md) §2.4: `CO-store-distribution`, `CO-monnig-branding`, `CO-no-in-gallery-photography`, `CO-client-funded-services`, `CO-maintainer-stack`.
+
+From §2.3: `OE-mobile-platforms`, `OE-gallery-tablets`, `OE-gallery-network`, `OE-remote-use`, `OE-catalog-host`.
+
+Where a constraint narrows a choice in a way its text does not show:
+
+- `CO-client-funded-services` rules out any paid service until someone at the gallery approves the purchase, and nobody has yet (`OI-5`). Two things follow from this: release 1.0 has no hosted database (`KD-bundled-content`), and text-to-speech uses the device's own engine (`KD-flutter-tts`).
+- `CO-maintainer-stack` is why Flutter is a team decision and not a constraint. Nothing outside the team requires it, and the maintainer who might need something else is not yet named (`OI-5`).
+- `CO-store-distribution` makes the app package itself the only deployable (`KD-deployment-shape`). Every change that is not in the package needs a new store review to reach visitors.
+- `OE-catalog-host` no longer limits release 1.0. The app never connects to the catalog; its data is built from a copy before release (`SI-monnig-catalog`).
 
 ## 3. Context and Scope
 
@@ -90,25 +105,28 @@ _Example:]_
 
 ```mermaid
 C4Context
-    title System Context: Cafeteria Ordering System
+    title System Context: Monnig Meteorite Gallery Tour App (release 1.0)
 
-    Person(patron, "Patron", "Employee ordering a meal")
-    Person(staff, "Cafeteria Staff", "Prepares and delivers orders")
-    Person(menu, "Menu Manager", "Maintains the daily menu")
+    Person(visitor, "Visitor", "Member of the public, in the gallery or at home; includes children and visitors with disabilities")
+    Person(maintainer, "Maintainer", "The team now; after hand-off, the person named in OI-5. Updates content and publishes releases")
 
-    System(cos, "Cafeteria Ordering System", "Takes, prepares, and delivers meal orders")
+    System(app, "Monnig Meteorite Gallery Tour App", "Browse, search and read about the collection, tour the gallery, listen to content")
 
-    System_Ext(payroll, "Payroll System", "Deducts meal payments from pay")
-    System_Ext(sso, "Corporate Sign-On", "Authenticates employees")
-    System_Ext(email, "Corporate Email", "Order confirmations")
+    System_Ext(speech, "Device speech engine", "The text-to-speech built into iOS and Android")
+    System_Ext(website, "Gallery website", "monnigmuseum.tcu.edu")
+    System_Ext(stores, "App Store and Google Play", "Distribute the app")
+    System_Ext(source, "Old app data and Monnig catalog", "Copy in docs/data; used only before release, never at run time")
 
-    Rel(patron, cos, "Orders meals")
-    Rel(staff, cos, "Fulfils orders")
-    Rel(menu, cos, "Edits menu")
-    Rel(cos, payroll, "Submits payment requests")
-    Rel(cos, sso, "Verifies identity")
-    Rel(cos, email, "Sends confirmations")
+    Rel(visitor, app, "Browses, tours, listens")
+    Rel(visitor, stores, "Installs the app from")
+    Rel(app, speech, "Reads text aloud with")
+    Rel(app, website, "Opens the contact page on")
+    Rel(maintainer, source, "Imports and reworks records from")
+    Rel(maintainer, app, "Updates bundled content in")
+    Rel(maintainer, stores, "Publishes releases to")
 ```
+
+Each external system is backed by the specification: the device speech engine by `SI-device-speech` and `DE-device-tts`, the gallery website by `SI-gallery-website`, the stores by `CO-store-distribution` and `DE-app-store-accounts`, and the old data and catalog by `SI-monnig-catalog` and `DE-monnig-catalog`. Gallery administrators do not appear in this diagram, because release 1.0 gives them no tool. The admin portal is out of scope (`OI-11`), so a content change goes through the maintainer and a new release.
 
 ## 4. Solution Strategy
 
@@ -120,9 +138,11 @@ _Each bullet is one sentence, and it cites what explains it: the key decision in
 
 _Example:]_
 
-- _**One deployable with one managed database** (`KD-deployment-shape`), because nobody on the cafeteria side can operate infrastructure (quality goal 3)._
-- _**Payment is the only component that talks to the Payroll System** (section 5.2), so payroll data crosses the trust boundary in exactly one place (quality goal 1)._
-- _**Divided by use case area**, Ordering, Menu, and Delivery, each owning its own rules, so a menu change never touches ordering code (quality goal 3, `MNT-menu-self-service`)._
+- **One deployable, the Flutter app, with no server** (`KD-deployment-shape`): the same code runs on iOS and Android (`INT-two-platforms`), and there is nothing to host, pay for, or keep running after hand-off (quality goal 3).
+- **Content ships inside the app for 1.0, and only the Content Repository reads it** (`KD-bundled-content`, section 5.2). Moving to Firestore in Spring then changes that one component and nothing else (`KD-firestore`, quality goal 2).
+- **Text-to-speech uses the device's own engine through `flutter_tts`** (`KD-flutter-tts`), which costs nothing (`CO-client-funded-services`). Only the Speech component talks to it.
+- **Shared state lives in Provider `ChangeNotifier`s** (`KD-state-provider`). A confirmed preference reaches every screen at once (`FR-PREF-apply-everywhere`, quality goal 1), using the approach the team's first-time Flutter developers can learn quickly (quality goal 3).
+- **The app is divided by use case area** (Preferences, Speech, Collection, Tour). Each area owns its own screens and rules, so a change to the tour never touches search (section 5.2, quality goal 3).
 
 ## 5. Building Block View
 
@@ -142,33 +162,34 @@ _Example:]_
 
 ```mermaid
 C4Container
-    title Container Diagram: Cafeteria Ordering System
+    title Container Diagram: Monnig Meteorite Gallery Tour App (release 1.0)
 
-    Person(patron, "Patron", "Employee ordering a meal")
-    Person(staff, "Cafeteria Staff", "Prepares and delivers orders")
-    Person(menu, "Menu Manager", "Maintains the daily menu")
+    Person(visitor, "Visitor", "In the gallery or at home")
+    Person(maintainer, "Maintainer", "Updates content and publishes releases")
 
-    System_Boundary(cos, "Cafeteria Ordering System") {
-        Container(web, "Web Front End", "Vue.js", "Ordering, menu, and fulfilment screens in the browser")
-        Container(app, "Application", "Java / Spring Boot", "Every business rule; serves the front end")
-        ContainerDb(db, "Database", "PostgreSQL", "Orders, menus, and delivery slots")
+    System_Boundary(sys, "Monnig Meteorite Gallery Tour App") {
+        Container(app, "Visitor App", "Flutter / Dart on iOS and Android", "Every screen and every rule; shared state held in Provider ChangeNotifiers")
+        ContainerDb(content, "Bundled Content", "JSON files and images in the app's asset bundle", "Meteorites, rooms, sections, displays, visitor information; read-only")
+        ContainerDb(prefs, "Preferences Store", "shared_preferences on the device", "This device's visitor preferences; nothing else")
     }
 
-    System_Ext(payroll, "Payroll System", "Deducts meal payments from pay")
-    System_Ext(sso, "Corporate Sign-On", "Authenticates employees")
-    System_Ext(email, "Corporate Email", "Order confirmations")
+    System_Ext(speech, "Device speech engine", "iOS and Android built-in text-to-speech")
+    System_Ext(website, "Gallery website", "monnigmuseum.tcu.edu")
+    System_Ext(stores, "App Store and Google Play", "Distribute the app")
+    System_Ext(source, "Old app data and Monnig catalog", "docs/data; before release only")
 
-    Rel(patron, web, "Orders meals", "HTTPS")
-    Rel(staff, web, "Fulfils orders", "HTTPS")
-    Rel(menu, web, "Edits menu", "HTTPS")
-    Rel(web, app, "Calls", "JSON/HTTPS")
-    Rel(app, db, "Reads and writes", "JDBC")
-    Rel(app, payroll, "Submits payment requests", "not yet known: RISK-payroll-api-unavailable")
-    Rel(app, sso, "Verifies identity", "OpenID Connect")
-    Rel(app, email, "Sends confirmations", "SMTP")
+    Rel(visitor, app, "Uses", "touch, VoiceOver, TalkBack")
+    Rel(visitor, stores, "Installs the app from", "HTTPS")
+    Rel(app, content, "Loads content", "Flutter asset bundle, in process")
+    Rel(app, prefs, "Reads and saves preferences", "shared_preferences, on device")
+    Rel(app, speech, "Speaks text", "flutter_tts platform channel, on device")
+    Rel(app, website, "Opens the contact page", "HTTPS in the device browser")
+    Rel(maintainer, source, "Imports records from", "JSON export, before release")
+    Rel(maintainer, content, "Edits and commits", "git")
+    Rel(maintainer, stores, "Publishes builds", "App Store Connect, Play Console")
 ```
 
-_The system is one application and one database because nobody on the cafeteria side can operate more (`KD-deployment-shape`). The front end is a separate container only because it runs in the browser; it ships inside the application's package._
+The whole system is one deployable, the app package: the Bundled Content is compiled into it, and the Preferences Store is the device's own key-value storage (`KD-deployment-shape`). The two data stores are separate containers only because they are stored separately and change in different ways. Content changes only when a new release ships (`KD-bundled-content`), while preferences change whenever a visitor confirms Settings. In Spring, Cloud Firestore and Firebase Storage are planned to replace the Bundled Content as a managed service outside the package (`KD-firestore`). They are not drawn here because release 1.0 does not have them.
 
 ### 5.2 Use case areas and components
 
@@ -182,12 +203,15 @@ _Example:]_
 
 | Use case area | Component | Responsibility | Depends on | Status |
 |---|---|---|---|---|
-| _`ORD`_ | _Ordering_ | _Owns an order from placement to cancellation, and the cut-off rules_ | _Menu, Payment, Identity_ | _provisional_ |
-| _`MNU`_ | _Menu_ | _Owns daily menus and item availability_ | _Identity_ | _provisional_ |
-| _`DEL`_ | _Delivery_ | _Owns delivery slots and the staff's fulfilment queue_ | _Ordering, Notification_ | _provisional_ |
-| _(cross-cutting)_ | _Payment_ | _The only component that talks to the Payroll System_ | _Payroll System_ | _provisional_ |
-| _(cross-cutting)_ | _Identity_ | _Maps a signed-on employee to a role_ | _Corporate Sign-On_ | _provisional_ |
-| _(cross-cutting)_ | _Notification_ | _Sends every email the system sends_ | _Corporate Email_ | _provisional_ |
+| `PREF` | Preferences | Owns the visitor's language, text size, font style, color mode, voice speed and captions setting: their defaults, the first-launch setup, saving, and reset | Preferences Store | provisional |
+| `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine | provisional |
+| `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list | Content Repository, Speech, Preferences, Localization | provisional |
+| `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website | provisional |
+| `ADM` | _(none in release 1.0)_ | The admin portal is out of scope, and when it is built it will be a separate system (`OI-11`). Until then, content changes go through the maintainer (section 3). | n/a | n/a |
+| (cross-cutting) | Content Repository | The only component that reads meteorite and gallery content. In release 1.0 it reads the Bundled Content, and in Spring it will read Firestore (`KD-firestore`). | Bundled Content | provisional |
+| (cross-cutting) | Localization | Holds every interface string in English and Spanish (`FR-LANG-*`, SRS §10), so no screen contains literal text | Preferences | provisional |
+
+The Old app data and Monnig catalog appear in no Depends on cell, because no component uses them at run time. The maintainer turns them into the Bundled Content before a release (section 3). The App Store and Google Play are also in no Depends on cell, because they distribute the app and the code never calls them.
 
 _[Check before Checkpoint 1: every area in your use case file appears in the first column, and every external system in section 3 appears in some Depends on cell.]_
 
@@ -224,6 +248,14 @@ _[Four short paragraphs. The last three each cite the `SEC-*` requirement they a
 
 _Secrets (passwords, API keys, connection strings) never appear in this document or in the repository. Say where they will live, not what they are.]_
 
+**Trust boundary.** The boundary is the Visitor App itself, on the visitor's own device. Nothing outside the app can send it anything: release 1.0 has no server, no API, and no incoming network traffic. Only two things leave it, both on the visitor's request. Text goes to the device speech engine, which is on the device. The gallery's contact page opens in the device browser over HTTPS (`SEC-https-only`). Everything the app displays comes from its own package, which the stores sign. That makes the release pipeline (the repository and the store accounts) the real boundary to protect, because anyone who can publish a build controls what visitors see (`DE-app-store-accounts`, `MNT-handoff`).
+
+**Authentication.** None in release 1.0. Visitors do not sign in (`FR-CONTENT-no-visitor-account`), and there is no administrator tool, so `SEC-admin-authenticated` has nothing to apply to yet. The maintainer's identity is checked by GitHub and the two store consoles, not by this system.
+
+**Authorization.** There is one role, Visitor, and it is read-only (`FR-CONTENT-visitor-read-only`). This is enforced by structure, not by a check. The content is read-only assets inside the package, and the app holds no credential that can write to any content source, because no such source exists in 1.0 (`SEC-no-write-credentials`). No visitor can see another visitor's data, because no visitor data ever leaves its own device. When Firestore arrives in Spring, its security rules must allow public reads only and refuse every write from the app (`KD-firestore`).
+
+**Sensitive data.** None is collected (`DI-no-personal-data`, settled for 1.0 in `OI-16`). The only data the app stores is the visitor's preferences, kept in the Preferences Store on the device (`DI-preferences-on-device`), and it is deleted with the app. No external system receives any visitor data. The text sent to the speech engine is gallery content, not visitor data. Release 1.0 has no secrets. In Spring, the Firebase app configuration identifies the project but is not a secret, and any administrator or service-account credential stays out of the app and the repository (`SEC-no-write-credentials`).
+
 ### 8.2 Other concepts
 
 _Due: Checkpoint 1, a subsection for every concept in the table below; then kept current, adding the file that shows each rule once code exists and a new concept whenever one appears. [Anything every component must do the same way. Your agent starts every session with no memory of the last, so a convention that is not written here gets reinvented each time. Write every concept now, while each is still cheap to choose; the last column says when a missing one would start to hurt._
@@ -243,9 +275,59 @@ _One short subsection each: the rule in one sentence, why, and the file that sho
 | _Auditing_ | _Who changed what, and when?_ | _The first "who did this?"_ |
 | _Testing_ | _Which kinds of test, at which layer, with what data?_ | _The first pull request_ |
 
-_Example, from the Cafeteria Ordering System:_
+Every subsection below is marked **Draft**: it was proposed on 2026-11-30 and the team has not yet agreed to it. Remove the mark when the team accepts a rule, and add "Shown in" once a file follows it. Put the one-line form of each rule in the charter only after it is accepted.
 
-**8.2.1 Error handling.** _Every endpoint returns `{ "ok": false, "error": { "code", "message" } }` on failure, produced by one exception handler; no controller builds its own error body, and no response carries an exception's own message. Why: the ordering screen and the menu screen share one error display, and an exception's message can reveal the database behind it. Shown in: `ApiExceptionHandler`._
+#### 8.2.1 Error handling (Draft)
+
+The Content Repository is the only place that catches a failure to load content. It turns that failure into one typed result. Screens show it with one shared error view that has a retry control (`FR-DATA-load-failure`). A missing field goes through one shared formatter that shows "[NOT INDICATED]" (`FR-DATA-missing-field`). No screen shows an exception's own message. **Why:** with content bundled, a load failure means a broken asset, which is rare, but the same path has to work unchanged when content moves to Firestore and the network can fail. **Shown in:** not yet.
+
+#### 8.2.2 Time and time zones (Draft)
+
+The app has no deadlines and no clock-based logic. A date of find is stored as the record gives it, which may be only a year, and is formatted for the selected language (SRS §10). Gallery hours are display text in U.S. Central time and are never calculated. **Why:** nothing in release 1.0 depends on the current time, so nothing should read it. **Shown in:** not yet.
+
+#### 8.2.3 API conventions (Draft)
+
+Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections, displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** not yet.
+
+#### 8.2.4 Code conventions (Draft)
+
+- Follow Dart's official style, enforced by `flutter_lints`, and format with `dart format`.
+- Shared state uses Provider only (`KD-state-provider`). No second state-management library is added.
+- Every interface string comes from the localization files (gen-l10n), never a literal.
+- Every color and font comes from the app theme, never a literal (`CO-monnig-branding`, `FR-PREF-apply-everywhere`).
+- Every control and image has a semantics label (`USE-screen-reader`).
+
+**Why:** the team is new to Flutter, and an agent starts every session with no memory, so one written way to do each thing keeps screens consistent. **Shown in:** not yet.
+
+#### 8.2.5 Validation (Draft)
+
+Content is checked before release, not in the app. The import rejects any record with no `monnigNumber` or `meteoriteName`, or with a duplicate `monnigNumber`. In the app, parsing a model never throws on a missing or wrongly typed field: the field becomes empty and is shown per `FR-DATA-missing-field` (`ROB-no-crash-on-bad-data`). The only visitor input is search text and filter choices, and the screen that owns each one checks it. **Why:** the old data is known to be uneven (`OI-56`), and a crash in the gallery is worse than a blank field. **Shown in:** not yet.
+
+#### 8.2.6 Configuration and secrets (Draft)
+
+Release 1.0 has no environment-specific configuration and no secrets. Development and production builds differ only in signing, and signing keys and store credentials stay with the account owner (`OI-5`), never in the repository. **Why:** nothing to configure means nothing to get wrong at hand-off. The Firebase configuration will be added in Spring under `KD-firestore`. **Shown in:** not yet.
+
+#### 8.2.7 Logging (Draft)
+
+Use `debugPrint` or `dart:developer` `log` for development diagnostics. Release builds log nothing off the device, and release 1.0 has no analytics or crash-reporting service. **Why:** `DI-no-personal-data` and the store rules for children's apps (`OI-16`); any service that sends data off the device needs a decision first. **Shown in:** not yet.
+
+#### 8.2.8 Persistence and concurrency (Draft)
+
+Content is read-only and loaded once per launch into memory. The full collection is about 3,000 records and about 1.5 MB of JSON (`SCA-full-collection`). Preferences are written to the Preferences Store only when the visitor confirms Settings (`OI-35`), and a write replaces the whole set. There is one visitor per device, so there are no concurrent edits. **Why:** with read-only content and per-device preferences, there is no shared record to protect. **Shown in:** not yet.
+
+#### 8.2.9 Auditing (Draft)
+
+Not applicable in release 1.0, because no one can change anything at run time. Content changes are git commits to the bundled files, reviewed by pull request, so git history records who changed what and when. **Why:** this becomes a real concern when the admin portal lets administrators edit live content, which is out of scope (`OI-11`). **Shown in:** not yet.
+
+#### 8.2.10 Testing (Draft)
+
+- **Unit tests:** model parsing and the Content Repository, against a small test file that includes empty, oversized and wrongly typed values (`ROB-no-crash-on-bad-data`).
+- **Unit tests:** preference defaults, saving and reset.
+- **Widget tests:** each use case's main flow and every extension, with a fake Content Repository and a fake Speech component, so tests never call the real speech engine.
+- **Manual pass before release:** VoiceOver and TalkBack (`USE-accessibility-standard` oracle), and one iOS and one Android device (`INT-two-platforms`).
+- **Full collection:** the `PER-*` checks run against the full collection file (`SCA-full-collection`).
+
+`flutter test` runs on every pull request. **Why:** the use case extensions are where defects hide, and the speech engine and devices cannot run in CI. **Shown in:** not yet.
 
 ## 9. Architecture Decisions
 
@@ -261,7 +343,12 @@ _List three to six, ranked by importance to your client times difficulty to achi
 
 | Rank | Requirement | Specification handles | Importance × difficulty | Drives |
 |---|---|---|---|---|
-| 1 | _Payroll data confidential_ | _`SEC-payroll-auth`_ | _High × Medium_ | _`KD-payment-isolated`_ |
+| 1 | Accessible to every visitor (quality goal 1) | `USE-accessibility-standard`, `USE-screen-reader`, `USE-text-scaling` | High × High: the standard is not yet chosen (`OI-3`), and every screen must honor every preference | `KD-state-provider`, `KD-flutter-tts` |
+| 2 | Content changes without a new release (quality goal 2) | `MNT-content-update` | High × Medium: knowingly not met in 1.0 | `KD-bundled-content`, `KD-firestore` |
+| 3 | Maintainable after hand-off (quality goal 3) | `CO-maintainer-stack`, `MNT-setup-docs`, `MNT-handoff` | High × Medium: the maintainer is not named (`OI-5`) | `KD-deployment-shape`, `KD-state-provider` |
+| 4 | Same behavior on iOS and Android | `INT-two-platforms` | High × Medium | `KD-deployment-shape`, `KD-flutter-tts` |
+| 5 | No paid service without the gallery's approval | `CO-client-funded-services` | High × Low | `KD-bundled-content`, `KD-flutter-tts` |
+| 6 | No credential that can change content | `SEC-no-write-credentials` | Medium × Low in 1.0; rises with Firestore | `KD-deployment-shape`, `KD-firestore` |
 
 ### 9.2 Key decisions
 
@@ -273,13 +360,45 @@ _A decision that turns out wrong is not deleted or rewritten. Mark it **Supersed
 
 _Example:]_
 
-**`KD-deployment-shape`: one deployable.** _Accepted._
+**`KD-deployment-shape`: one deployable, the Flutter app, and no server.** Accepted.
 
-- **Driving requirements:** _`CO-no-dedicated-ops`; `AVL-lunch-window`._
-- **Context:** _About 400 patrons, one lunch peak a day, and nobody on the client side who can operate infrastructure._
-- **Decision:** _The front end is built into the back end's package and ships as one container to one host, with one managed database._
-- **Rejected:** _Separate services for ordering, menu, and delivery. They would add network calls, three deployments, and failure modes between them, to solve a scaling problem 400 users do not have._
-- **Trade-off:** _The system scales only as a whole, and a bad deploy takes all of it down._
+- **Driving requirements:** `CO-store-distribution`, `INT-two-platforms`, `CO-maintainer-stack`, `CO-client-funded-services`.
+- **Context:** Visitors install the app from both stores. The gallery has no developer on staff and no approved budget for hosting (`OI-5`). Visitors only read content, and no visitor data is stored anywhere but their own device.
+- **Decision:** The system is one Flutter app, built from one codebase for iOS and Android and published to both stores. There is no custom backend. In release 1.0 there is no hosted service of any kind (`KD-bundled-content`). In Spring, a managed Firebase project is planned as the only addition (`KD-firestore`).
+- **Rejected:** A custom backend, meaning a REST API server with its own database. It would add hosting cost, a deployment, uptime and security patching, all with no one at the gallery to run them, to serve read-only content that a managed store or the app package can serve directly. Separate native iOS and Android apps were also rejected: two codebases would double the work and break `INT-two-platforms`.
+- **Trade-off:** Every change visitors see, content included, has to go through store review until `KD-firestore` is in place. Anything that needs a server later, such as shared favorites, leaderboards or a survey (minutes 2026-11-09 and 2026-11-13, `OI-10`), will need a new decision.
+
+**`KD-bundled-content`: release 1.0 ships its content inside the app.** Accepted for release 1.0; to be superseded by `KD-firestore`.
+
+- **Driving requirements:** `CO-client-funded-services`, `SCA-full-collection`, `ROB-offline`.
+- **Context:** No one has approved paying for a hosted database or decided who owns it (`OI-5`), and the team is short on time before the December MVP. The data already exists as JSON in `docs/data`: 3,075 records, 26 of them with descriptions (`OI-56`). Cloud Storage for Firebase now requires the paid Blaze plan. Firestore's free Spark plan allows 50,000 document reads a day, and listing the whole collection once costs about 3,000 reads, so about 16 full loads would use up a day's quota. A 30-student group (`SCA-group-concurrency`) could exceed it in a single visit.
+- **Decision:** The meteorite records, gallery structure (rooms, sections, displays), visitor information and images ship as JSON files and image assets in the app package. They are built from `docs/data` before each release and read only through the Content Repository (section 5.2).
+- **Rejected:** Firestore and Firebase Storage in release 1.0. That option needs a billing owner nobody has named, and the free read quota is too small. It is deferred, not dropped (`KD-firestore`). Reading the Monnig catalog live was also rejected: it offers no API the team can use (`OI-4`), and the gallery does not control its uptime.
+- **Trade-off:** `MNT-content-update` is not met in 1.0, so every content change needs a new release (section 11). In return, the whole app works with no network (`ROB-offline`), loads content without waiting on the network, and costs nothing to run. The app package grows with every image added.
+
+**`KD-firestore`: move content to Cloud Firestore and Firebase Storage in Spring.** Planned; not in release 1.0. It depends on the gallery approving the Blaze plan and naming the project's owner (`OI-5`, `OI-59`).
+
+- **Driving requirements:** `MNT-content-update`, `CO-client-funded-services`, `SEC-no-write-credentials`.
+- **Context:** Content has to change without a store release (quality goal 2), and a later admin portal has to edit the same data the app reads (`OI-11`). Nobody can operate a server.
+- **Decision:** Meteorite and gallery records will move to Cloud Firestore, and images to Firebase Storage, with the same field names as the bundled files (section 8.2.3). Only the Content Repository changes. Security rules will allow public reads and refuse every write from the app. To keep reads within quota, the app will read each collection once per launch, not once per screen. Offline caching is still not required (`OI-12`).
+- **Rejected:** A custom backend (see `KD-deployment-shape`). Keeping bundled content permanently was also rejected, because it never meets `MNT-content-update`.
+- **Trade-off:** It adds a hosted dependency with a billing account and quotas that someone at the gallery must own. Availability is then Google's, not the device's (`AVL-gallery-hours`).
+
+**`KD-flutter-tts`: text-to-speech uses the device's built-in engine through `flutter_tts`.** Accepted for release 1.0. This supersedes the answer recorded in `OI-26`, which said text-to-speech would be built into the app.
+
+- **Driving requirements:** `FR-TTS-read-description`, `INT-two-platforms`, `CO-client-funded-services`, `FR-LANG-supported-languages`.
+- **Context:** Text-to-speech must read in English and Spanish on iOS and Android. Time before the MVP is short, and no paid service is approved.
+- **Decision:** The Speech component calls the device's own engine through the `flutter_tts` plugin, which uses AVSpeechSynthesizer on iOS and Android's TextToSpeech. It uses the device's voice for the selected language.
+- **Rejected:** A speech engine bundled with the app. It would not depend on the voices a device has installed, but it needs voice models for both languages on both platforms, makes the package larger, and takes integration time the team does not have before 1.0. It can be reconsidered later. A paid cloud speech service was also rejected: it needs a network, has a running cost, and has no approved payer (`CO-client-funded-services`).
+- **Trade-off:** The voice, and whether a Spanish voice exists at all, depends on the visitor's device. The "no voice for the selected language" path in `UC-TTS-play-in-selected-language` 4a is a real case again (`OI-37`). Whether every voice speed works on both platforms has to be tested (`OI-33`).
+
+**`KD-state-provider`: shared state is held in Provider `ChangeNotifier`s.** Accepted.
+
+- **Driving requirements:** `FR-PREF-apply-everywhere`, `CO-maintainer-stack`, `MNT-setup-docs`.
+- **Context:** Every member of the team is new to Flutter. Preferences and the loaded content are needed by every screen, and a confirmed preference must change every screen at once without a restart.
+- **Decision:** Shared state lives in `ChangeNotifier` classes, one per area that has shared state (preferences, content, speech), provided above the app with the `provider` package. A screen reads that state with `context.watch` and changes it by calling a method. State used by only one widget stays in that widget's `setState`.
+- **Rejected:** Riverpod and BLoC. Both are capable, but each adds concepts (providers as globals and code generation, or streams of events and states) that first-time Flutter developers would have to learn before building anything, and this app's state is small. Using only `setState` was also rejected: it would mean passing preferences down through every constructor, and `FR-PREF-apply-everywhere` would be easy to break.
+- **Trade-off:** Provider gives less structure as an app grows, and it catches fewer mistakes at compile time than Riverpod. If the app outgrows it, a change of approach is recorded as a new decision that supersedes this one.
 
 ## 10. Quality Requirements
 
@@ -311,7 +430,8 @@ _A risk written as a category ("security", "performance") is not a risk. Write t
 
 | ID | Type | What could go wrong, and what it breaks | Mitigation or fix | Cites |
 |---|---|---|---|---|
-| _`RISK-payroll-api-unavailable`_ | _Risk_ | _Nobody has seen the Payroll System's interface. If it only accepts a nightly batch file, ordering cannot confirm payment at order time._ | _Ask for the interface document at the next client meeting; build Payment against a stub until then._ | _`DE-payroll-integration`, `OI-4`_ |
+| `TD-content-needs-release` | Debt | Content ships inside the app in 1.0 (`KD-bundled-content`). Fixing a typo, adding a meteorite, or changing gallery hours takes a rebuild, store review and visitor update, so `MNT-content-update` is not met. | Pay back with `KD-firestore` in Spring. Only the Content Repository reads content, so the fix stays in one component. | `MNT-content-update`, `OI-51`, `OI-59` |
+| `RISK-no-spanish-voice` | Risk | Text-to-speech uses the device's engine (`KD-flutter-tts`). A device with no Spanish voice installed cannot read Spanish content, and some voice speeds may not work on one platform. | Build and test `UC-TTS-play-in-selected-language` 4a. Check Spanish voices and all four speeds on one iOS and one Android device early in `v0.2.0`. Reconsider a bundled engine if the gap is common. | `DE-device-tts`, `OI-33`, `OI-37` |
 
 ## 12. Glossary
 

@@ -41,6 +41,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 |---|---|---|---|
 | 2026-11-07 | 0.1 | Initial draft from vision and scope, use cases (v2.0), business rules (v0.1), the client interview, and team minutes through 2026-11-06 | Edwin Rodriguez |
 | 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
+| 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 
 ---
 
@@ -97,9 +98,9 @@ _[How this system relates to other systems and to the user's environment. Self-c
 
 The app is a new mobile app that replaces the 2021–22 app. It reuses none of that app's Bluetooth location features: indoor location detection and display-code (QR) scanning were removed from scope on 2026-11-02, and gallery navigation is by room selection instead (minutes, 2026-11-04). The app reads meteorite data from the gallery's existing collection catalog (`SI-monnig-catalog`), opens the gallery's website for visit planning, and is distributed through the Apple App Store and Google Play (`BO-store-release`). It does not replace the gallery's website or catalog, and it does not change either one.
 
-Whether the app reads the catalog directly or keeps its own copy of the data, possibly behind an admin-editable database, is open (`OI-4`). The answer decides whether there is a back end at all.
+Release 1.0 has no back end. Its meteorite and gallery content is built from the team's copy of the old app's data and the catalog (`OI-4`, `OI-56`), and it ships inside the app (`KD-bundled-content`). A database that administrators can edit, Cloud Firestore, is planned for the Spring (`KD-firestore`). Both decisions are in [architectural-design.md](../design/architectural-design.md) §9.2.
 
-See the context diagram in [vision-and-scope.md](vision-and-scope.md) §4.1 (moving to [architectural-design.md](../design/architectural-design.md) §3).
+See the context diagram in [architectural-design.md](../design/architectural-design.md) §3.
 
 ### 2.2 User classes and characteristics
 
@@ -142,9 +143,9 @@ Assumptions and dependencies already recorded in [vision-and-scope.md](vision-an
 - `AS-visitor-own-device`: Visitors use their own phones (vision and scope §3.1, "Own Device"). If the gallery provides tablets instead or as well, `FR-PREF-reset-for-new-visitor` becomes required and `OE-gallery-tablets` needs a device list (`OI-7`).
 - `AS-cellular-in-gallery`: Visitors' phones have usable cellular data inside the gallery (interview §7). If false, the app must work without a network (`OI-12`).
 - `AS-catalog-data-sufficient`: The catalog holds, or can be made to hold, the fields the use cases display and filter on (name, type, composition, location found, date found, on display). The team has noted that the database it was sent "has very little information on each meteorite" (minutes, 2026-11-06). If false, the content has to come from somewhere else (`OI-4`).
-- `DE-monnig-catalog`: Showing the collection depends on read access to the catalog at monnigcatalog.tcu.edu, through an export or an API, from whoever owns it (`OI-4`).
+- `DE-monnig-catalog`: Building the app's content depends on the team's copy of the old app's data and the catalog at monnigcatalog.tcu.edu (`docs/data`, `OI-4`), and on knowing which parts of it the team may use (`OI-56`). The app does not connect to the catalog at run time (`SI-monnig-catalog`).
 - `DE-app-store-accounts`: Release depends on an Apple Developer account and a Google Play developer account, paid for by the gallery (`BR-monnig-funds-costs`) and owned by whoever publishes the app (`OI-5`, `OI-17`).
-- `DE-device-tts`: Text-to-speech depends on a speech engine that supports every language in `FR-LANG-supported-languages`, either the one built into the device or a paid service (`CO-client-funded-services`).
+- `DE-device-tts`: Text-to-speech depends on the speech engine built into the visitor's device, reached through the `flutter_tts` plugin (`KD-flutter-tts`), having a voice for each language in `FR-LANG-supported-languages`. Release 1.0 uses no bundled engine and no paid service (`CO-client-funded-services`). A device may lack a Spanish voice (`RISK-no-spanish-voice` in [architectural-design.md](../design/architectural-design.md) §11).
 - `DE-gallery-content-review`: Descriptions and translations of scientific terms depend on review by the gallery (`RI-translation-accuracy`). Who reviews, and whether review is required before publishing, is open (`OI-9`).
 
 ---
@@ -373,15 +374,15 @@ None beyond the visitor's own device. Text-to-speech plays through the device's 
 
 _[Other software systems yours connects to: what crosses the boundary, in which direction, in what format, and what happens when the other side is unavailable.]_
 
-- `SI-monnig-catalog`: The app shall read meteorite records from the gallery's catalog at monnigcatalog.tcu.edu, or from the database the client designates in its place. Data flows one way, from the catalog to the app. The access method (export, API, or a copy) and format are open (`OI-4`). When the catalog is unavailable, the app behaves per `FR-DATA-load-failure`.
-- `SI-device-speech`: The app shall use a text-to-speech engine for `FR-TTS-read-description`, either the device's built-in engine or a service the gallery pays for (`DE-device-tts`). If no voice is available for the selected language, the app shall say so rather than read in the wrong language.
+- `SI-monnig-catalog`: The app shall not connect to the catalog at run time. Meteorite records flow one way, from the team's copy of the old app's data and the catalog (`docs/data`) into JSON files that ship inside the app, and the team converts them before each release (`KD-bundled-content`). In the Spring, the same records are planned to move to Cloud Firestore (`KD-firestore`). If the bundled content cannot be loaded, the app behaves per `FR-DATA-load-failure`.
+- `SI-device-speech`: The app shall use the device's built-in text-to-speech engine, through the `flutter_tts` plugin, for `FR-TTS-read-description` (`DE-device-tts`, `KD-flutter-tts`). If no voice is available for the selected language, the app shall say so rather than read in the wrong language.
 - `SI-gallery-website`: The app shall open the gallery's contact page in the device's browser (`FR-PLAN-contact-link`). Nothing else crosses this boundary.
 
 ### 8.4 API document
 
 _[Link to your API documentation. It is generated from the code, so link it rather than transcribing endpoints that will be stale within a week.]_
 
-None yet. If `OI-4` is settled with a back end of the team's own, link its generated API documentation here.
+None. Release 1.0 has no back end and calls no API (`KD-deployment-shape`). The layout of the bundled content files is in [architectural-design.md](../design/architectural-design.md) §8.2.3.
 
 ### 8.5 Communications interfaces
 
