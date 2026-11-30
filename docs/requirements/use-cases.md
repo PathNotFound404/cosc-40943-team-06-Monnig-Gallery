@@ -35,6 +35,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/18/26 | 2.1 | Draft use cases for PREF, TTS, DAT, TOUR, and ADM | Cody Pinkston, Tanner Temple, Bradley Helmholz, Edwin Rodriguez, Koen Dolezar, Turner DeMott |
 | 11/18/26 | 2.2 | Add `UC-TTS-play-in-selected-language`, missed in the 2.1 merge | Bradley Helmholz, Cody Pinkston |
 | 11/20/26 | 2.3 | Resolve conflicts between use cases (team meeting 2026-11-20): favorites, reset, hidden meteorites, 3D model, Listen, captions, Settings confirm step, narration, room and section flow, tour, `onDisplay`; fix stale references and open-issue numbers | Cody Pinkston |
+| 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
 
 ---
 
@@ -356,7 +357,7 @@ _Data fields:_ this use case writes the same stored fields as `UC-PREF-first-lau
 
 **Open Issues:**
 
-- `OI-8`: The SRS and the use cases disagree on whether preferences persist. This use case follows the 2026-11-02 decision that they persist (`FR-PREF-persist`).
+- Preferences persist across launches (`OI-8`, resolved 2026-11-20; `FR-PREF-persist`).
 - `OI-19`: Whether the accessibility standard requires more settings, such as font style or high contrast.
 - `OI-40`: The default for each preference, which a preference falls back to when it cannot be read (2a).
 
@@ -726,7 +727,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
 
 - **Controls.** Pause and Resume share one place on screen, and only one shows at a time. Every control has a label that the device's screen reader reads (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), and stays usable at every text size (`USE-text-scaling`). Placement is left to the design.
 - **Other settings.** Changes from Voice speed and Play in selected language apply to whatever is read after a skip or Replay. This use case does not change them.
-- **Resume position.** Resume continues from `pausedAt`. Whether every platform's speech engine can resume mid-paragraph is open (`OI-22`).
+- **Resume position.** Resume continues from `pausedAt`. Where the speech engine cannot resume mid-paragraph, resuming from the start of that paragraph is acceptable (`OI-22`, resolved 2026-11-20).
 - **Screen reader.** The device's screen reader (VoiceOver, TalkBack) and the app's text-to-speech can both speak. What the accessibility standard requires when they overlap is open (`OI-20`).
 - **Systemic failure.** This use case makes no durable change, so a failure leaves nothing to roll back (see \*d).
 
@@ -750,7 +751,6 @@ _Data fields (held in memory on the device for the screen that is reading; never
 - `OI-3`: Which accessibility standard applies.
 - `OI-20`: Does the accessibility standard require more from these controls?
 - `OI-21`: Does the text being read come with paragraph breaks?
-- `OI-22`: Is resuming from the start of the paragraph acceptable where a speech engine cannot resume mid-paragraph?
 
 
 ### UC-TTS-listen-to-content: Listen to Content
@@ -875,7 +875,7 @@ _Content read (read-only to visitors, from the screen's own use case):_
 - `OI-20`: What the accessibility standard requires when the screen reader and the app's text-to-speech both speak.
 - `OI-21`: Does the text being read come with paragraph breaks?
 - `OI-52`: Can text that fell back to English be read aloud when the selected language is Spanish?
-- `OI-26`: Do visitors' devices reliably have a Spanish voice installed, and if not, should the app tell them how to add one?
+- `OI-55`: How text-to-speech is built into the app (a bundled engine or a paid service). It no longer depends on voices installed on the device (`OI-26`).
 
 
 ### UC-TTS-voice-speed: Change Voice Speed
@@ -888,11 +888,11 @@ _Content read (read-only to visitors, from the screen's own use case):_
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The device's text-to-speech engine, or a paid speech service (`SI-device-speech`, `DE-device-tts`)
+**Secondary Actors:** The app's built-in text-to-speech (`OI-26`, `OI-55`; `SI-device-speech`, `DE-device-tts`)
 
 **Trigger:** The visitor opens Settings and changes the voice speed.
 
-**Description:** The visitor sets how fast text-to-speech reads aloud, from half speed (0.5x) to double speed (2x), with a slider or by typing a number. The slider and the number box always show the same value. The new speed is saved on the device when the visitor confirms with the Settings screen's Save, and is used the next time anything is read aloud (team decision, 2026-11-20). Starting and controlling reading (`UC-TTS-listen-to-content`, `UC-TTS-control-playback`) and choosing the voice language belong to other use cases.
+**Description:** The visitor sets how fast text-to-speech reads aloud by choosing one of four speeds: 0.75x, 1x, 1.25x, or 1.5x (`OI-34`). The new speed is saved on the device when the visitor confirms with the Settings screen's Save, and is used the next time anything is read aloud (team decision, 2026-11-20). Starting and controlling reading (`UC-TTS-listen-to-content`, `UC-TTS-control-playback`) and choosing the voice language belong to other use cases.
 
 **Preconditions:**
 
@@ -900,16 +900,16 @@ _Content read (read-only to visitors, from the screen's own use case):_
 
 **Postconditions:**
 
-- POST-1. The voice speed is the value the visitor set and saved, between 0.5x and 2x, or it is unchanged if the visitor did not set one or did not save it.
+- POST-1. The voice speed is the speed the visitor chose and saved, one of 0.75x, 1x, 1.25x, or 1.5x, or it is unchanged if the visitor did not choose one or did not save it.
 - POST-2. The speed is saved on the device and used for all later reading, until the visitor changes it (`FR-PREF-persist`, `DI-preferences-on-device`).
 - POST-3. No content has changed (`FR-CONTENT-visitor-read-only`).
 
 **Main Success Scenario:**
 
 1. The visitor opens Settings.
-2. The system shows the text-to-speech section with the current voice speed on a slider and in a number box. A new device starts at 1x.
-3. The visitor moves the slider to a new speed.
-4. The system updates the number box to match. Nothing is saved yet.
+2. The system shows the text-to-speech section with the four speeds and the current one selected. A new device starts at 1x.
+3. The visitor selects a different speed.
+4. The system shows the new speed as selected. Nothing is saved yet.
 5. The visitor selects Save (`UC-PREF-customize-visual-preferences` step 6).
 6. The system saves the new speed on the device.
 7. The visitor leaves Settings.
@@ -917,24 +917,14 @@ _Content read (read-only to visitors, from the screen's own use case):_
 
 **Extensions:**
 
-- **3a. The visitor types a speed in the number box instead.**
-    - 3a1. The system checks that the value is a number from 0.5 to 2 and, if so, moves the slider to match.
-    - 3a2. Flow continues at step 4.
-- **3b. The typed value is not a number, or is outside 0.5 to 2.**
-    - 3b1. The system keeps the last valid speed, puts it back in the number box, and shows a message in the selected language saying the speed must be between 0.5x and 2x (`FR-LANG-interface-text`).
-    - 3b2. Flow rejoins at step 3.
-- **3c. The visitor clears the number box and leaves it empty.**
-    - 3c1. The system treats it as 3b.
-- **3d. The visitor sets the speed back to 1x.**
-    - 3d1. Flow continues at step 4. The system saves 1x like any other value.
 - **5a. The visitor leaves Settings without selecting Save.**
     - 5a1. `UC-PREF-customize-visual-preferences` 8a handles it. If the change is discarded, the speed stays as it was.
     - 5a2. Use case ends.
 - **6a. The speed cannot be saved on the device.**
     - 6a1. The system keeps the new speed for as long as the app stays open and shows a message saying it could not be saved. It will not be there after the app closes.
     - 6a2. Flow continues at step 7.
-- **6b. The speech engine cannot read at the chosen speed.**
-    - 6b1. The system uses the closest speed the engine supports when it next reads, and keeps the visitor's chosen value on screen (`OI-33`).
+- **6b. The text-to-speech cannot read at the chosen speed.**
+    - 6b1. The system uses the closest speed the text-to-speech supports when it next reads, and keeps the visitor's chosen speed selected on screen (`OI-33`).
     - 6b2. Flow continues at step 7.
 - **\*a. The visitor opens Settings while text-to-speech is reading.**
     - \*a1. Reading has already stopped, because leaving the screen stops it (`FR-TTS-stop-on-leave`). Flow continues at step 1. Reading is not restarted when the visitor goes back.
@@ -951,12 +941,12 @@ _Data field (saved on the visitor's device only):_
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
-| `voiceSpeed` | decimal number, in multiples of normal speed | Required; from 0.5 to 2.0, in steps of 0.1 (`OI-34`). User can only manually input 3 characters maximum. Invalid numbers are rejected and leave the field as blank. Default 1.0. Slider and number box show the same value. | Stored on the device only; no personal data (`DI-preferences-on-device`, `DI-no-personal-data`) | — |
+| `voiceSpeed` | decimal number, in multiples of normal speed | Required; one of 0.75, 1.0, 1.25, 1.5 (`OI-34`). Default 1.0 (proposed; defaults are `OI-40`). | Stored on the device only; no personal data (`DI-preferences-on-device`, `DI-no-personal-data`) | — |
 
-- **Controls.** The slider and the number box each have a label the device's screen reader reads, including the current value (`USE-screen-reader`), are labeled in the selected language (`FR-LANG-interface-text`), and stay usable at every text size (`USE-text-scaling`). Placement within Settings is left to the design.
+- **Control.** The four speeds are offered as one control, such as a slider with four stops or a set of buttons; the choice is left to the design. The control has a label the device's screen reader reads, including the current speed (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), and stays usable at every text size (`USE-text-scaling`). Placement within Settings is left to the design.
 - **When it applies.** The speed is read by Listen when reading starts, so a change takes effect on the next reading, not on one in progress (`UC-TTS-listen-to-content` step 5). Skip and Replay in `UC-TTS-control-playback` also use the current speed.
 - **Saving.** The speed is saved by the Settings screen's Save, together with any other changed preference (`UC-PREF-customize-visual-preferences`, team decision 2026-11-20).
-- **Systemic failure.** The only change is one saved number, so a failure leaves the old speed (see 6a).
+- **Systemic failure.** The only change is one saved value, so a failure leaves the old speed (see 6a).
 
 **Related Use Cases:**
 
@@ -968,16 +958,15 @@ _Data field (saved on the visitor's device only):_
 
 **Assumptions:**
 
-- The range is 0.5x to 2x, from the 11-09 minutes ("about 0.5x to 2x") and the team's choice of a slider and a typed value.
-- 1x is normal speed, and is the default.
+- The speeds are the usual fixed steps 0.75x, 1x, 1.25x, and 1.5x (`OI-34`, resolved 2026-11-20). This replaces the earlier 0.5x to 2x range in 0.1x steps.
+- 1x is normal speed, and is the proposed default (`OI-40`).
 - The speed applies only after the visitor confirms with Save (team decision, 2026-11-20, resolving `OI-35`).
 - The speed applies to every voice and language the same way.
 - There is no sample or "test voice" button; the visitor hears the speed the next time they use Listen (`OI-53`).
 
 **Open Issues:**
 
-- `OI-33`: Can the device's speech engine, or a paid speech service (`DE-device-tts`), read at every speed from 0.5x to 2x? If not, what should the app do?
-- `OI-34`: Is a step of 0.1x right for the slider and the number box?
+- `OI-33`: Can the app's built-in text-to-speech read at all four speeds on both iOS and Android? If not, what should the app do?
 - `OI-53`: Should voice speed have a sample voice the visitor can listen to before saving?
 
 
@@ -1069,7 +1058,7 @@ _Data field (saved on the visitor's device only):_
 
 **Trigger:** The visitor starts text-to-speech reading, for example by selecting Listen (`UC-TTS-listen-to-content`).
 
-**Description:** Text-to-speech always reads in the language the visitor chose for the app, English or Spanish (`FR-LANG-supported-languages`). There is no separate voice language setting. When reading starts, the system finds a voice for the selected language and reads in it. If there is no voice for that language, the system does not read in a different language (`SI-device-speech`). It tells the visitor that a voice is not available. Where the voices come from is not decided (`DE-device-tts`, `OI-26`), so this use case says only that the text-to-speech engine supplies them. Checking that the text exists in the selected language, starting and controlling playback, and changing the speed belong to other use cases.
+**Description:** Text-to-speech always reads in the language the visitor chose for the app, English or Spanish (`FR-LANG-supported-languages`). There is no separate voice language setting. When reading starts, the system finds a voice for the selected language and reads in it. If there is no voice for that language, the system does not read in a different language (`SI-device-speech`). It tells the visitor that a voice is not available. Text-to-speech is built into the app and does not rely on voices installed on the device (`OI-26`); how it is built in is `OI-55`, so this use case says only that the text-to-speech engine supplies the voice. One voice per language is in scope (`OI-36`). Checking that the text exists in the selected language, starting and controlling playback, and changing the speed belong to other use cases.
 
 **Preconditions:**
 
@@ -1097,11 +1086,11 @@ _Data field (saved on the visitor's device only):_
     - 3a1. The system does not read. It shows a message in the selected language saying reading could not start (`FR-DATA-load-failure`). The rest of the screen stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
 - **4a. The engine has no voice for the selected language.**
-    - 4a1. The system does not read, and does not read in a different language (`SI-device-speech`). It shows a message in the selected language saying a voice for this language is not available (`OI-26`, `OI-37`).
+    - 4a1. The system does not read, and does not read in a different language (`SI-device-speech`). It shows a message in the selected language saying a voice for this language is not available (`OI-37`).
     - 4a2. The reading control stays available, and the rest of the screen stays usable.
     - 4a3. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
 - **4b. The engine returns more than one voice.**
-    - 4b1. The system picks the voice the engine marks as its default for that language. If none is marked, it picks the first voice returned (`OI-36`).
+    - 4b1. The system uses the one voice the app provides for that language (`OI-36`). If the engine offers several, it picks the one marked as its default, or else the first returned.
     - 4b2. Flow continues at step 5.
 - **4c. The only voice is a regional variant of the selected language, such as Spanish for Spain.**
     - 4c1. The system uses it. It is still the selected language (`OI-36`).
@@ -1144,15 +1133,14 @@ _Data fields (held in memory on the device only; never saved):_
 
 - There is no separate voice language setting. The voice follows the app language (decision for this draft; the other TTS drafts assume the same).
 - English and Spanish are the only languages in release 1.0 (`FR-LANG-supported-languages`).
-- Where the engine and its voices come from, whether the device's own or a paid service, is not decided (`DE-device-tts`, `OI-26`). Nothing here depends on the answer.
+- Text-to-speech is built into the app rather than relying on the device's installed voices (`OI-26`). Whether that is a bundled engine or a paid service is `OI-55`; nothing here depends on the answer.
 - Names in the text, such as a meteorite's name, are read by the selected language's voice as it pronounces them.
 - Listen's 4a and this use case's 4a describe the same case. This draft keeps them the same so they cannot disagree, and the two authors can merge them.
 
 **Open Issues:**
 
-- `OI-26`: Do visitors' devices reliably have a Spanish voice, and if not, what should the app do?
-- `OI-36`: Which voice should the app prefer when the engine returns several for the selected language, and which Spanish (for example US or Mexican) fits a Texas audience?
-- `OI-37`: What should the "voice not available" message say, in each language, and should it tell the visitor how to get a voice once `OI-26` is decided?
+- `OI-37`: What should the "voice not available" message say, in each language? With text-to-speech built into the app (`OI-26`), can this case still happen?
+- `OI-55`: How text-to-speech is built into the app, and which Spanish voice (for example US or Mexican) it provides.
 
 
 ## DAT: Meteorite database
@@ -1249,7 +1237,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Batches.** The batch size is left to the design. It must let the first screen of results meet `PER-database-list` (threshold TBD, `OI-13`).
 - **Scale.** The list covers the whole collection, not only items on display (`SCA-full-collection`, `BO-display-collection`).
 - **Accessibility.** Each item's screen-reader label is the meteorite's name (`USE-screen-reader`). Every item stays readable at every text size (`USE-text-scaling`).
-- **Data source.** If the app keeps its own copy of the catalog (`OI-4`), steps 2, 3, and 6 read from that copy, and 3a and 6a happen only when the copy cannot be read or refreshed.
+- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). 3a and 6a happen when that database cannot be reached.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1263,14 +1251,13 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Assumptions:**
 
-- The list has one item per catalog record. If the catalog holds several samples of the same meteorite, its name appears more than once (see `OI-4` on meteorite versus sample).
+- The list has one item per catalog record. If the catalog holds several samples of the same meteorite, its name appears more than once (see `OI-56` on meteorite versus sample).
 - List items have no favorite control. Favoriting belongs to Save favorite.
 - The list keeps its place only while the visitor goes to View meteorite and comes back (8a). Leaving for Home resets it (\*b).
 
 **Open Issues:**
 
-- `OI-4`: Where the meteorite data comes from, and whether the catalog distinguishes a meteorite from its samples.
-- `OI-12`: Whether the full list must be readable offline. Today only data already loaded is promised (`ROB-offline`).
+- `OI-56`: What the old app's data contains, including whether it distinguishes a meteorite from its samples.
 - `OI-13`: The load-time threshold for `PER-database-list`.
 
 
@@ -1373,7 +1360,7 @@ _Data fields:_
 - **Names are not translated** (SRS §10), so the same text finds the same meteorites in English and Spanish.
 - **Accessibility.** The search box has a screen-reader label, and the result count is announced when results change (`USE-screen-reader`). The box and results stay readable at every text size (`USE-text-scaling`).
 - **Performance.** Results must appear within `PER-filter-response` (threshold TBD, `OI-13`), which applies to search as well as filters.
-- **Data source.** If the app keeps its own copy of the catalog (`OI-4`), search runs on that copy, and 5a happens only when the copy cannot be read.
+- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). Search runs on that database, and 5a happens when it cannot be reached.
 - **Privacy.** The search text is not saved or used for anything else (`DI-no-personal-data`).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
@@ -1392,7 +1379,6 @@ _Data fields:_
 **Open Issues:**
 
 - `OI-43`: Do the gallery's display labels show the Monnig # or another number a visitor could type to find a meteorite? If so, search should match it as well as the name.
-- `OI-4`: Where the meteorite data comes from, which decides whether search runs on the catalog or on the app's own copy.
 - `OI-13`: The response-time threshold for `PER-filter-response`.
 
 
@@ -1428,7 +1414,7 @@ _Data fields:_
 2. The system opens the filter panel, showing each filter with its applied value ("All" if none):
     - Class: Iron, Stone, Stony-iron. Any number can be selected.
     - Group: Chondrite, Primitive achondrite, Achondrite. Any number can be selected.
-    - Composition: the values the catalog holds (`OI-4`). Any number can be selected.
+    - Composition: the values the catalog holds (`OI-56`). Any number can be selected.
     - Country found: a list of the countries the catalog holds, which narrows as the visitor types. Any number can be selected.
     - Year found: a range from the earliest to the latest year in the catalog, set with a two-handle slider or by typing the two years.
     - On display only: a switch, off by default.
@@ -1495,9 +1481,9 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 |---|---|---|---|---|
 | `class` | enum | Filter: any of Iron, Stone, Stony-iron. Labels shown in the selected language. | Read-only to visitors | Class |
 | `group` | enum | Filter: any of Chondrite, Primitive achondrite, Achondrite (list to confirm, SRS §7.2). Labels shown in the selected language. | Read-only to visitors | Group |
-| `composition` | text | Filter: any of the values the catalog holds. Allowed values TBD (`OI-4`). Shown as stored. | Read-only to visitors | — |
+| `composition` | text | Filter: any of the values the catalog holds. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Filter: any of the countries the catalog holds. Shown as stored. | Read-only to visitors | Country |
-| `dateFound` | date or year | Filter: by year only, from and to inclusive. From is not after To; neither is in the future. Precision TBD (`OI-4`). | Read-only to visitors | — |
+| `dateFound` | date or year | Filter: by year only, from and to inclusive. From is not after To; neither is in the future. Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `onDisplay` | boolean | Filter: when the switch is on, only `true`. A field in the database, kept current by gallery administrators (`UC-ADM-update-content`). | Read-only to visitors | — |
 
 - **How filters combine.** Within one filter, selected values are joined by OR (Iron or Stony-iron). Across filters, and with the search text, they are joined by AND.
@@ -1505,7 +1491,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Values come from the data.** The composition and country lists, and the ends of the year range, come from the catalog, not from a list kept in the app, so new finds appear without an app update (`MNT-content-update`).
 - **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range can be set by typing as well as by dragging, so it works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
 - **Performance.** The filtered list must appear within `PER-filter-response` (threshold TBD, `OI-13`) over the full collection (`SCA-full-collection`).
-- **Data source.** If the app keeps its own copy of the catalog (`OI-4`), filtering runs on that copy, and 6a happens only when the copy cannot be read.
+- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). Filtering runs on that database, and 6a happens when it cannot be reached.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1522,7 +1508,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Open Issues:**
 
-- `OI-4`: Which fields the catalog holds, the allowed composition values, and how precise the find dates are.
+- `OI-56`: Which fields the data holds, the allowed composition values, and how precise the find dates are.
 - `OI-13`: The response-time threshold for `PER-filter-response`.
 
 
@@ -1645,14 +1631,14 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `meteoriteName` | text | Required (SRS §7.2). Shown at step 2 from the list, then from the record. Not translated (SRS §10). | Read-only to visitors | Meteorite Name |
 | `class` | enum | Optional. Iron, Stone, or Stony-iron, shown in the selected language. | Read-only to visitors | Class |
 | `group` | enum | Optional. Chondrite, Primitive achondrite, or Achondrite (list to confirm, SRS §7.2), shown in the selected language. | Read-only to visitors | Group |
-| `composition` | text | Optional. Allowed values TBD (`OI-4`). Shown as stored. | Read-only to visitors | — |
+| `composition` | text | Optional. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Optional. Shown as stored. | Read-only to visitors | Country |
 | `locationFound` | text | Optional. Shown as stored. | Read-only to visitors | — |
-| `dateFound` | date or year | Optional. Shown only to the precision the catalog holds (a year alone if that is all it has), in the date format of the selected language (SRS §10). Precision TBD (`OI-4`). | Read-only to visitors | — |
+| `dateFound` | date or year | Optional. Shown only to the precision the catalog holds (a year alone if that is all it has), in the date format of the selected language (SRS §10). Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `fall` | boolean | Optional. Shown as whether the fall was observed; the wording is left to the design. | Read-only to visitors | Fall |
 | `description` | long text, per language | Optional. Shown in the selected language, or per 4d. | Read-only to visitors | — |
 | `images` | list of Image | Optional. In the order the catalog gives. The first is the hero unless there is a 3D model. | Read-only to visitors; image rights are open (`OI-15`) | — |
-| `model3D` | 3D scan | Optional. When present, it is the hero. Format and source TBD (`OI-27`). Not yet in SRS §7.2. | Read-only to visitors | — |
+| `model3D` | 3D scan | Optional. When present, it is the hero. No scans exist yet; the gallery has a tool to create them (`OI-27`). Format and hosting TBD. Not yet in SRS §7.2. | Read-only to visitors | — |
 
 - **Not shown.** The Monnig # and whether the meteorite is on display are not shown in this view (author's decision, 2026-11-12).
 - **Missing values.** How "[NOT INDICATED]" is styled is left to the design. It must not rely on color alone (`USE-accessibility-standard`).
@@ -1660,7 +1646,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in the platform's default image view (5b).
 - **Accessibility.** Every photo, the 3D model, and every control has a screen-reader label (`USE-screen-reader`); a photo with no caption is labeled with the meteorite's name and its position, such as "photo 2 of 4". Every field stays readable at every text size, in both languages (`USE-text-scaling`). Swiping has a non-gesture alternative, such as next and previous buttons, so it works with a screen reader.
 - **Performance.** The details must be complete within `PER-detail-load` (threshold TBD, `OI-13`). The name and text fields should not wait for photos or the 3D model to load (4b, 4c).
-- **Data source.** If the app keeps its own copy of the catalog (`OI-4`), steps 2 and 3 read from that copy, and 3a happens only when the copy cannot be read.
+- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20). 3a happens when that database cannot be reached.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1680,20 +1666,18 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Assumptions:**
 
-- One view per catalog record. If the catalog holds several samples of the same meteorite, each opens its own view (see `OI-4` on meteorite versus sample).
+- One view per catalog record. If the catalog holds several samples of the same meteorite, each opens its own view (see `OI-56` on meteorite versus sample).
+- Every meteorite on display has a description. Most are drawn from the gallery's existing written information; the rest will be written (`OI-28`, resolved 2026-11-20). Translations are reviewed by a native or fluent speaker that Monnig provides (`OI-9`).
 - Class, group, and the fall value are a fixed list, so they are shown in the selected language. Free-text values (composition, country, location found) are shown as the catalog stores them, untranslated.
 - Opening a meteorite from a meteorite view (5f) stacks views: closing returns to the previous meteorite, not to the original list.
 - If a 3D model cannot load, the first photo takes its place (4b). The visitor is not told a 3D model exists until it loads. `UC-DAT-view-3d-model` follows the same rule.
 
 **Open Issues:**
 
-- `OI-4`: Where the meteorite data comes from, which fields it has (composition values, date precision), and whether it distinguishes a meteorite from its samples.
-- `OI-9`: Whether machine translation of descriptions is acceptable, and who reviews it.
-- `OI-12`: Whether a meteorite's details must be readable offline. Today only data already loaded is promised (`ROB-offline`).
+- `OI-56`: Which fields the data has (composition values, date precision), and whether it distinguishes a meteorite from its samples.
 - `OI-13`: The load-time threshold for `PER-detail-load`.
 - `OI-15`: Who owns the meteorite photos, and what credit they need.
-- `OI-27`: Which meteorites have 3D scans, in what file format, who owns them, and where they will be hosted for the app?
-- `OI-28`: Which meteorites will have a written description in release 1.0, and who writes and approves them? The catalog may not hold descriptions (SRS §7.4).
+- 3D scans: none exist yet, but the gallery has a tool to create them (`OI-27`). Which meteorites get scans, their file format, and where they are hosted are still to be decided.
 
 
 ### UC-DAT-save-favorite: Save a Favorite Meteorite
@@ -1773,12 +1757,12 @@ _Data fields (stored on the device only; no account, no server):_
 **Assumptions:**
 
 - Favorites belong to the device, not to a person, like `VisitorPreferences` (SRS §7.1).
-- One favorite per catalog record (`monnigNumber`). If the catalog holds several samples of one meteorite, each is favorited separately (`OI-4`).
+- One favorite per catalog record (`monnigNumber`). If the catalog holds several samples of one meteorite, each is favorited separately (`OI-56`).
 
 **Open Issues:**
 
 - `OI-7`: Whether the gallery provides shared tablets.
-- `OI-4`: Whether the catalog distinguishes a meteorite from its samples, which decides what one favorite refers to.
+- `OI-56`: Whether the data distinguishes a meteorite from its samples, which decides what one favorite refers to.
 
 
 ### UC-DAT-view-3d-model: View a Meteorite's 3D Model
@@ -1822,7 +1806,7 @@ _Data fields (stored on the device only; no account, no server):_
 - **1a. The model fails to load, or the device cannot display 3D models.**
     - 1a1. `UC-DAT-view-meteorite` 4b applies: the first photo is shown as the hero, and the visitor is not told a model exists. This use case does not start.
 - **1b. The visitor uses a screen reader, or cannot use drag gestures.**
-    - 1b1. The model offers buttons to turn it left and right and to zoom in and out, and its screen-reader label is the model's text description (`USE-screen-reader`, `OI-38`).
+    - 1b1. The model offers buttons to turn it left and right and to zoom in and out, and its screen-reader label is the meteorite's name and description, which accompany every model (`USE-screen-reader`, `OI-38`).
     - 1b2. Flow continues at step 2.
 - **4a. The visitor asks to reset the view.**
     - 4a1. The system returns the model to its default position.
@@ -1836,17 +1820,16 @@ _Data fields (stored on the device only; no account, no server):_
 
 **Business Rules:**
 
-**Associated Information:** A 3D model cannot be read by a screen reader, so every model needs a text description as well (`USE-screen-reader`). Models may be large; loading over cellular data in the gallery affects `PER-detail-load`. Loading the model and falling back to a photo are part of `UC-DAT-view-meteorite` (4b).
+**Associated Information:** A 3D model cannot be read by a screen reader. No separate description is needed: every model belongs to a displayed meteorite whose text description is shown with it (`USE-screen-reader`, `OI-38`). Models may be large; loading over cellular data in the gallery affects `PER-detail-load`. Loading the model and falling back to a photo are part of `UC-DAT-view-meteorite` (4b).
 
 **Related Use Cases:** `UC-DAT-view-meteorite`
 
-**Assumptions:** Someone produces 3D scans and the gallery approves their use.
+**Assumptions:** No 3D scans exist yet; the gallery has a tool to create them (`OI-27`) and approves their use.
 
 **Open Issues:**
 
-- Which meteorites have 3D scans, in what format, who owns them, and where are they hosted (`OI-27`)?
+- Which meteorites get 3D scans, in what file format, and where are they hosted? (`OI-27` says only that the gallery can create them.)
 - What is the largest acceptable model file to download over cellular data?
-- Who writes the text description for each model, since a screen reader can't read the model itself (`OI-38`)?
 
 
 ### UC-DAT-view-favorites: View Favorite Meteorites
@@ -1914,11 +1897,10 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Related Use Cases:** `UC-DAT-view-meteorite`, `UC-DAT-save-favorite`, `UC-PREF-reset-preferences`, `UC-ADM-update-content`
 
-**Assumptions:** Saving a favorite is a separate use case (`UC-DAT-save-favorite`). Favorites are not shared between devices; that needs a back end and is a later feature.
+**Assumptions:** Saving a favorite is a separate use case (`UC-DAT-save-favorite`). Favorites are saved on the device only, as a simple list, and will not be synced across devices or kept after a reinstall (`OI-39`, resolved 2026-11-20).
 
 **Open Issues:**
 
-- Favorites are saved on the device only for now. Keeping them across devices needs a back end and is a later issue (`OI-39`).
 
 
 ### UC-DAT-view-similar-meteorites: View Similar Meteorites
@@ -1979,7 +1961,7 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Open Issues:**
 
-- What makes two meteorites "similar"? This is a scientific judgment, so the rule should come from Dr. Mayne, not the team (`OI-4` for which fields exist).
+- What makes two meteorites "similar"? This is a scientific judgment, so the rule should come from Dr. Mayne, not the team (`OI-56` for which fields exist).
 
 
 ### UC-DAT-view-on-display-items: View Meteorites on Display
@@ -2072,7 +2054,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Freshness.** What is on display changes rarely (`BR-permanent-exhibit`), but the Texas map changes with each new find. The list is only as current as the `onDisplay` values, which gallery administrators keep current (`UC-ADM-update-content`, `MNT-content-update`).
 - **Not by room.** Grouping by room, section, or display is left to the Tour use cases (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`), which need location data this use case does not.
 - **Accessibility.** The screen title and the total count are read by the screen reader when the list loads (`USE-screen-reader`).
-- **Data source.** If the app keeps its own copy of the catalog (`OI-4`), steps 2 and 3 read from that copy.
+- **Data source.** The app reads the team's own content database, built from a copy of the old app's data, every time; it keeps no offline copy (`OI-4`, `OI-12`, resolved 2026-11-20).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -2087,11 +2069,10 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 **Assumptions:**
 
 - The database records for each meteorite whether it is on display (`onDisplay`, SRS §7.2), and gallery administrators keep it current (team decision, 2026-11-20, resolving `OI-44`).
-- One list item per catalog record. If two samples of the same meteorite are on display, its name appears twice (`OI-4`).
+- One list item per catalog record. If two samples of the same meteorite are on display, its name appears twice (`OI-56`).
 
 **Open Issues:**
 
-- `OI-4`: Where the meteorite data comes from.
 - `OI-13`: The load-time threshold for `PER-database-list`, which applies to this list as well.
 
 
@@ -2107,15 +2088,15 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The source of gallery section content (`OI-24`)
+**Secondary Actors:** The content database the app reads (`OI-24`)
 
-**Trigger:** The visitor selects a section on a room screen (`UC-TOUR-view-gallery-map` step 7), or the self-guided tour moves to a section (`UC-TOUR-take-self-guided-tour`).
+**Trigger:** The visitor selects a section on a room screen (`UC-TOUR-view-gallery-map` step 7) or taps a section on the gallery map (its 5b), or the self-guided tour moves to a section (`UC-TOUR-take-self-guided-tour`).
 
-**Description:** The gallery is organized as rooms, then sections, then displays (team decision, 2026-11-20). The visitor reaches a section from Home → Gallery Map → room → section (`UC-TOUR-view-gallery-map`). This use case is the section screen: the section's name, its room, its description, and the displays in it, with the meteorites each display holds. From here, and only from here, the visitor opens a display in View exhibit or a meteorite in View a Meteorite. What exactly counts as a section is still open (see Open Issues). The gallery map and room screens, a single exhibit's details, the self-guided tour, and visitor information are separate use cases.
+**Description:** The gallery is organized as rooms, then sections, then displays (team decision, 2026-11-20). The visitor reaches a section from Home → Gallery Map → room → section (`UC-TOUR-view-gallery-map`). This use case is the section screen: the section's name, its room, its description, and the displays in it, with the meteorites each display holds. From here, and only from here, the visitor opens a display in View exhibit or a meteorite in View a Meteorite. A section is a themed area within a room where the displays, exhibits, and meteorites are (glossary: Section, `OI-47`). The gallery map and room screens, a single exhibit's details, the self-guided tour, and visitor information are separate use cases.
 
 **Preconditions:**
 
-- PRE-1. The visitor has selected a section on a room screen (`UC-TOUR-view-gallery-map`), or the self-guided tour has moved to a section.
+- PRE-1. The visitor has selected a section on a room screen or on the map (`UC-TOUR-view-gallery-map`), or the self-guided tour has moved to a section.
 
 **Postconditions:**
 
@@ -2125,7 +2106,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Main Success Scenario:**
 
-1. The visitor selects a section on a room screen.
+1. The visitor selects a section on a room screen or on the map.
 2. The system requests the section's details.
 3. The content source returns the section's details.
 4. The system shows the section screen: the section's name, its room, its description, and the list of displays in it, in the order a visitor walks them. Each display shows its name and the meteorites it holds, by name.
@@ -2135,9 +2116,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Extensions:**
 
-- **2a. The device has no network connection (`ROB-offline`).**
-    - 2a1. If the app has loaded this section before, the system shows what it already has, and flow continues at step 4.
-    - 2a2. If it has not, flow continues at 3a.
+- **2a. The device has no network connection.**
+    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a.
 - **3a. The section's details cannot be loaded.**
     - 3a1. The system shows a message on the section screen saying the section could not be loaded, with a way to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the room screen (`UC-TOUR-view-gallery-map` step 6), and use case ends.
@@ -2171,14 +2151,14 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Associated Information:**
 
-_Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery → Room → Display and has no Section yet, and where this content comes from is open (`OI-24`):_
+_Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery → Room → Display and has no Section yet. Gallery administrators keep this content current in the database; where it first comes from is open (`OI-24`):_
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
-| `sectionName` | text | Required | Read-only to visitors; set by administrators | _Section (not yet in the glossary)_ |
+| `sectionName` | text | Required | Read-only to visitors; set by administrators | Section |
 | `room` | reference to a Room | Required; one of the gallery's three rooms. Everything in the gallery is in a room. | Read-only to visitors | Room |
 | `order` | integer | Required. The section's place in the order a visitor walks its room. | Read-only to visitors | — |
-| `description` | long text | Optional; see 10a | Read-only to visitors | — |
+| `description` | long text | Optional; see 4a | Read-only to visitors | — |
 | `displays` | ordered list of Display, each with its list of meteorites (`monnigNumber`) | Optional; may be empty (see 4b). A display's meteorites may be empty (4c). | Read-only to visitors | Display |
 
 - **Order.** Displays are shown in walking order (see Assumptions).
@@ -2197,7 +2177,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Assumptions:**
 
-- Everything in the gallery is in a room. Each section is in exactly one room, and each display is in exactly one section.
+- Everything in the gallery is in a room. Each section is in exactly one room, and each display is in exactly one section (`OI-47`).
 - Displays in a section are shown in the order a visitor walks the section. The actual order is part of `OI-23`.
 - Displays are mostly meteorites but can be other things. The section screen lists them all the same way, and View exhibit shows what each one holds.
 - A meteorite or exhibit is opened only from the section screen, never directly from the map or a room screen (team decision, 2026-11-20).
@@ -2206,8 +2186,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 **Open Issues:**
 
 - `OI-23`: What are the gallery's sections, which room is each in, in what order, and which displays does each hold?
-- `OI-24`: Where do section names, descriptions, and display lists come from, and who keeps them current?
-- `OI-47`: What is a gallery section, and how does it differ from a room, a display, and an exhibit? Which areas of the gallery are sections?
+- `OI-24`: Where do section names, descriptions, and display lists first come from? (Gallery administrators keep them current.)
 
 
 ### UC-TOUR-view-gallery-map: View Gallery Map
@@ -2220,11 +2199,11 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** The source of the gallery map and room content (`OI-29`)
+**Secondary Actors:** The content database the app reads, which holds the map and room content
 
 **Trigger:** The visitor selects Gallery Map on the Home screen, or goes back to the map from a room screen.
 
-**Description:** The visitor sees a graphic map of the gallery divided into its three rooms (`UI-room-selection`). They tap a room to open a room screen: its name, a short description, and the sections it holds. The room screen lists sections only, not meteorites; meteorites and exhibits are opened from the section screen (team decision, 2026-11-20). From the room screen the visitor opens a section in Browse a Gallery Section. This works the same for visitors in the gallery and remote visitors (`OE-remote-use`). When the app cannot load the map graphic, it instead falls back on a list of the room names, which can be selected to bring up the associated information with that room. The map does not show the visitor's position, because release 1.0 uses no Bluetooth, camera, or location services. A section's own details, a single exhibit's details, the guided order of a self-guided tour, and visitor information are separate use cases.
+**Description:** The visitor sees a graphic map of the gallery divided into its three rooms (`UI-room-selection`). They tap a room to open a room screen: its name, a short description, and the sections it holds. The room screen lists sections only, not meteorites; meteorites and exhibits are opened from the section screen (team decision, 2026-11-20). From the room screen the visitor opens a section in Browse a Gallery Section. The visitor can also tap a section on the map directly (`OI-30`). The map is in release 1.0 (`OI-32`) and is a fixed picture; zoom and pan may come later (`OI-30`). This works the same for visitors in the gallery and remote visitors (`OE-remote-use`). When the app cannot load the map graphic, it instead falls back on a list of the room names, which can be selected to bring up the associated information with that room. The map does not show the visitor's position, because release 1.0 uses no Bluetooth, camera, or location services. A section's own details, a single exhibit's details, the guided order of a self-guided tour, and visitor information are separate use cases.
 
 **Preconditions:**
 
@@ -2241,7 +2220,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 1. The visitor selects Gallery Map on the Home screen.
 2. The system requests the gallery map and the list of rooms.
 3. The content source returns them.
-4. The system shows the map graphic with the three rooms drawn, each labeled with its name and tappable.
+4. The system shows the map graphic with the three rooms and their sections drawn, each labeled with its name and tappable.
 5. The visitor taps a room.
 6. The system shows the room screen: the room's name, its description, and the list of its sections by name, in the order a visitor walks them.
 7. The visitor selects a section.
@@ -2250,9 +2229,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Extensions:**
 
-- **2a. The device has no network connection, and the app has loaded the map before (`ROB-offline`).**
-    - 2a1. The system shows the map and rooms it already has.
-    - 2a2. Flow continues at step 4.
+- **2a. The device has no network connection.**
+    - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a.
 - **3a. The map and rooms cannot be loaded.**
     - 3a1. The system shows a message saying the gallery map could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
@@ -2263,15 +2241,18 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
     - 3c1. The system shows a message saying the gallery map is not available, instead of an empty map.
     - 3c2. Use case ends.
 - **4a. The visitor uses a screen reader or a larger text size (`USE-screen-reader`, `USE-text-scaling`).**
-    - 4a1. The system gives each room a spoken label with its name, and offers the same rooms as a list under the map, so the map is never the only way in (`BR-accessibility-standard`).
+    - 4a1. The system gives each room and section a spoken label with its name, and offers the same rooms as a list under the map, so the map is never the only way in (`BR-accessibility-standard`).
     - 4a2. Flow continues at step 5.
 - **4b. The application cannot load the image graphic of the gallery rooms.**
     - 4b1. The system instead displays a list of the room names, displayed in walking order.
     - 4b2. Users can select the room name in the list as they would the corresponding section on the graphic map.
     - 4b3. Flow continues at step 5.
-- **5a. The visitor taps part of the map that is not a room.**
+- **5a. The visitor taps part of the map that is not a room or a section.**
     - 5a1. The system does nothing and keeps the map as it is.
     - 5a2. Flow rejoins at step 5.
+- **5b. The visitor taps a section on the map.**
+    - 5b1. The system opens that section in Browse a Gallery Section.
+    - 5b2. Use case ends.
 - **6a. The room has no description, or no description in the selected language.**
     - 6a1. With no description at all, the system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`).
     - 6a2. With an English description only, the system shows the English text, marked as not translated (`FR-LANG-content-fallback`, Proposed).
@@ -2302,28 +2283,29 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
-| `mapGraphic` | image or vector drawing | Required; shows all three rooms. If missing, see 3b. | Read-only to visitors; set by administrators | _Gallery map (not yet in the glossary)_ |
+| `mapGraphic` | image or vector drawing | Required; shows all three rooms and their sections. A fixed picture with no zoom or pan in 1.0 (`OI-30`). If missing, see 3b. | Read-only to visitors; set by administrators | _Gallery map (not yet in the glossary)_ |
 | `roomName` | text, per language | Required | Read-only to visitors | Room |
 | `roomRegion` | shape on the map graphic | Required; one per room; regions do not overlap | Read-only to visitors | Room |
+| `sectionRegion` | shape on the map graphic | Required; one per section, inside its room's region; regions do not overlap (`OI-30`) | Read-only to visitors | Section |
 | `order` | integer | Required; unique; the room's place in the order a visitor walks the gallery | Read-only to visitors | — |
 | `roomDescription` | long text, per language | Optional; see 6a | Read-only to visitors | — |
-| `sections` | ordered list of Section | Optional; may be empty (see 6b) | Read-only to visitors | _Section (not yet in the glossary)_ |
+| `sections` | ordered list of Section | Optional; may be empty (see 6b) | Read-only to visitors | Section |
 
-- **Rooms.** There are three, as in the old app's room-selection view. The map is the existing gallery floor plan, not a new drawing (minutes 2026-11-04).
+- **Rooms.** There are three, as in the old app's room-selection view. The map is the existing gallery floor plan (minutes 2026-11-04). The old app's map is now in the repository at `docs/data/mmgMap.png`; the alternative is drawing a new one (`OI-29`).
 - **Language.** Room names and descriptions are shown in the selected language, falling back to English per `FR-LANG-content-fallback`. Interface text follows `FR-LANG-interface-text`.
 - **Accessibility.** Every room has a screen-reader label and stays readable at every text size (see 4a).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
 
-- `UC-TOUR-browse-gallery-section`: Browse a Gallery Section. The section screen, opened from the room screen at step 7. Displays and meteorites are opened from there.
+- `UC-TOUR-browse-gallery-section`: Browse a Gallery Section. The section screen, opened from the room screen at step 7 or from the map at 5b. Displays and meteorites are opened from there.
 - `UC-DAT-view-on-display-items`: View Meteorites on Display. Lists on-display meteorites, which is why the room screen does not.
 - `UC-TOUR-take-self-guided-tour`: Take a Self-Guided Tour. Walks the visitor through the same rooms and sections in order; not shown here.
 - `UC-TOUR-view-visitor-info`: View Visitor Information. Hours and location; not shown here.
 
 **Assumptions:**
 
-- The map is a picture with tappable room regions. Whether it also zooms or pans is open (`OI-30`).
+- The map is a fixed picture with tappable room and section regions (`OI-30`, resolved 2026-11-20). Zoom and pan may be added later as an extra.
 - When the map picture graphic cannot be loaded a labeled room list will be displayed to the visitor to be interacted with in place of the graphic.
 - Each section is in exactly one room, and each display is in exactly one section.
 - "Gallery Map" is the Home screen entry for the gallery (team decision, 2026-11-20). The design names it.
@@ -2331,9 +2313,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 
 **Open Issues:**
 
-- `OI-29`: Where does the map graphic come from, and who supplies it and the room outlines? The client interview (§ floor plan) requested a floor plan, and receipt is not recorded.
-- `OI-30`: Is the map a fixed picture, or can the visitor zoom and pan? Are sections tappable on the map, or only rooms?
-- `OI-32`: Is this use case in release 1.0? `UI-room-selection` is Proposed, and `FEAT-section-screens` is out of MVP scope (see `OI-1`, `OI-25`).
+- Which map to use: the old app's map (`docs/data/mmgMap.png`) or a new drawing (`OI-29`).
+- `OI-23`: The sections in each room and their walking order, needed to draw the section regions.
 
 
 ### UC-TOUR-take-self-guided-tour: Take a Self-Guided Tour
@@ -2474,7 +2455,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 
 **Open Issues:**
 
-- Is the list of meteorites in each exhibit kept anywhere today, or does it need to be built (`OI-4`)?
+- Is the list of meteorites in each exhibit kept anywhere today, or does it need to be built (`OI-56`)?
 
 
 ### UC-TOUR-view-visitor-info: View Visitor Information
@@ -2643,12 +2624,12 @@ _Data fields:_
 
 **Assumptions:**
 
-- The admin portal is a separate web page, built and hosted as part of the app's back end. Whether that back end exists depends on `OI-4`.
+- The admin portal is built completely separately from the visitor app and edits the same database the app reads (`OI-11`, resolved 2026-11-20).
 - Administrators use a desktop or laptop browser.
 
 **Open Issues:**
 
-- `OI-11`: Whether release 1.0 includes an admin portal at all.
+- `OI-11` settled who the administrators are (Heather and Dr. Mayne) and that they edit through a separate portal. Whether the portal ships with release 1.0 is not recorded.
 - `OI-45`: How do administrators sign in: with their TCU accounts through TCU's sign-in, or with accounts the portal manages itself? Who adds and removes administrators, and how is a forgotten password reset?
 - `OI-46`: How long may an administrator's session stay idle, and how many failed sign-ins lock an account, and for how long? Does TCU IT have a policy?
 
@@ -2751,10 +2732,10 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 | `meteoriteName` | text | Required. Not translated (SRS §10). | Administrator only | Meteorite Name |
 | `class` | enum | Optional. Iron, Stone, or Stony-iron. | Administrator only | Class |
 | `group` | enum | Optional. Chondrite, Primitive achondrite, or Achondrite (list to confirm, SRS §7.2). | Administrator only | Group |
-| `composition` | text | Optional. Allowed values TBD (`OI-4`). | Administrator only | — |
+| `composition` | text | Optional. Allowed values TBD (`OI-56`). | Administrator only | — |
 | `country` | text | Optional. | Administrator only | Country |
 | `locationFound` | text | Optional. | Administrator only | — |
-| `dateFound` | date or year | Optional. Not in the future. Precision TBD (`OI-4`). | Administrator only | — |
+| `dateFound` | date or year | Optional. Not in the future. Precision TBD (`OI-56`). | Administrator only | — |
 | `fall` | boolean | Optional. Whether the fall was observed. | Administrator only | Fall |
 | `description` (English) | long text | Optional. | Administrator only | — |
 | `description` (Spanish) | long text | Optional, even when the English one is filled in (author's decision, 2026-11-15). If it is empty, visitors using Spanish see the English text marked as not translated (`FR-LANG-content-fallback`). | Administrator only | — |
@@ -2767,8 +2748,8 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 - **What visitors see of a hidden meteorite.** Nothing: it does not appear anywhere, favorites included (browse, search, filter, on display, favorites, gallery sections, exhibits, similar meteorites), with no "no longer available" placeholder (team decision, 2026-11-20). The only exception is a list a visitor loaded before it was hidden; opening it from there shows `UC-DAT-view-meteorite` 3b.
 - **Security.** Every save, hide, and restore is checked against the session on the server, not only in the browser (`SEC-admin-authenticated`). Every portal account is an administrator account, so a valid session is all the check needs; there are no roles or permission levels to check (author's decision, 2026-11-15). All traffic uses HTTPS (minutes, 2026-11-09).
 - **Systemic failure.** Every change is all or nothing (6a). A record is never left saved without its photos, or with only some of its changes.
-- **Not in this use case:** adding or renaming rooms and displays; 3D models (`OI-27`); visitor information such as hours (`UC-TOUR-view-visitor-info`); creating administrator accounts; loading the full collection at the start (`OI-4`).
-- **SRS changes needed.** SRS §7.2 needs the `hidden` and `display` fields, and needs to show that `onDisplay` defaults to true when a display is assigned. SRS §2 says it is open whether a back end exists at all (`OI-4`). This use case assumes one does.
+- **Not in this use case:** adding or renaming rooms and displays; 3D models (`OI-27`); visitor information such as hours (`UC-TOUR-view-visitor-info`); creating administrator accounts; loading the full collection at the start (`OI-56`).
+- **SRS changes needed.** SRS §7.2 needs the `hidden` and `display` fields, and needs to show that `onDisplay` defaults to true when a display is assigned. SRS §2 says it is open whether a back end exists at all; `OI-4` and `OI-11` settle that it does, and SRS §2 needs updating.
 
 **Related Use Cases:**
 
@@ -2783,18 +2764,18 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 
 **Assumptions:**
 
-- The portal writes to the app's own content database, not to the gallery's catalog at monnigcatalog.tcu.edu. The catalog is never changed (`DI-catalog-source-of-truth`). Whether the content database starts as a copy of the catalog is `OI-4`.
+- The portal writes to the app's own content database, not to the gallery's catalog at monnigcatalog.tcu.edu. The catalog is never changed (`DI-catalog-source-of-truth`). The content database starts from the team's copy of the old app's data (`OI-4`); what that data contains is `OI-56`.
 - The portal is a browser-based tool, separate from the visitor app (minutes, 2026-11-09). Its layout is left to the design.
 - The administrators are Dr. Mayne and Heather Stepp (minutes, 2026-11-09). Only administrators have portal accounts, and every account can do everything in this use case. Neither needs the other's approval.
-- One record per `monnigNumber`, as in `UC-DAT-view-meteorite`. If the catalog separates a meteorite from its samples, this changes (`OI-4`).
+- One record per `monnigNumber`, as in `UC-DAT-view-meteorite`. If the catalog separates a meteorite from its samples, this changes (`OI-56`).
 
 **Open Issues:**
 
-- `OI-11`: Whether the client wants an admin portal in release 1.0, or whether the team loads content. This use case assumes the portal.
-- `OI-4`: Where the starting data comes from, which fields it has, and whether it separates a meteorite from its samples.
+- `OI-11` settled that administrators (Heather and Dr. Mayne) edit content through a separate portal. Whether the portal ships with release 1.0 is not recorded.
+- `OI-56`: What the starting data contains, which fields it has, and whether it separates a meteorite from its samples.
 - `OI-5`: Who hosts and maintains the portal and content database after the team graduates.
-- `OI-9`: Whether Spanish descriptions must be reviewed before they go live, and by whom. This use case has no review step.
-- `OI-15`: Who owns the photos administrators upload, and what credit they need.
+- Translations must be reviewed by a native or fluent speaker that Monnig provides (`OI-9`). This use case has no review step yet.
+- `OI-54`: Who owns the photos administrators upload, and what credit they need.
 - `OI-27`: 3D models, which this use case does not manage.
 
 
