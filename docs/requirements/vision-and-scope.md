@@ -250,12 +250,7 @@ The TCU Monnig Museum Guide is a mobile app for all gallery visitors, with acces
 
 _[Put the product in context relative to other systems and the user's environment. If it is independent and self-contained, say so. If it is one component of something larger, describe how they interact and identify the interfaces between them. A context diagram shows this most clearly: your system as one box, every external actor and system around it, and a labeled arrow for each thing that crosses the boundary.]_
 
-```mermaid
-flowchart LR
-  Visitor[Visitor] --> App[TCU Monnig Museum Guide]
-  Staff[Gallery Staff] --> App
-  App --> DB[(Collection database)]
-```
+The app is the only part of the system for release 1.0. It is a mobile app with its content bundled inside it, and it talks to the device's speech engine and the gallery's website. The context diagram is kept in one place: [architectural-design.md §3](../design/architectural-design.md#3-context-and-scope).
 
 _Draw the first version here. When your team writes its architecture-of-record, the context diagram moves to section 3 of [architectural-design.md](../design/architectural-design.md) in C4 form, and this section keeps a link to it instead of its own drawing._
 
