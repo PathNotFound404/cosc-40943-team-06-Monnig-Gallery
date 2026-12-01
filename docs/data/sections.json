@@ -1,0 +1,36 @@
+{
+  "about": "The gallery's rooms and the sections in each, in the order a visitor walks them. Rooms are in walking order (room.order), and so are the sections within each room (section.order). Taken from the gallery floor plan, docs/data/mmgMap.png, and checked against the client's walk-through in docs/requirements/client-interview-2026-10-30.md section 2. displayNumbers are the numbered display cases drawn on the floor plan, assigned to the section each sits in; they are not catalog numbers, and which meteorites each case holds is not recorded here (OI-56). Answers OI-23; what is still to confirm with the gallery is OI-61.",
+  "entry": "room-1",
+  "exit": "room-3",
+  "rooms": [
+    {
+      "id": "room-1",
+      "name": "Room 1",
+      "order": 1,
+      "sections": [
+        { "id": "asteroids", "name": "Asteroids", "order": 1, "displayNumbers": [2, 3] },
+        { "id": "history", "name": "History", "order": 2, "displayNumbers": [4, 5] },
+        { "id": "stones", "name": "Stones", "order": 3, "displayNumbers": [6, 7, 9] },
+        { "id": "irons", "name": "Irons", "order": 4, "displayNumbers": [8, 11] },
+        { "id": "stony-irons", "name": "Stony Irons", "order": 5, "displayNumbers": [10, 12] }
+      ]
+    },
+    {
+      "id": "room-2",
+      "name": "Room 2",
+      "order": 2,
+      "sections": [
+        { "id": "impacts", "name": "Impacts", "order": 1, "displayNumbers": [13] },
+        { "id": "collisions", "name": "Collisions", "order": 2, "displayNumbers": [14, 15] }
+      ]
+    },
+    {
+      "id": "room-3",
+      "name": "Room 3",
+      "order": 3,
+      "sections": [
+        { "id": "texas-meteorites", "name": "Texas Meteorites", "order": 1, "displayNumbers": [16, 17] }
+      ]
+    }
+  ]
+}
