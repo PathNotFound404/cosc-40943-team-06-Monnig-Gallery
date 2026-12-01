@@ -1,0 +1,182 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Monnig Meteorite Gallery';
+
+  @override
+  String get navMap => 'Map';
+
+  @override
+  String get navDatabase => 'Database';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get placeholderNotice =>
+      'This screen is a placeholder. It will be built from its use case.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get settingsSaved => 'Settings saved';
+
+  @override
+  String get surveyLanguageTitle => 'Choose your language';
+
+  @override
+  String get surveyDisplayTitle => 'Choose how the app looks';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get textSize => 'Text size';
+
+  @override
+  String get textSizeSmall => 'Small';
+
+  @override
+  String get textSizeMedium => 'Medium';
+
+  @override
+  String get textSizeLarge => 'Large';
+
+  @override
+  String get textSizeExtraLarge => 'Extra large';
+
+  @override
+  String get colorMode => 'Color mode';
+
+  @override
+  String get colorModeLight => 'Light';
+
+  @override
+  String get colorModeDark => 'Dark';
+
+  @override
+  String get voiceSpeed => 'Voice speed';
+
+  @override
+  String get captions => 'Captions';
+
+  @override
+  String get retakeSurvey => 'Retake setup survey';
+
+  @override
+  String get resetPreferences => 'Reset preferences';
+
+  @override
+  String get resetDone => 'Preferences reset to defaults';
+
+  @override
+  String get galleryMapTitle => 'Gallery Map';
+
+  @override
+  String get sectionsLabel => 'Sections';
+
+  @override
+  String get displaysLabel => 'Display cases';
+
+  @override
+  String exhibitTitle(int number) {
+    return 'Display $number';
+  }
+
+  @override
+  String get selfGuidedTourTitle => 'Self-Guided Tour';
+
+  @override
+  String get startTour => 'Start self-guided tour';
+
+  @override
+  String get visitorInfoTitle => 'Visitor Information';
+
+  @override
+  String get databaseTitle => 'Meteorite Database';
+
+  @override
+  String get searchHint => 'Search meteorites';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get filterTitle => 'Filter Meteorites';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get onDisplayTitle => 'On Display';
+
+  @override
+  String get similarTitle => 'Similar Meteorites';
+
+  @override
+  String get model3dTitle => '3D Model';
+
+  @override
+  String get noResults => 'No meteorites found';
+
+  @override
+  String get notIndicated => '[NOT INDICATED]';
+
+  @override
+  String get fieldMonnigNumber => 'Monnig #';
+
+  @override
+  String get fieldClass => 'Class';
+
+  @override
+  String get fieldGroup => 'Group';
+
+  @override
+  String get fieldLocation => 'Location found';
+
+  @override
+  String get fieldDateFound => 'Date found';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get replay => 'Replay';
+}

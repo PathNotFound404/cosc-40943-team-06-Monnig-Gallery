@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../shared/placeholder_page.dart';
+import '../gallery.dart';
+import 'exhibit_screen.dart';
+
+/// One gallery section and its display cases
+/// (`UC-TOUR-browse-gallery-section`).
+class SectionScreen extends StatelessWidget {
+  const SectionScreen({super.key, required this.section});
+
+  final Section section;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PlaceholderPage(
+      title: section.name,
+      useCases: const ['UC-TOUR-browse-gallery-section'],
+      children: [
+        Text(
+          l10n.displaysLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        for (final number in section.displayNumbers)
+          NavTile(
+            title: l10n.exhibitTitle(number),
+            builder: (_) => ExhibitScreen(displayNumber: number),
+          ),
+      ],
+    );
+  }
+}
