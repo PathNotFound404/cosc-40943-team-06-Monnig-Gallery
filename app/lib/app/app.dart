@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../collection/meteorite_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../preferences/preferences.dart';
+import '../preferences/screens/setup_survey_screen.dart';
+import '../speech/speech_service.dart';
+import '../tour/gallery_repository.dart';
+import 'home_shell.dart';
+import 'theme.dart';
+
+/// The root widget. Every shared service is passed in, so tests can hand it
+/// fakes (architecture §8.2.10), and provided to the whole app
+/// (`KD-state-provider`).
+class MonnigApp extends StatelessWidget {
+  const MonnigApp({
+    super.key,
+    required this.preferences,
+    required this.speech,
+    required this.meteorites,
+    required this.gallery,
+  });
+
+  final Preferences preferences;
+  final SpeechService speech;
+  final MeteoriteRepository meteorites;
+  final GalleryRepository gallery;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: preferences),
+        ChangeNotifierProvider<SpeechService>.value(value: speech),
+        Provider<MeteoriteRepository>.value(value: meteorites),
+        Provider<GalleryRepository>.value(value: gallery),
+      ],
+      child: const _PreferencesApp(),
+    );
+  }
+}
+
+/// Applies the visitor's preferences to every screen
+/// (`FR-PREF-apply-everywhere`): language, color mode and text size.
+class _PreferencesApp extends StatelessWidget {
+  const _PreferencesApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = context.watch<Preferences>().current;
+    return MaterialApp(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: prefs.colorMode == ColorMode.dark
+          ? ThemeMode.dark
+          : ThemeMode.light,
+      locale: Locale(prefs.language.code),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) =>
+          applyTextSize(context, prefs.textSize, child!),
+      home: prefs.setupSurveyCompleted
+          ? const HomeShell()
+          : const SetupSurveyScreen(mode: SurveyMode.firstLaunch),
+    );
+  }
+}
+
+/// Scales all text by the visitor's text size, on top of the device setting.
+Widget applyTextSize(BuildContext context, TextSize size, Widget child) {
+  final media = MediaQuery.of(context);
+  final deviceScale = media.textScaler.scale(1);
+  return MediaQuery(
+    data: media.copyWith(
+      textScaler: TextScaler.linear(deviceScale * size.scale),
+    ),
+    child: child,
+  );
+}
