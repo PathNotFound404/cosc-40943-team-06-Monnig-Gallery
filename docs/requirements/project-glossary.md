@@ -86,7 +86,9 @@ Forms as molten or partially molten droplets in space and are found within chond
 
 ### Class
 
-The make up of what the meteorite is made of. Can either be iron, stone, or stony-irons.
+The broad kind of meteorite, as the Monnig catalog records it: one of Ordinary Chondrite, Carbonaceous Chondrite, Enstatite Chondrite, Chondrite, Achondrite, Primitive Achondrite, Differentiated Achondrite, Enstatite Achondrite, or Iron (SRS §7.2).
+
+**Not to be confused with:** the gallery's Stones, Irons and Stony Irons sections, which sort meteorites more broadly and are not a catalog field (`OI-63`).
 
 ### Contrast
 
@@ -120,7 +122,7 @@ The whole Monnig Meteorite Gallery. It is made up of three rooms (`OI-47`).
 
 ### Group
 
-A classification a meteorite can fall into. Can either be a chondrite, primitive achondrite, or achondrite.
+The finer classification within a class, as the Monnig catalog records it: a scientific code (H, L, LL, IAB, CV, ...) or a named group (Eucrite, Pallasite, Mesosiderite, ...) (SRS §7.2).
 
 ### Light Sensitivity
 
