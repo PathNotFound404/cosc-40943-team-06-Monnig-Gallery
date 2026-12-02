@@ -287,7 +287,7 @@ The app has no deadlines and no clock-based logic. A date of find is stored as t
 
 #### 8.2.3 API conventions (Draft)
 
-Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections, displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** not yet.
+Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections, displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** `app/tool/build_content.dart` (the import), `app/assets/content/` (the files), `BundledMeteoriteRepository` and `BundledGalleryRepository` (the only readers).
 
 #### 8.2.4 Code conventions (Draft)
 
