@@ -689,7 +689,7 @@ _The visitor may use the controls in any order, any number of times. The steps b
     - 6a1. The system stops reading and shows that reading has finished, as in step 11.
     - 6a2. Use case ends, or rejoins at step 9 if the visitor selects Replay.
 - **8a. The current paragraph is the first one.**
-    - 8a1. The system starts reading the first paragraph again from its beginning.
+    - 8a1. The system starts reading the first paragraph again from its beginning, or, if reading is paused, stays paused at its beginning.
     - 8a2. Flow continues at step 9.
 - **9a. The visitor selects Replay while reading is paused or finished.**
     - 9a1. Flow continues at step 10. Reading starts, whatever state it was in.
@@ -704,8 +704,8 @@ _The visitor may use the controls in any order, any number of times. The steps b
     - \*b3. Flow rejoins at step 3.
 - **\*c. The device's volume is muted or turned all the way down.**
     - \*c1. No change. The system keeps reading and does not detect or change the device volume. The visitor raises the volume with the device's own controls.
-- **\*d. The speech engine fails while resuming, skipping, or replaying (an engine error, or the voice for the selected language is no longer available).**
-    - \*d1. The system stops reading and shows a message in the selected language saying reading could not continue. It does not read in a different language (`SI-device-speech`).
+- **\*d. The speech engine fails while resuming, skipping, replaying, or moving on to the next paragraph (an engine error, or the voice for the selected language is no longer available).**
+    - \*d1. The system stops reading, treats reading as finished, and shows a message in the selected language saying reading could not continue. It does not read in a different language (`SI-device-speech`).
     - \*d2. The system keeps Replay available, and the rest of the screen stays usable.
     - \*d3. If the visitor selects Replay and the engine works, flow rejoins at step 10. Otherwise use case ends.
 
@@ -724,7 +724,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
 | `playbackState` | enum | Required; one of Reading, Paused, Finished. Set by `UC-TTS-listen-to-content` when reading starts, then by this use case. | Memory only | — |
 | `paragraphs` | ordered list of text | Required; at least one item. Split from the text at its paragraph breaks; text with no breaks is a single paragraph (`OI-21`). | Memory only | — |
 | `currentParagraph` | integer | Required; from 0 to the number of paragraphs minus 1. | Memory only | — |
-| `pausedAt` | position within the current paragraph | Set at Pause; cleared by any skip or Replay. | Memory only | — |
+| `pausedAt` | position within the current paragraph (a character offset, taken from the speech engine's progress) | Set at Pause; cleared by any skip or Replay. | Memory only | — |
 
 - **Controls.** Pause and Resume share one place on screen, and only one shows at a time. Every control has a label that the device's screen reader reads (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), and stays usable at every text size (`USE-text-scaling`). Placement is left to the design.
 - **Other settings.** Changes from Voice speed and Play in selected language apply to whatever is read after a skip or Replay. This use case does not change them.
@@ -922,10 +922,10 @@ _Content read (read-only to visitors, from the screen's own use case):_
     - 5a1. `UC-PREF-customize-visual-preferences` 8a handles it. If the change is discarded, the speed stays as it was.
     - 5a2. Use case ends.
 - **6a. The speed cannot be saved on the device.**
-    - 6a1. The system keeps the new speed for as long as the app stays open and shows a message saying it could not be saved. It will not be there after the app closes.
+    - 6a1. The system keeps the new speed for as long as the app stays open and shows the Settings message that preferences could not be saved (`UC-PREF-customize-visual-preferences` 7a). It will not be there after the app closes.
     - 6a2. Flow continues at step 7.
 - **6b. The text-to-speech cannot read at the chosen speed.**
-    - 6b1. The system uses the closest speed the text-to-speech supports when it next reads, and keeps the visitor's chosen speed selected on screen (`OI-33`).
+    - 6b1. The system uses the closest speed the text-to-speech supports when it next reads, and keeps the visitor's chosen speed selected on screen (`OI-33`). The engine's range is checked, not how it sounds, so this should be rare.
     - 6b2. Flow continues at step 7.
 - **\*a. The visitor opens Settings while text-to-speech is reading.**
     - \*a1. Reading has already stopped, because leaving the screen stops it (`FR-TTS-stop-on-leave`). Flow continues at step 1. Reading is not restarted when the visitor goes back.
@@ -944,7 +944,7 @@ _Data field (saved on the visitor's device only):_
 |---|---|---|---|---|
 | `voiceSpeed` | decimal number, in multiples of normal speed | Required; one of 0.75, 1.0, 1.25, 1.5 (`OI-34`). Default 1.0 (proposed; defaults are `OI-40`). | Stored on the device only; no personal data (`DI-preferences-on-device`, `DI-no-personal-data`) | — |
 
-- **Control.** The four speeds are offered as one control, such as a slider with four stops or a set of buttons; the choice is left to the design. The control has a label the device's screen reader reads, including the current speed (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), and stays usable at every text size (`USE-text-scaling`). Placement within Settings is left to the design.
+- **Control.** The four speeds are offered as one control, such as a slider with four stops or a set of buttons; the choice is left to the design. The control has a label the device's screen reader reads, including the current speed (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), writes each speed in the selected language's number format (1.25x in English, 1,25x in Spanish), and stays usable at every text size (`USE-text-scaling`). Placement within Settings is left to the design.
 - **When it applies.** The speed is read by Listen when reading starts, so a change takes effect on the next reading, not on one in progress (`UC-TTS-listen-to-content` step 5). Skip and Replay in `UC-TTS-control-playback` also use the current speed.
 - **Saving.** The speed is saved by the Settings screen's Save, together with any other changed preference (`UC-PREF-customize-visual-preferences`, team decision 2026-11-20).
 - **Systemic failure.** The only change is one saved value, so a failure leaves the old speed (see 6a).
@@ -1091,13 +1091,14 @@ _Data field (saved on the visitor's device only):_
     - 4a2. The reading control stays available, and the rest of the screen stays usable.
     - 4a3. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
 - **4b. The engine returns more than one voice.**
-    - 4b1. The system uses the one voice the app provides for that language (`OI-36`). If the engine offers several, it picks the one marked as its default, or else the first returned.
+    - 4b1. The system uses the one voice the app provides for that language (`OI-36`). If the engine offers several, the device's speech engine does not report a default through `flutter_tts`, so it ignores voices not installed on the device or needing the network, then prefers a voice for the preferred locale (US English or US Spanish), or else the first one returned.
     - 4b2. Flow continues at step 5.
 - **4c. The only voice is a regional variant of the selected language, such as Spanish for Spain.**
     - 4c1. The system uses it. It is still the selected language (`OI-36`).
     - 4c2. Flow continues at step 5.
 - **5a. The voice cannot start, for example it became unavailable after step 4.**
-    - 5a1. Flow continues at 4a1.
+    - 5a1. The system does not read. It shows a message in the selected language saying reading could not start, as in 3a1 and `UC-TTS-listen-to-content` 5a1. The plugin cannot tell a voice that vanished from any other start failure.
+    - 5a2. Flow continues at 3a2.
 - **\*a. The visitor changes the app language in Settings.**
     - \*a1. Reading has already stopped, because opening Settings leaves the screen (`FR-TTS-stop-on-leave`). Nothing from the old language carries over.
     - \*a2. The next reading starts at step 1 and uses the new language. Reading is not restarted for the visitor.
