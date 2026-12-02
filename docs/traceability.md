@@ -113,7 +113,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-DATA-missing-field` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
-| `UC-DAT-view-meteorite` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
@@ -159,7 +159,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 - **`v1.0.0` (the December MVP):** the rest of what the client asked for in release 1.0. That covers the tour (Dr. Mayne's priority, `OI-1`; `BO-tour`), filters, on-display items, visitor information, voice speed, and reset. The tour sits here rather than earlier because its content depends on the gallery's section list (`OI-23`, `OI-24`), which the client has not yet given.
 - **`Spring`:** use cases marked Low or deferred. Captions are planned for 1.1 to 1.3 (team decision, 2026-11-20). Favorites can be left off if time runs out (minutes 2026-11-11). 3D models wait on scans (`OI-27`). Retaking the survey is still in question (`OI-49`). Narration belongs to interactive features that are out of the MVP. The admin portal is a separate build (`OI-11`), and it edits the database the app reads, so it comes after content moves to Firestore (`KD-firestore`). That move is not a use case and has no row; it is tracked as `TD-content-needs-release` in [architectural-design.md](design/architectural-design.md) §11. `FR-PREF-reset-for-new-visitor` is needed only if the gallery provides tablets (`OI-7`).
 - **`Out`:** `FR-SURVEY-optional`, because the survey is not in release 1.0 and not yet planned (`OI-10`, `OI-16`).
-- **Dependency to watch:** `UC-DAT-view-meteorite` (`v0.2.0`) shows Save favorite and View similar controls, but those use cases are planned for `Spring`. Either hide the controls until then, or move those use cases earlier.
+- **Dependency to watch:** `UC-DAT-view-meteorite` (`v0.2.0`) shows Save favorite and View similar controls, but those use cases are planned for `Spring`. Decided in its design (2026-12-01): the controls stay as they are until then, a disabled Favorites star and Similar and 3D model tiles that open placeholder screens ([dat.md](design/dat.md), Open questions).
 
 **Checks.**
 

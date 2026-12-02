@@ -39,6 +39,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
 | 12/1/26 | 2.6 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): the collection is read once and the list builds items as the visitor scrolls, so browse loses its batches and extension 6a, and search, filter, and on-display follow; browse \*b keeps the list's place across tabs and 3c2 leaves out records with no `monnigNumber`; image rights cite `OI-54`, not `OI-15`, in every `images` row | Cody Pinkston |
 | 12/1/26 | 2.7 | From the `UC-DAT-browse-database` questions test: the browse *Scale* note says records that fail the pre-release content checks are left out until corrected | Cody Pinkston |
+| 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
 
 ---
 
@@ -1567,7 +1568,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 2a2. Flow continues at step 4.
 - **2b. (From the Spring, `KD-firestore`.) The device has no network connection, and the app does not have this meteorite's record.**
     - 2b1. As in 3a.
-- **3a. The catalog cannot be reached, returns an error, or returns only part of the record.**
+- **3a. The catalog cannot be reached, returns an error, or returns only part of the record (the load itself fails partway; a record that loads with fields missing is 3c).**
     - 3a1. The system shows, in the view, a message saying the meteorite's details could not be loaded, with a way to try again (`FR-DATA-load-failure`). The view can still be closed, and the rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2.
     - 3a3. Otherwise flow continues at step 7.
@@ -1595,7 +1596,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **5a. The meteorite has only one photo, or only a 3D model.**
     - 5a1. The system shows no gallery controls. Flow continues at step 7.
 - **5b. The visitor selects a photo.**
-    - 5b1. The system shows the photo full screen, using the framework's default image view (Flutter's default). No custom zoom or pan is required.
+    - 5b1. The system shows the photo full screen, in a plain full-screen view with a way to close it. No zoom or pan is required.
     - 5b2. The visitor closes the full-screen photo.
     - 5b3. Flow rejoins at step 5.
 - **5c. The visitor turns or zooms the 3D model.**
@@ -1630,8 +1631,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 |---|---|---|---|---|
 | `monnigNumber` | text | Required and unique (SRS §7.2). Not shown. It identifies the record requested at step 2. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required (SRS §7.2). Shown at step 2 from the list, then from the record. Not translated (SRS §10). | Read-only to visitors | Meteorite Name |
-| `class` | enum | Optional. Iron, Stone, or Stony-iron, shown in the selected language. | Read-only to visitors | Class |
-| `group` | enum | Optional. Chondrite, Primitive achondrite, or Achondrite (list to confirm, SRS §7.2), shown in the selected language. | Read-only to visitors | Group |
+| `class` | text | Optional. The catalog's class, as one canonical term (SRS §7.2), shown in the selected language where the app knows the term, otherwise as stored. | Read-only to visitors | Class |
+| `group` | text | Optional. The catalog's group (SRS §7.2). Named groups are shown in the selected language where the app knows the term; scientific codes such as H or IAB are shown as stored. | Read-only to visitors | Group |
 | `composition` | text | Optional. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Optional. Shown as stored. | Read-only to visitors | Country |
 | `locationFound` | text | Optional. Shown as stored. | Read-only to visitors | — |
@@ -1644,7 +1645,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **Not shown.** The Monnig # and whether the meteorite is on display are not shown in this view (author's decision, 2026-11-12).
 - **Missing values.** How "[NOT INDICATED]" is styled is left to the design. It must not rely on color alone (`USE-accessibility-standard`).
 - **Hero.** The 3D model, when there is one, replaces the main picture; it does not add a second hero, and it is not opened on a separate screen (team decision, 2026-11-20). The photos stay in the gallery after it. Turning and zooming the model in place belong to `UC-DAT-view-3d-model`.
-- **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in the platform's default image view (5b).
+- **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in a plain full-screen view (5b).
 - **Accessibility.** Every photo, the 3D model, and every control has a screen-reader label (`USE-screen-reader`); a photo with no caption is labeled with the meteorite's name and its position, such as "photo 2 of 4". Every field stays readable at every text size, in both languages (`USE-text-scaling`). Swiping has a non-gesture alternative, such as next and previous buttons, so it works with a screen reader.
 - **Performance.** The details must be complete within `PER-detail-load` (threshold TBD, `OI-13`). The name and text fields should not wait for photos or the 3D model to load (4b, 4c).
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network for the record, so 2a and 2b cannot happen, and 3a happens only if the bundled content is damaged. All three apply as written once content moves to Firestore.
@@ -1669,7 +1670,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - One view per catalog record. If the catalog holds several samples of the same meteorite, each opens its own view (see `OI-56` on meteorite versus sample).
 - Every meteorite on display has a description. Most are drawn from the gallery's existing written information; the rest will be written (`OI-28`, resolved 2026-11-20). Translations are reviewed by a native or fluent speaker that Monnig provides (`OI-9`).
-- Class, group, and the fall value are a fixed list, so they are shown in the selected language. Free-text values (composition, country, location found) are shown as the catalog stores them, untranslated.
+- Class, named groups, and the fall value are shown in the selected language where the app knows the term; group codes and free-text values (composition, country, location found) are shown as the catalog stores them, untranslated.
 - Opening a meteorite from a meteorite view (5f) stacks views: closing returns to the previous meteorite, not to the original list.
 - If a 3D model cannot load, the first photo takes its place (4b). The visitor is not told a 3D model exists until it loads. `UC-DAT-view-3d-model` follows the same rule.
 

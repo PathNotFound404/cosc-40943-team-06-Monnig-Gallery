@@ -44,6 +44,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
 | 2026-12-01 | 0.5 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): `FR-DATA-load-failure` no longer cites the removed browse 6a; `FR-DATA-missing-field` text follows the selected language; image ownership cites `OI-54`, not `OI-15` | Cody Pinkston |
+| 2026-12-01 | 0.6 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): §7.2 `class` and `group` are text holding the catalog's own terms, because the old data uses neither enum list (`OI-56`) | Cody Pinkston |
 
 ---
 
@@ -311,8 +312,8 @@ _[Each entity's fields, with data type, allowed values, defaults, and validation
 |---|---|---|---|---|---|
 | `monnigNumber` | text | Yes | The gallery's catalog number; unique | identity | Monnig # |
 | `meteoriteName` | text | Yes | — | `UC-DAT-browse-database` (list item), `UC-DAT-view-meteorite` | Meteorite Name |
-| `class` | enum | No | Iron, Stone, Stony-iron | type filter | Class |
-| `group` | enum | No | Chondrite, Primitive achondrite, Achondrite (per glossary; confirm list) | type filter | Group |
+| `class` | text | No | One of the catalog's classes, stored as one canonical English term (Ordinary Chondrite, Carbonaceous Chondrite, Enstatite Chondrite, Chondrite, Achondrite, Primitive Achondrite, Differentiated Achondrite, Enstatite Achondrite, Iron); shown in the selected language where the app knows the term, otherwise as stored. The old data does not use Iron/Stone/Stony-iron (`OI-56`) | type filter, detail | Class |
+| `group` | text | No | The catalog's group, a scientific code (H, L, IAB, CV, ...) or a named group (Eucrite, Pallasite, ...); named groups shown in the selected language where the app knows the term, codes as stored (`OI-56`) | type filter, detail | Group |
 | `composition` | text | No | Allowed values TBD (`OI-4`) | composition filter | — |
 | `country` | text | No | — | location filter | Country |
 | `locationFound` | text | No | Text-matched by the location filter (`UC-DAT-filter-database` step 5) | location filter, detail | — |
