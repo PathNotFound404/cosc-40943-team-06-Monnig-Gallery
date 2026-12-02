@@ -689,7 +689,7 @@ _The visitor may use the controls in any order, any number of times. The steps b
     - 6a1. The system stops reading and shows that reading has finished, as in step 11.
     - 6a2. Use case ends, or rejoins at step 9 if the visitor selects Replay.
 - **8a. The current paragraph is the first one.**
-    - 8a1. The system starts reading the first paragraph again from its beginning.
+    - 8a1. The system starts reading the first paragraph again from its beginning, or, if reading is paused, stays paused at its beginning.
     - 8a2. Flow continues at step 9.
 - **9a. The visitor selects Replay while reading is paused or finished.**
     - 9a1. Flow continues at step 10. Reading starts, whatever state it was in.
@@ -704,8 +704,8 @@ _The visitor may use the controls in any order, any number of times. The steps b
     - \*b3. Flow rejoins at step 3.
 - **\*c. The device's volume is muted or turned all the way down.**
     - \*c1. No change. The system keeps reading and does not detect or change the device volume. The visitor raises the volume with the device's own controls.
-- **\*d. The speech engine fails while resuming, skipping, or replaying (an engine error, or the voice for the selected language is no longer available).**
-    - \*d1. The system stops reading and shows a message in the selected language saying reading could not continue. It does not read in a different language (`SI-device-speech`).
+- **\*d. The speech engine fails while resuming, skipping, replaying, or moving on to the next paragraph (an engine error, or the voice for the selected language is no longer available).**
+    - \*d1. The system stops reading, treats reading as finished, and shows a message in the selected language saying reading could not continue. It does not read in a different language (`SI-device-speech`).
     - \*d2. The system keeps Replay available, and the rest of the screen stays usable.
     - \*d3. If the visitor selects Replay and the engine works, flow rejoins at step 10. Otherwise use case ends.
 
@@ -724,7 +724,7 @@ _Data fields (held in memory on the device for the screen that is reading; never
 | `playbackState` | enum | Required; one of Reading, Paused, Finished. Set by `UC-TTS-listen-to-content` when reading starts, then by this use case. | Memory only | — |
 | `paragraphs` | ordered list of text | Required; at least one item. Split from the text at its paragraph breaks; text with no breaks is a single paragraph (`OI-21`). | Memory only | — |
 | `currentParagraph` | integer | Required; from 0 to the number of paragraphs minus 1. | Memory only | — |
-| `pausedAt` | position within the current paragraph | Set at Pause; cleared by any skip or Replay. | Memory only | — |
+| `pausedAt` | position within the current paragraph (a character offset, taken from the speech engine's progress) | Set at Pause; cleared by any skip or Replay. | Memory only | — |
 
 - **Controls.** Pause and Resume share one place on screen, and only one shows at a time. Every control has a label that the device's screen reader reads (`USE-screen-reader`), is labeled in the selected language (`FR-LANG-interface-text`), and stays usable at every text size (`USE-text-scaling`). Placement is left to the design.
 - **Other settings.** Changes from Voice speed and Play in selected language apply to whatever is read after a skip or Replay. This use case does not change them.

@@ -204,7 +204,7 @@ _Example:]_
 | Use case area | Component | Responsibility | Depends on | Status |
 |---|---|---|---|---|
 | `PREF` | Preferences | Owns the visitor's language, text size, font style, color mode, voice speed and captions setting: their defaults, the first-launch setup, saving, and reset | Preferences Store | provisional |
-| `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine | provisional |
+| `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine, the `audio_session` plugin (call, audio-focus and headphone events) | provisional |
 | `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list | Content Repository, Speech, Preferences, Localization | provisional |
 | `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website | provisional |
 | `ADM` | _(none in release 1.0)_ | The admin portal is out of scope, and when it is built it will be a separate system (`OI-11`). Until then, content changes go through the maintainer (section 3). | n/a | n/a |

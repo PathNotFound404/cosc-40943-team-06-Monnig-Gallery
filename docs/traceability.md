@@ -118,7 +118,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `UC-TTS-control-playback` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-play-in-selected-language` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
