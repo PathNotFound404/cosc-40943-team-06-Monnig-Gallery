@@ -136,7 +136,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-take-self-guided-tour` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-view-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TTS-voice-speed` | ❌ Not started |  | `v1.0.0` |  |  |  |
-| `UC-PREF-reset-preferences` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-PREF-reset-preferences` | 📐 Designed |  | `v1.0.0` | `design/pref.md` |  |  |
 | `FR-DATA-no-results` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `FR-PLAN-contact-link` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `FR-PLAN-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |

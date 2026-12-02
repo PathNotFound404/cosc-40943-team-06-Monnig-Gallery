@@ -4,7 +4,7 @@
 **Team:** Team 06
 **Area:** `UC-PREF`
 
-> **Realizes:** `UC-PREF-customize-visual-preferences`, `UC-PREF-first-launch-survey`, `FR-PREF-apply-everywhere`, `FR-PREF-persist`, `FR-PREF-settings-reachable`, `FR-LANG-supported-languages`
+> **Realizes:** `UC-PREF-customize-visual-preferences`, `UC-PREF-first-launch-survey`, `UC-PREF-reset-preferences`, `FR-PREF-apply-everywhere`, `FR-PREF-persist`, `FR-PREF-settings-reachable`, `FR-LANG-supported-languages`
 > **Depends on:** `BR-accessibility-standard`, `BR-monnig-branding`, `BR-no-tcu-affiliation`, `CO-monnig-branding`, `DI-preferences-on-device`, `DI-no-personal-data`, `FR-CONTENT-visitor-read-only`, `FR-LANG-interface-text`, `FR-LANG-content-fallback`, `FR-TTS-stop-on-leave`, `UI-language-picker`, `USE-text-scaling`, `USE-screen-reader`, `ROB-offline`, `KD-state-provider`
 > **See:** [use cases](../requirements/use-cases.md), [specification](../requirements/software-requirements-specification.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
@@ -18,12 +18,13 @@ Each use case has its own section, so each can be built alone. `/implement <UC-I
 1. that use case's section, including its tests, and
 2. the [shared pieces](#shared-pieces) that section lists, if they do not exist yet.
 
-Nothing in the other use case's section is built, changed, or tested. Whichever use case is built first creates the shared pieces it lists, and the second reuses them.
+Nothing in another use case's section is built, changed, or tested. Whichever use case is built first creates the shared pieces it lists, and later ones reuse them.
 
 | Use case | Section |
 |---|---|
 | `UC-PREF-customize-visual-preferences` | [Changing settings](#uc-pref-customize-visual-preferences) |
 | `UC-PREF-first-launch-survey` | [First-launch survey](#uc-pref-first-launch-survey) |
+| `UC-PREF-reset-preferences` | [Reset preferences](#uc-pref-reset-preferences) |
 
 This departs from the template, which keeps one set of sections for the whole area (team decision, 2026-12-01).
 
@@ -33,14 +34,14 @@ This departs from the template, which keeps one set of sections for the whole ar
 
 ### Overview
 
-This area owns the visitor's preferences, the first-launch setup survey, and the Settings screen. It is the Preferences component ([use case areas](architectural-design.md#52-use-case-areas-and-components)) and saves to the Preferences Store ([containers](architectural-design.md#51-containers)). It uses Localization for interface text and calls Speech only to stop reading.
+This area owns the visitor's preferences, the first-launch setup survey, the Settings screen, and reset. It is the Preferences component ([use case areas](architectural-design.md#52-use-case-areas-and-components)) and saves to the Preferences Store ([containers](architectural-design.md#51-containers)). It uses Localization for interface text and calls Speech only to stop reading.
 
 The app has no separate Home screen. Where either use case says "Home", this design means the tabs (Map, Database, Settings), opening on Map. On a device with no completed survey, the app shows the survey instead of the tabs.
 
 Team decisions this design builds on (2026-12-01):
 
 - Four text sizes: Small, Medium, Large, Extra large. No font style.
-- A preference that cannot be read takes its fixed default (English, Medium, Light).
+- The defaults are English, Medium, Light, voice speed 1.0x, and captions off (`OI-40`). A preference that cannot be read takes its default.
 - The app's text size scales on top of the device's own setting (`OI-50`).
 - Each language choice shows a flag beside the language's name: United States for English, Mexico for Spanish.
 - Android's automatic backup is turned off.
@@ -77,6 +78,7 @@ classDiagram
         +load()
         +update(preferences) saved
         +completeSetupSurvey(answers) saved
+        +reset() saved
     }
     class PreferencesStore {
         <<reused>>
@@ -100,6 +102,7 @@ classDiagram
     SettingsScreen --> SettingsDraft
     SettingsScreen --> PreferencePreview
     SettingsScreen --> Preferences
+    SettingsScreen --> SpeechService : stop before reset
     SettingsDraft --> Preferences
     Preferences --> PreferencesStore
     PreferencesStore <|.. SharedPreferencesStore
@@ -236,7 +239,7 @@ The success message is shown only after a successful write, in the newly saved l
 | 3a | widget | Selecting the current value leaves the draft clean |
 | 3b | widget | Spanish previews in Settings while other tabs stay English; focus stays on the language control; after Save the interface is Spanish |
 | 3c | widget | The voice speed and captions placeholders change nothing (behavior deferred) |
-| 3d | widget | The retake and reset placeholders do nothing (behavior deferred) |
+| 3d | widget | The retake and reset placeholders do nothing (behavior deferred). Once [reset](#uc-pref-reset-preferences) is built, its tests replace the reset half |
 | 6a | widget | No write and no message |
 | 7a | widget | Values applied; failure message and no success message; old record intact; leaving does not prompt |
 | 8a | widget | Tab switch and Back both prompt; discard restores the old look; keep stays on Settings |
@@ -254,7 +257,7 @@ The success message is shown only after a successful write, in the newly saved l
 - The use case lists three text sizes (minutes 2026-11-09). The specification (`USE-text-scaling`, data model), the code, and this design use four.
 - `FR-PREF-apply-everywhere`, the specification's data model, and the architecture-of-record section 5.2 still mention font style, which is not offered. The data model's use case step numbers are also out of date.
 - The use case assumes a Home screen. The app has a tab bar. `FR-PREF-settings-reachable` (one tap from every main screen) matches the app; the use case's note that it should be reworded does not.
-- The use case describes working voice speed, captions, retake, and reset controls. They are placeholders here, so 3c and 3d are not yet met.
+- The use case describes working voice speed, captions, retake, and reset controls. They are placeholders here, so 3c and 3d are not yet met. The reset half of 3d is designed under [reset](#uc-pref-reset-preferences).
 - POST-1 of the use case does not hold after 7a: the values in effect differ from the values on the device.
 
 ---
@@ -362,6 +365,96 @@ Smaller choices:
 
 ---
 
+## UC-PREF-reset-preferences
+
+### Build scope
+
+**In:** the Reset preferences control, the confirmation, the reset, its failure message, and the reset half of 3d in `UC-PREF-customize-visual-preferences`.
+**Out:** retake, favorites, the gallery-tablet "new visitor" reset (`FR-PREF-reset-for-new-visitor`), and any voice speed or captions controls.
+**Build first:** [UC-PREF-customize-visual-preferences](#uc-pref-customize-visual-preferences). Reset lives on its Settings screen and reads its unsaved changes. If that is not built, stop and say so rather than building it here.
+**Shared pieces needed:** those in [Shared pieces](#shared-pieces), which exist once Customize is built.
+
+Also depends on `FR-PREF-apply-everywhere`, `FR-PREF-persist`, `DI-preferences-on-device`, `FR-LANG-interface-text`, `USE-text-scaling`, `USE-screen-reader`, and `ROB-offline`. The use case cites no business rule.
+
+### Files of its own
+
+- [`preferences/preferences.dart`](../../app/lib/preferences/preferences.dart) (changed): `reset` saves first, applies only if the save worked, and reports the result.
+- [`preferences/screens/settings_screen.dart`](../../app/lib/preferences/screens/settings_screen.dart) (changed): the reset placeholder starts working.
+- `preferences/settings_draft.dart` (reused): detects and discards unsaved changes.
+- [`speech/speech_service.dart`](../../app/lib/speech/speech_service.dart) (reused): `stop`.
+- `l10n/app_en.arb`, `l10n/app_es.arb` (changed): the confirmation and failure text. The scaffold's reset success message is not used.
+
+### Sequence
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant S as SettingsScreen
+    participant D as SettingsDraft
+    participant Sp as SpeechService
+    participant P as Preferences
+    participant St as PreferencesStore
+    V->>S: Choose Reset preferences (step 1)
+    opt unsaved changes (UC-PREF-customize-visual-preferences 3d)
+        S->>V: Discard them? If kept, stop here
+        S->>D: discard()
+    end
+    S->>V: Ask to confirm, naming what resets (step 2)
+    V->>S: Confirm (step 3), or cancel and nothing changes (3a)
+    S->>Sp: stop() (step 4)
+    S->>P: reset() (step 5)
+    P->>St: Write the defaults as one record (step 5)
+    alt the write succeeds
+        P-->>S: Apply and notify every screen (step 5)
+        S-->>V: Settings with the default values (step 6)
+    else the write fails (5a)
+        P-->>S: Nothing changed
+        S-->>V: The reset did not complete, try again
+    end
+```
+
+### API contract
+
+| Operation | Caller (who may) | Request | Success | Errors, by extension |
+|---|---|---|---|---|
+| `Preferences.reset` | `SettingsScreen`, after confirmation (any visitor) | None | Defaults saved, then applied, listeners notified; survey-complete flag as it is in memory | 5a: nothing applied or saved, reported as failed |
+| `PreferencesStore.save` | `Preferences` only | The full set | All values written together | 5a: fails, and the old record is intact |
+
+### Key decisions
+
+**Save, then apply.** Rejected: reusing `update`, which applies even when the save fails and so breaks 5a1. The scaffold's `reset` does this today.
+
+**"As they were" (5a1) means the values in effect,** including any applied only for this session after an earlier failed save. Rejected: reloading from the device, which would change the screen after a failed reset.
+
+**The confirmation names only settings the visitor can see and change.** Voice speed, captions, and favorites are named once their controls exist; all five preferences are reset regardless. Rejected: naming all of them from the start, which tells the visitor about things the app does not have.
+
+**Two dialogs when there are unsaved changes:** discard, then confirm. Rejected: one combined dialog, which merges two choices the use cases keep separate. Cancelling the confirmation does not bring discarded changes back.
+
+**No success message.** The default values on screen are the feedback (step 6). Rejected: keeping the scaffold's success message, which no step asks for.
+
+### Tests
+
+| Flow | Level | Asserts |
+|---|---|---|
+| Main | widget | Confirmation shown; speech stopped; all five values at their defaults, saved once, applied on every tab, and still there after a reload; survey-complete flag unchanged |
+| 3a | widget | The cancel button and device Back write nothing, change nothing, and do not stop speech |
+| 5a | unit, widget | Values in effect and stored record unchanged; failure message shown |
+| `UC-PREF-customize-visual-preferences` 3d, reset | widget | Unsaved changes prompt first; keeping them leaves the draft; discarding continues to the confirmation |
+| Offline | manual | Reset works in airplane mode |
+| `USE-text-scaling` | widget | The dialogs do not overflow or cut off text at all four sizes, in both languages |
+| `USE-screen-reader` | widget | The reset control and dialog buttons are labelled |
+
+Favorites do not exist yet, so POST-3 has no test. The use case that adds them must keep it true.
+
+### Discrepancies
+
+- The use case says this reset also covers "reset for new visitor" and never reruns the survey. `FR-PREF-reset-for-new-visitor` requires returning to the language screen. This design does not realize that requirement.
+- The note on `OI-49` says reset makes the survey run again, which contradicts POST-2.
+- `DI-preferences-on-device` says preferences are deleted on reset. This reset overwrites them with the defaults.
+- Step 2 says which settings return to their defaults and that favorites are kept. The confirmation leaves out what the app does not yet have.
+
+---
+
 ## Changes to the architecture-of-record
 
 None.
@@ -369,7 +462,7 @@ None.
 ## Open questions & risks
 
 - `OI-3`, `OI-19`: the accessibility standard is not chosen and could add settings or survey questions.
-- `OI-40`: defaults are not final. This design uses English, Medium, Light.
+- `OI-7`: if the gallery provides tablets, nothing stops a visitor from resetting preferences mid-tour.
 - The Monnig logo and exact colors have not been supplied; the theme color is a placeholder and no logo is shown (`CO-monnig-branding`).
 - A flag stands for a country, not a language. The language's name remains the label that counts (`UI-language-picker`).
 - An iOS device backup can still restore preferences after a reinstall. Accepted.
