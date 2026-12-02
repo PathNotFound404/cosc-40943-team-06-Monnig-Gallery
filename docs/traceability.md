@@ -114,7 +114,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
-| `UC-DAT-search-database` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-TTS-listen-to-content` | ❌ Not started |  | `v0.2.0` |  |  |  |

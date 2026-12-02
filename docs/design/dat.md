@@ -4,9 +4,9 @@
 **Team:** Team 06
 **Area:** `DAT`
 
-> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `FR-DATA-load-failure`, `FR-DATA-missing-field`
-> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
-> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database) and [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
+> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `UC-DAT-search-database`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-DATA-no-results` (search side; the filter side comes with `UC-DAT-filter-database`)
+> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`, `PER-filter-response` (search), `DI-no-personal-data` (search), `SCA-group-concurrency`
+> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database), [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite) and [search](../requirements/use-cases.md#uc-dat-search-database-search-the-meteorite-database), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
 
 ---
@@ -22,6 +22,8 @@ _`FR-DATA-load-failure` and `FR-DATA-missing-field` are cross-cutting. They are 
 The `DAT` area is the **Collection** component ([use case areas](architectural-design.md#52-use-case-areas-and-components)) inside the Visitor App ([containers](architectural-design.md#51-containers)). It lists, searches, filters and shows meteorites. It reads meteorite records only through the **Content Repository**, which in release 1.0 reads `assets/content/meteorites.json` from the app's Bundled Content (`KD-bundled-content`). In the Spring the repository will read Firestore instead (`KD-firestore`), and nothing above it changes. Every visible string comes from Localization (§8.2.4).
 
 The **meteorite view** (`UC-DAT-view-meteorite`) shows one meteorite. It is opened from any list with the selected `Meteorite` and reads that record again by `monnigNumber` through the same repository. It uses Speech (`ListenButton`) for Listen, and hands Save favorite, View similar and the 3D model to their own use cases (`UC-DAT-save-favorite`, `UC-DAT-view-similar-meteorites`, `UC-DAT-view-3d-model`), which are planned for the Spring.
+
+**Search** (`UC-DAT-search-database`) runs on the Meteorite Database screen. It matches in memory, in the Collection component: the screen gets the cached collection with `getAll()` and narrows it with `MeteoriteSearch`, a pure function. The repository has no search method. The results are shown with the same `MeteoriteListItem` rows as the browse list.
 
 The bundled file is built before each release by an import tool (`app/tool/import_meteorites.dart`) from the team's copy of the old app's data in `docs/data` (§8.2.3, §8.2.5). The import never runs in the app.
 
@@ -43,8 +45,18 @@ classDiagram
         <<changed>>
     }
     class MeteoriteRepository {
-        <<reused, interface>>
+        <<changed, interface>>
         +getAll() List~Meteorite~
+        +getByMonnigNumber(n) Meteorite?
+    }
+    class MeteoriteSearch {
+        <<new>>
+        +fold(text)$ String
+        +apply(meteorites, text)$ List~Meteorite~?
+    }
+    class MeteoriteSearchField {
+        <<new>>
+        +onSearch(text)
     }
     class BundledMeteoriteRepository {
         <<new>>
@@ -100,6 +112,9 @@ classDiagram
     DatabaseScreen --> MeteoriteRepository
     DatabaseScreen --> MeteoriteListItem
     DatabaseScreen --> ContentErrorView
+    DatabaseScreen --> MeteoriteSearchField
+    DatabaseScreen --> MeteoriteSearch
+    MeteoriteSearch --> Meteorite
     MeteoriteList --> MeteoriteListItem
     MeteoriteListItem --> NotIndicated
     MeteoriteListItem --> MeteoriteDetailScreen
@@ -118,14 +133,31 @@ classDiagram
     HomeShell --> SpeechService
 ```
 
-- [`app/lib/collection/bundled_meteorite_repository.dart`](../../app/lib/collection/bundled_meteorite_repository.dart) (new): the release 1.0 Content Repository for meteorites. It loads the asset through an injected `AssetBundle` (so tests can feed it bad files), parses it, leaves out unreadable entries (3c2), sorts it with `Meteorite.compareForList`, and keeps the result, as an unmodifiable list, for the rest of the launch (§8.2.8). It caches **only a successful load**. A call that arrives while a load is running gets that same load, so the file is never parsed twice at once, and a failed load is forgotten so that the next call reads again. Any load failure becomes a `ContentLoadException` (§8.2.1), and its cause is logged with `debugPrint` only (§8.2.7). These count as failures (3a): the asset is missing; it is not valid JSON, which is also what a truncated (partial) file is, because the array never closes; the top level is not an array; or the array has entries but none of them is readable. An empty array is 3b, not a failure. Its other interface methods (`getByMonnigNumber`, `search`, `getOnDisplay`) work over the same cached list and keep the fake's current behavior. Their own use cases revise them.
+- [`app/lib/collection/bundled_meteorite_repository.dart`](../../app/lib/collection/bundled_meteorite_repository.dart) (new): the release 1.0 Content Repository for meteorites. It loads the asset through an injected `AssetBundle` (so tests can feed it bad files), parses it, leaves out unreadable entries (3c2), sorts it with `Meteorite.compareForList`, and keeps the result, as an unmodifiable list, for the rest of the launch (§8.2.8). It caches **only a successful load**. A call that arrives while a load is running gets that same load, so the file is never parsed twice at once, and a failed load is forgotten so that the next call reads again. Any load failure becomes a `ContentLoadException` (§8.2.1), and its cause is logged with `debugPrint` only (§8.2.7). These count as failures (3a): the asset is missing; it is not valid JSON, which is also what a truncated (partial) file is, because the array never closes; the top level is not an array; or the array has entries but none of them is readable. An empty array is 3b, not a failure. Its other interface methods (`getByMonnigNumber`, `getOnDisplay`) work over the same cached list and keep the fake's current behavior. Their own use cases revise them. It has no `search` method (search, below).
 - [`app/lib/collection/meteorite.dart`](../../app/lib/collection/meteorite.dart) (changed): adds the list sort comparator, which implements the use case's *Sort order* note. `fromJson` is reused unchanged: it never throws (§8.2.5). Its existing rules decide what a field holds. Text is trimmed, and a blank or whitespace-only value counts as missing. A number or other scalar where text is expected is kept as its text, so `398` becomes `"398"`. Anything else (a list or an object) counts as missing. So a blank name shows the missing-field text (3c1), and a blank `monnigNumber` means the record is left out (3c2).
-- [`app/lib/collection/meteorite_repository.dart`](../../app/lib/collection/meteorite_repository.dart) (changed): the interface is reused unchanged. `FakeMeteoriteRepository` sorts with the shared comparator, so the fake and the real repository give the same order.
+- [`app/lib/collection/meteorite_repository.dart`](../../app/lib/collection/meteorite_repository.dart) (changed): `FakeMeteoriteRepository` sorts with the shared comparator, so the fake and the real repository give the same order. For search, `search(query)` is **removed** from the interface and the fake (see Key decisions). The scaffold's version also matched the Monnig #, which the use case does not ask for (`OI-43`).
 - [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart) (changed): stops using `PlaceholderPage`. It becomes a `Scaffold` with one scroll view whose meteorite list is built lazily (`SliverList.builder` or equivalent). The scroll view has two parts:
   1. **Header, at the top, scrolling with the list:** the search box, the filter button (in the app bar, so it is always visible), and the On Display and Favorites tiles. They are hand-offs to their own use cases (\*a). This design does not change what they do, and they are shown in **every** state, so \*a is always reachable.
   2. **Below the header, exactly one of four states:** loading, load failed (3a), no meteorites (3b), or the list.
 
   The screen starts its load in `initState`. The scroll position kept by 8a and \*b is the whole scroll view's position, header included. The load state lives in the screen's own `State` (`KD-state-provider`: it is used by one widget only).
+- `app/lib/collection/meteorite_search.dart` (new, search): pure Dart, no Flutter. It implements the use case's *What matches* and *Sort order* notes.
+  - `fold(text)` lowercases the text, turns each accented Latin letter into its base letter (`é` → `e`), and drops every character that is not a letter or a digit (spaces, hyphens, periods, apostrophes, parentheses). The accent table is written by hand for the Latin-1 Supplement and Latin Extended-A letters; it adds no package. A letter missing from the table is kept as it is.
+  - `apply(meteorites, text)` returns `null` when the folded text is empty, which means "no search" (3b, 3c). Otherwise it returns the meteorites whose folded name contains the folded text: first those whose folded name **starts with** it, then the rest, each group ordered by `Meteorite.compareForList`. A record with no name folds to an empty string and never matches (5c). It never throws.
+  - It takes the list it searches, so a later caller can pass a filtered list (`UC-DAT-filter-database`) or the on-display list (`UC-DAT-view-on-display-items` 5a).
+- `app/lib/collection/screens/meteorite_search_field.dart` (new, search): the search box.
+  - It owns the pause timer: **300 ms** after the last change, it calls `onSearch(text)`. Every change restarts the timer, so each pause sends at most one search (3a). The keyboard's search key calls `onSearch` at once and cancels the timer.
+  - It accepts at most 100 characters, typed or pasted, through a length-limiting input formatter, and shows no character counter (3d).
+  - It shows a clear control while it holds text. Selecting it empties the box and calls `onSearch('')` at once (3b).
+  - It has a screen-reader label, and the clear control has its own.
+  - The text is never logged or saved (`DI-no-personal-data`).
+- [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart) (changed, for search): the header's search box becomes `MeteoriteSearchField`. The search text and the search state live in the screen's own `State` (`KD-state-provider`).
+  - When `onSearch` gives text that folds to empty, the screen ends the search and shows the browse states again, with no count (3b1, 3c1). The list starts at the top.
+  - Otherwise it starts a search: it takes the next **sequence number**, shows the loading state, awaits `getAll()`, and passes the list to `MeteoriteSearch.apply`. A result whose sequence number is no longer the latest is dropped (3a1). With the list already cached, the result arrives before the next frame, so the loading state is not drawn.
+  - While a search is active, the part below the header is exactly one of four states: loading, search failed (5a), no matches (5b), or the results. The results are a count line ("3 meteorites found") followed by the same lazily built `MeteoriteListItem` rows as the browse list. A new result set starts at the top of the list.
+  - **Search failed (5a)** is `ContentErrorView` with the message "The search could not be completed". Try again searches again for the text in the box, which is kept.
+  - **No matches (5b)** is the message "No meteorites match your search." (`FR-DATA-no-results`).
+  - Coming back from View meteorite (8a) and switching tabs and back (\*a) find the screen as it was, because it stays mounted. Nothing searches again.
 - [`app/lib/collection/screens/meteorite_list_item.dart`](../../app/lib/collection/screens/meteorite_list_item.dart) (new): one row. It shows the name (or the missing-field text) and the first image (or a placeholder), and selecting it opens the meteorite. It does **not** show the Monnig #. [`meteorite_list.dart`](../../app/lib/collection/screens/meteorite_list.dart) (changed) uses this item for its rows, so every list in the app shows a meteorite the same way.
 - [`app/lib/collection/screens/meteorite_detail_screen.dart`](../../app/lib/collection/screens/meteorite_detail_screen.dart) (changed): View meteorite. It is opened with the selected `Meteorite`, which carries its `monnigNumber` (browse POST-2). It becomes a `StatefulWidget` and stops using `PlaceholderPage`. It shows the passed meteorite's name in the app bar at once (view step 2), and in `initState` it calls `getByMonnigNumber`. Below the app bar is exactly one of four states:
   1. loading
@@ -171,7 +203,7 @@ classDiagram
 - `app/lib/shared/not_indicated.dart` (new): the shared missing-field formatter (`FR-DATA-missing-field`, §8.2.1). It uses the existing l10n key `notIndicated`.
 - `app/tool/import_meteorites.dart` (new): the pre-release import. It is described under API contract, and `UC-DAT-view-meteorite` adds the detail fields.
 - `app/assets/content/meteorites.json` (new, generated by the import and committed), with its asset entry in [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed).
-- l10n, `app/lib/l10n/app_en.arb` and `app_es.arb` (changed, for view): the field labels (composition, country, observed fall, Yes, No), the "no longer available" message, the "details could not be loaded" message, the "Not translated" marker, "photo n of m", Previous, Next, Close, the placeholder image's label ("No photo available"), the loading indicator's label, and the class and group terms. The Spanish terms need the reviewer from `OI-9`.
+- l10n, `app/lib/l10n/app_en.arb` and `app_es.arb` (changed, for view): the field labels (composition, country, observed fall, Yes, No), the "no longer available" message, the "details could not be loaded" message, the "Not translated" marker, "photo n of m", Previous, Next, Close, the placeholder image's label ("No photo available"), the loading indicator's label, and the class and group terms. The Spanish terms need the reviewer from `OI-9`. Search adds the result count (a plural: "1 meteorite found", "{count} meteorites found"), the no-matches message, the search-failed message, and the labels for the search box and its clear control.
 - [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledMeteoriteRepository` in place of `FakeMeteoriteRepository`. Tests keep passing fakes to `MonnigApp` (§8.2.10).
 
 ## Sequence
@@ -259,6 +291,55 @@ The extensions that hand off are not drawn:
 
 Coming back from any of them returns to the same view without reloading it, because the view stays on the tab's navigator stack. \*b is the tab switch: the Database tab keeps the view, and `HomeShell` stops any reading. Extensions 2a and 2b cannot happen in release 1.0 (the use case's *Data source* note). From the Spring they are a change inside the repository.
 
+### UC-DAT-search-database: searching the meteorite list
+
+All participants are inside the Visitor App. `MeteoriteSearchField` and `MeteoriteSearch` are described under Components.
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant F as MeteoriteSearchField
+    participant DS as DatabaseScreen
+    participant CR as BundledMeteoriteRepository
+    participant MS as MeteoriteSearch
+    V->>F: Select the search box (step 1)
+    F-->>V: Keyboard; the list stays on screen (step 2)
+    V->>F: Type part of a name (step 3)
+    F->>F: Restart the 300 ms pause on each change (3a), at most 100 characters (3d)
+    F->>DS: onSearch(text) after the pause or the search key (step 4)
+    alt text folds to empty: cleared, or only spaces or punctuation (3b, 3c)
+        DS-->>V: The list as before the search, with no count (3b1)
+    else
+        DS->>DS: Next sequence number, loading state (step 4)
+        DS->>CR: getAll() (step 4)
+        alt load fails (5a)
+            CR-->>DS: ContentLoadException
+            DS-->>V: "The search could not be completed", try again, text kept (5a1)
+            V->>DS: Try again: back to step 4 (5a2)
+        else
+            CR-->>DS: cached sorted list (step 5)
+            DS->>MS: apply(list, text) (step 5)
+            MS-->>DS: matches: starts-with first, then contains (step 5, 5c)
+            alt a newer search has started (3a1)
+                DS->>DS: Drop this result
+            else no matches (5b)
+                DS-->>V: "No meteorites match your search." (5b1)
+            else
+                DS-->>V: Count, then rows: name, first image or placeholder (step 6, 6b)
+                V->>DS: Scroll: rows built as they come on screen (6a)
+                V->>DS: Select a meteorite (step 7)
+                DS->>V: Push MeteoriteDetailScreen with that meteorite (step 8)
+                V->>DS: Back (8a): same text, results and place, no new search
+            end
+        end
+    end
+```
+
+The extensions not drawn:
+- **4a** is Spring-only (`KD-firestore`). In release 1.0 there is no network to lose, so nothing is built for it. From the Spring it is a change inside the repository.
+- **6c**, and the part of **5b** that names active filters and offers to clear them, belong to `UC-DAT-filter-database`, which is not designed yet. Until then no filter is ever active, and `MeteoriteSearch.apply` searches the whole list.
+- **\*a** is the tab switch. The Database screen is a tab root that stays mounted, so the search text, the results and the place in the list are kept, as browse \*b keeps the list (use case edited in this pull request). The text is gone when the app closes, because it is never saved.
+
 ## API contract
 
 Release 1.0 calls no API (§8.2.3). This area's contracts are the repository method the screens call, the content file the repository reads, and the pre-release import job that writes that file. The error shape is §8.2.1's: one typed `ContentLoadException`, shown through `ContentErrorView`.
@@ -271,6 +352,10 @@ Release 1.0 calls no API (§8.2.3). This area's contracts are the repository met
 | `MeteoriteRepository.getByMonnigNumber(monnigNumber)` (view) | Every screen that opens the meteorite view, in the app (read only). That includes the `TOUR` screens, which do not open meteorites yet | A `monnigNumber` exactly as the repository returned it: the specimen number such as `M398.1`, never the meteorite's number `M398` (`OI-56`). Every caller opens the view with a `Meteorite` it got from the repository, never with a number typed or derived from elsewhere | The record with that number, from the same cached list as `getAll()` (loading it first if this launch has not) | 3a: throws `ContentLoadException`, and the next call tries again. 3b: `null`. 3c: the record with its empty fields empty, never a throw |
 | `assets/content/meteorites.json` (view adds fields) | Read only by `BundledMeteoriteRepository` | n/a | Each object may also hold `class` and `group` (a canonical English term), `composition`, `country`, `locationFound`, `dateFound` (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), `fall` (boolean) and `description` (an object keyed by language code, `{"en": "..."}`). An absent field is missing | A field of the wrong type, or a `dateFound` in no listed form, counts as missing (3c, `ROB-no-crash-on-bad-data`) |
 | `dart run tool/import_meteorites.dart` (view adds fields) | The maintainer, before each release | Also reads `docs/data/meteoriteCollectionWithDiscription.json` | Also writes: `class` ← `CLASS` and `group` ← `GROUP`, trimmed and spelled one canonical way (below); `country` ← `COUNTRY`; `locationFound` ← `LOCATION`; `fall` ← `FALL_` (`Yes` true, `No` false); `dateFound` ← `DATE_FOUND`, normalized (below); `description.en` ← `DESCRIPTION` from the description file, for every record whose `SPECIMEN__` before its first "." equals the description's `CATALOG` (`M8` → every `M8.x`). `composition` is not written (no source column, `OI-56`) | Never rejects a record for these fields. It leaves the field out and prints the value for a date it cannot parse, a bare class `D`, or a description whose `CATALOG` matches no specimen (today `M12031`, Benguerir). A class that is not canonical and has no known variant is written as stored, and printed. A group is never dropped, except for the missing values below |
+
+| `MeteoriteSearch.apply(meteorites, text)` (search) | Collection screens, in the app | The list to search (from `getAll()`; later, a filtered or on-display list) and the box's text as typed | `null` when the text folds to empty (no search). Otherwise the meteorites whose folded name contains the folded text, those that start with it first, each group in `Meteorite.compareForList` order. An empty list is 5b | Never throws. 5c: a record with no name never matches; unreadable records were already left out by the repository |
+| `MeteoriteRepository.getAll()` (search reuses it) | `DatabaseScreen`, for each search | None | The cached sorted list (§8.2.8). It is search's "request to the catalog" (steps 4–5) | 5a: throws `ContentLoadException`, and try again calls it again. "Only part of the results" is a failed load, as in view 3a |
+| `MeteoriteRepository.search(query)` (search) | Nobody | n/a | **Removed** from the interface and the fake | n/a |
 
 **What the import leaves out, and why the list still meets `SCA-full-collection`.** The import follows §8.2.5: a record with no number, no name, or a duplicated number is not bundled. These are data errors to fix at the source, not specimens the app may hide by choice. Today they are five records (`OI-56`): both copies of `M453.1` and of `M976.1`, and the Canyon Diablo record with no number. No record in the old data lacks a name, so the import's name rule rejects nothing today, while the app still shows a nameless record as missing (3c1) for later sources such as Firestore. The use case's *Scale* note now says that rejected records are left out until they are corrected (use cases v2.7). The import prints every rejected record so the maintainer can correct it.
 
@@ -319,11 +404,23 @@ The browse rows map only the fields browse and the on-display flag need. `UC-DAT
 
 **Stop reading on a tab switch in `HomeShell` (view \*b).** Rejected: relying on `ListenButton.dispose`, which never runs on a tab switch because the `IndexedStack` keeps every tab's screens mounted.
 
+**Search in memory, in the Collection component, not in the repository (search).** The screen calls `getAll()` and narrows the list with `MeteoriteSearch`. Rejected: a repository `search(query)`, which the scaffold has. No content source can run this match itself. Firestore has no substring or accent-insensitive query, and `KD-firestore` reads each collection once per launch anyway, so every repository would load the whole list and filter it in Dart. A search method would also leave filter (`UC-DAT-filter-database`) to combine two lists, where two functions over one list combine directly.
+
+**Drop stale results by sequence number (search 3a1).** Each search takes the next number, and only a result whose number is still the latest is shown. Rejected: cancelling the earlier request. A Dart `Future` cannot be cancelled, and `CancelableOperation` adds a package for the same effect.
+
+**A 300 ms pause, kept in the search field (search).** The use case leaves the length to the design. Rejected: searching on every keystroke, which the use case does not ask for, and which would cost a request per character once a request costs something. 300 ms is short enough that results appear to follow typing.
+
+**Ignore every character that is not a letter or digit (search).** The use case said spaces and hyphens. The real names include `St. Louis`, `Roosevelt Co. 102`, `Talbachat n'ait Isfoul` and 284 names with parentheses, which a visitor would not type. The use case's *What matches* note and 3c were edited to match (this pull request).
+
+**Fold accents with a hand-written table (search).** Rejected: adding a package such as `diacritic`. Today's names have no accented letters at all, and a letter missing from the table only means that one name is not found by its unaccented spelling.
+
 ## Data model
 
 No change to the domain model ([SRS §7.2](../requirements/software-requirements-specification.md)). The area adds one bundled content file, `app/assets/content/meteorites.json`, holding a subset of the **Sample** fields (`monnigNumber`, `meteoriteName`, `onDisplay`). `images` is empty for every record in release 1.0 until the photos exist and their ownership is settled (`OI-54`). The list therefore shows the placeholder everywhere for now.
 
 `UC-DAT-view-meteorite` adds the detail fields to the same file (`class`, `group`, `country`, `locationFound`, `dateFound`, `fall`, `description`), still with no change to the domain model. `composition` has no source column, so it shows as missing for every meteorite until `OI-56` names one. Descriptions exist in English only, for 25 meteorites (26 in the source, one unmatched), so most views show the description as missing, and Spanish shows the English marked as not translated (4d). With `images` empty, every view shows the placeholder hero and no gallery (4a) until photos exist. The gallery is built and tested now, with fakes.
+
+`UC-DAT-search-database` changes nothing in the file or the model. It matches only `meteoriteName`, and the search text is never stored (`DI-no-personal-data`).
 
 ## Reuse & cross-cutting
 
@@ -339,6 +436,8 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 **Accessibility (`USE-screen-reader`, `USE-text-scaling`).** Each row is one semantics node whose label is the meteorite's name, or the missing-field text. The thumbnail is excluded from semantics, because the row's label already names it (use case *Accessibility* note). A row with no name uses the missing-field text as its label, so no row is ever announced as blank. Rows grow with the text size rather than having a fixed height. Names wrap onto as many lines as they need, with no line limit and no ellipsis, so no name is cut off. "The largest size" means the largest `UC-PREF-customize-visual-preferences` size multiplied by the device's own text scale (`applyTextSize` in [`app.dart`](../../app/lib/app/app.dart)). Nothing clamps it.
 
 **Accessibility in the view (view).** Every photo, the placeholder, Previous, Next, Close and the disabled Favorites star has a semantics label. A photo with no caption is labeled with the meteorite's name and its position. The "photo n of m" indicator is text, not dots. Every field label and value wraps at any text size, with no line limit. "[NOT INDICATED]" and the "Not translated" marker are words, never a color alone (the use case's *Missing values* note).
+
+**Accessibility in search (search).** The search box and its clear control each have a screen-reader label. The count line is a live region, so the new count is announced each time a result set replaces the last one (the use case's *Accessibility* note). The no-matches and search-failed messages are announced the same way. Result rows are `MeteoriteListItem`, with the browse rows' labels. The box and the count wrap at every text size.
 
 The gallery has not chosen an accessibility standard yet (`BR-accessibility-standard`, `OI-3`), so this design claims none. Beyond `USE-screen-reader` and `USE-text-scaling`, it uses Flutter's Material defaults: each row is a button in semantics, tap targets are at least 48 dp, and colors come from the theme. It makes no live announcement while loading. When a standard is named, these rows are checked against it like every other screen.
 
@@ -378,6 +477,22 @@ Flows of `UC-DAT-view-meteorite` that share a setup are grouped in one row, and 
 | Import (view fields) | unit | Every misspelling becomes its canonical term. `Unknown` becomes absent in any field, a bare `D` is left out and printed, and an unmatched group (`CV3`) is kept as stored. `1105hrs, June 10, 1952` becomes `1952-06-10`, `July, 1959` becomes `1959-07`, `1951` stays `1951`, and `1920 or 1921` is left out and printed with the record kept. The `M8` description reaches `M8.1` but not `M80.1` |
 | Accessibility (view) | widget | Each photo is labeled "⟨name⟩, photo n of m", and every control and the placeholder has a label. At the largest preference size with a device scale of 2.0, no field overflows in either language (`USE-text-scaling`) |
 
+Flows of `UC-DAT-search-database`. *Widget* tests run `DatabaseScreen` or `MonnigApp` with a fake repository and drive the pause with `tester.pump(Duration)`. *Unit* tests run `MeteoriteSearch` alone.
+
+| Use case, flow | Level | Asserts |
+|---|---|---|
+| UC-DAT-search-database main (steps 1–8), 6b | widget | Typing "sik" leaves the list unchanged until 300 ms pass, then only Sikhote-Alin shows, with "1 meteorite found". A result with no image shows the placeholder. Selecting it opens View meteorite for its `monnigNumber`. Pressing the keyboard's search key shows results without waiting for the pause |
+| UC-DAT-search-database what matches, sort order, 5c | unit | Case, accents, and every character that is not a letter or digit are ignored: `sikhote alin` and `SIKHOTE-ALIN` match `Sikhote-Alin`, `st louis` matches `St. Louis`, `gibéon` matches `Gibeon`. Names that start with the text come before names that contain it, and ties follow `compareForList`. A record with no name never matches. Empty, only-spaces and only-punctuation text return `null`. A 1,000-character name or text never throws |
+| UC-DAT-search-database 3a | widget | With a `getAll()` the test holds open, the visitor types more before the first search completes. When the older search completes after the newer one, the screen still shows the newer text's results. Typing several characters within 300 ms starts one search |
+| UC-DAT-search-database 3b, 3c | widget | The clear control, deleting every character, and text of only spaces each show the unsearched list with no count, starting at the top |
+| UC-DAT-search-database 3d | widget | Typing or pasting 150 characters leaves 100 in the box, no counter shows, and the search runs on those 100 |
+| UC-DAT-search-database 5a | widget | A repository that fails shows "The search could not be completed" with try again, no exception text, and the text still in the box. Try again after the fake recovers shows the results |
+| UC-DAT-search-database 5b | widget | Text that matches nothing shows the no-matches message in English and in Spanish |
+| UC-DAT-search-database 6a | widget | With 3,000 synthetic records that all match, only rows near the screen are built, and scrolling to the end shows the last match |
+| UC-DAT-search-database 8a, \*a | widget | Back from View meteorite, and switching to another tab and back, each show the same text, results and scroll offset, with no loading state and no further `getAll()` call |
+| Accessibility (search) | widget | The search box and clear control have labels. A new result set announces its count. At the largest preference size with a device scale of 2.0, the box, the count and the messages do not overflow in either language |
+| UC-DAT-search-database 4a, 6c, 5b with filters | none | 4a cannot happen in release 1.0. 6c and the filter part of 5b are tested with `UC-DAT-filter-database` |
+
 ## Changes to the architecture-of-record
 
 None.
@@ -398,6 +513,10 @@ None.
 - **The Spanish class and group terms** need the native or fluent reviewer that Monnig provides (`OI-9`).
 - **The description join assumes `CATALOG` is the meteorite number that prefixes `SPECIMEN__`** (`OI-56`). This copies one description to every sample of a meteorite (31 for Toluca), which fits the use case's *Assumptions* (one view per record).
 - **One record per sample.** The list shows one row per record, so names such as Toluca appear many times (31 records), as the use case's Assumptions already say (`OI-56`).
+- **Search matches the name only (`OI-43`).** The scaffold also matched the Monnig #. If the gallery's labels show a number visitors could type, matching it is one more comparison in `MeteoriteSearch`.
+- **Garbled names cannot be found by their right spelling (`OI-56`).** "Vouill�" folds without its last letter, so "vouille" does not match it. The fix is in the data.
+- **`PER-filter-response` has no threshold (`OI-13`).** Each search folds about 3,000 short names, which should take a few milliseconds. If a measurement says otherwise, fold the names once per loaded list. The contract does not change.
+- **Filters and On Display come later.** Search is built to take any list, but the filter design wires search and filters together, and the On Display design wires its own search box (`UC-DAT-view-on-display-items` 5a).
 
 ---
 
@@ -405,6 +524,6 @@ None.
 
 _[Start a **fresh** agent session in plan mode. Give it only the use case, the business rules it cites, the architecture-of-record's section 8, and this document, and ask:_
 
-> _List every point you would still have to guess to implement `UC-DAT-view-meteorite` (or, for the browse design, `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
+> _List every point you would still have to guess to implement `UC-DAT-search-database` (or, for the earlier designs, `UC-DAT-view-meteorite` or `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
 
 _For each item, either fix this document or keep the guess with one line on why a wrong guess breaks no requirement. Paste the list and answers into the pull request under How it was verified, in a collapsed `<details><summary>Questions test</summary> … </details>` block.]_

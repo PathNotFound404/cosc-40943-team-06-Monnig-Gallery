@@ -39,6 +39,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
 | 12/1/26 | 2.6 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): the collection is read once and the list builds items as the visitor scrolls, so browse loses its batches and extension 6a, and search, filter, and on-display follow; browse \*b keeps the list's place across tabs and 3c2 leaves out records with no `monnigNumber`; image rights cite `OI-54`, not `OI-15`, in every `images` row | Cody Pinkston |
 | 12/1/26 | 2.7 | From the `UC-DAT-browse-database` questions test: the browse *Scale* note says records that fail the pre-release content checks are left out until corrected | Cody Pinkston |
+| 12/1/26 | 2.9 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): search ignores every character that is not a letter or digit, not only spaces and hyphens, and 3c covers text with nothing else; search \*a and filter \*a keep the search and filters across a tab switch, as browse \*b keeps the list, and clear them only when the screen is closed | Cody Pinkston |
 | 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
 
 ---
@@ -1309,7 +1310,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **3b. The visitor clears the search box, or selects the clear control.**
     - 3b1. The system shows the list as it was before the search, with any active filters still applied.
     - 3b2. Use case ends.
-- **3c. The search text is only spaces.**
+- **3c. The search text is only spaces, or has no letter or digit.**
     - 3c1. The system treats it as empty, as in 3b.
 - **3d. The visitor types more than 100 characters.**
     - 3d1. The system accepts no more characters.
@@ -1336,8 +1337,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **8a. The visitor comes back from View meteorite.**
     - 8a1. The system shows the same search text and results, at the same place in the list, without searching again.
     - 8a2. Flow rejoins at step 7.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. The search text is cleared. The next time the visitor opens the list, it starts without a search.
+- **\*a. The visitor leaves the screen.**
+    - \*a1. If the visitor switches to another tab of the Home screen, the search text, the results, and the place in the list are kept, as the list keeps its place in `UC-DAT-browse-database` \*b. If the visitor closes the screen (going back from On Display), the search text is cleared, and the next time the visitor opens that screen it starts without a search. The search text is never kept after the app closes.
     - \*a2. Use case ends.
 
 **Priority:** High
@@ -1356,7 +1357,7 @@ _Data fields:_
 | `meteoriteName` | text | Read from the catalog (SRS §7.2). The only field matched. | Read-only to visitors | Meteorite Name |
 | `monnigNumber` | text | Read from the catalog. Not matched or shown; identifies the meteorite handed to View meteorite. | Read-only to visitors | Monnig # |
 
-- **What matches.** A meteorite matches if its name contains the search text anywhere, ignoring upper and lower case, accents, spaces, and hyphens. "sikhote alin" matches "Sikhote-Alin", and "gibeon" matches "Gibeon". Only the name is searched in release 1.0 (author's decision); searching by Monnig # depends on `OI-43`.
+- **What matches.** A meteorite matches if its name contains the search text anywhere, ignoring upper and lower case, accents, and every character that is not a letter or digit (spaces, hyphens, periods, apostrophes, parentheses). "sikhote alin" matches "Sikhote-Alin", "st louis" matches "St. Louis", and "gibeon" matches "Gibeon". Only the name is searched in release 1.0 (author's decision); searching by Monnig # depends on `OI-43`.
 - **Sort order.** Names that start with the search text come first, then names that contain it elsewhere. Within each group, A to Z by name, then by `monnigNumber`, as in `UC-DAT-browse-database`.
 - **When it searches.** After the visitor stops typing for a short pause (the length is left to the design) or presses the keyboard's search key. The first character starts a search; there is no minimum length.
 - **Names are not translated** (SRS §10), so the same text finds the same meteorites in English and Spanish.
@@ -1465,8 +1466,8 @@ _Data fields:_
 - **9a. The visitor comes back from View meteorite.**
     - 9a1. The system shows the same filtered list at the same place, without loading it again.
     - 9a2. Flow rejoins at step 8.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. The system clears the filters. The next time the visitor opens the list, it starts with every filter at "All", the same as search (`UC-DAT-search-database` \*a).
+- **\*a. The visitor leaves the screen.**
+    - \*a1. If the visitor switches to another tab of the Home screen, the applied filters are kept. If the visitor closes the screen (going back from On Display), the system clears the filters, and the next time the visitor opens that screen it starts with every filter at "All". This is the same as search (`UC-DAT-search-database` \*a).
     - \*a2. Use case ends.
 
 **Priority:** Medium

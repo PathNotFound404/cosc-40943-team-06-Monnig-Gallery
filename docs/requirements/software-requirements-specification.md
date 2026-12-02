@@ -45,6 +45,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
 | 2026-12-01 | 0.5 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): `FR-DATA-load-failure` no longer cites the removed browse 6a; `FR-DATA-missing-field` text follows the selected language; image ownership cites `OI-54`, not `OI-15` | Cody Pinkston |
 | 2026-12-01 | 0.6 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): §7.2 `class` and `group` are text holding the catalog's own terms, because the old data uses neither enum list (`OI-56`) | Cody Pinkston |
+| 2026-12-01 | 0.7 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): `FR-DATA-no-results` covers a search as well as filters, which search 5b already cited; `PER-filter-response` covers a search, as the search use case's *Performance* note says | Cody Pinkston |
 
 ---
 
@@ -200,7 +201,7 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
   _Language:_ "[NOT INDICATED]" is interface text, so it is shown in the selected language like every other string (§10); in Spanish it reads "[NO INDICADO]".
   _Lifted from_ `UC-DAT-view-meteorite` 3c, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
   _Oracle:_ load a test record with each displayed field empty in turn.
-- `FR-DATA-no-results`: If no meteorite matches the active filters, then the app shall show "No meteorites match current filters." in place of the list (`UC-DAT-filter-database` 6b).
+- `FR-DATA-no-results`: If no meteorite matches the search text or the active filters, then the app shall show a message saying so in place of the list: "No meteorites match your search." for a search (`UC-DAT-search-database` 5b), and "No meteorites match current filters." when filters are active (`UC-DAT-filter-database` 6b).
 
 #### Content ownership
 
@@ -417,7 +418,7 @@ _Write one subsection per attribute your project actually has, and say "not appl
 
 - `PER-database-list`: The Meteorite Database list shall show its first screen of results within **TBD** seconds of opening it, at the 95th percentile, on a mid-range phone over cellular data inside the gallery.
 - `PER-detail-load`: A meteorite's detail view shall be complete within **TBD** seconds at the 95th percentile, under the same conditions.
-- `PER-filter-response`: Applying filters shall show the filtered list within **TBD** seconds over the full collection (`SCA-full-collection`).
+- `PER-filter-response`: Applying filters or a search shall show the resulting list within **TBD** seconds over the full collection (`SCA-full-collection`).
 
 All three thresholds are TBD (`OI-13`). Set them from a measurement taken in the gallery once a first build exists, and have the client agree to them; in release 1.0 the content is bundled with the app (`KD-bundled-content`), so they measure the device alone, not the network. Measure them again when content moves to Firestore (`KD-firestore`), because network reads will change them by a lot.
 
