@@ -1091,13 +1091,14 @@ _Data field (saved on the visitor's device only):_
     - 4a2. The reading control stays available, and the rest of the screen stays usable.
     - 4a3. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
 - **4b. The engine returns more than one voice.**
-    - 4b1. The system uses the one voice the app provides for that language (`OI-36`). If the engine offers several, it picks the one marked as its default, or else the first returned.
+    - 4b1. The system uses the one voice the app provides for that language (`OI-36`). If the engine offers several, the device's speech engine does not report a default through `flutter_tts`, so it ignores voices not installed on the device or needing the network, then prefers a voice for the preferred locale (US English or US Spanish), or else the first one returned.
     - 4b2. Flow continues at step 5.
 - **4c. The only voice is a regional variant of the selected language, such as Spanish for Spain.**
     - 4c1. The system uses it. It is still the selected language (`OI-36`).
     - 4c2. Flow continues at step 5.
 - **5a. The voice cannot start, for example it became unavailable after step 4.**
-    - 5a1. Flow continues at 4a1.
+    - 5a1. The system does not read. It shows a message in the selected language saying reading could not start, as in 3a1 and `UC-TTS-listen-to-content` 5a1. The plugin cannot tell a voice that vanished from any other start failure.
+    - 5a2. Flow continues at 3a2.
 - **\*a. The visitor changes the app language in Settings.**
     - \*a1. Reading has already stopped, because opening Settings leaves the screen (`FR-TTS-stop-on-leave`). Nothing from the old language carries over.
     - \*a2. The next reading starts at step 1 and uses the new language. Reading is not restarted for the visitor.
