@@ -42,6 +42,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/1/26 | 2.9 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): search ignores every character that is not a letter or digit, not only spaces and hyphens, and 3c covers text with nothing else; search \*a and filter \*a keep the search and filters across a tab switch, as browse \*b keeps the list, and clear them only when the screen is closed | Cody Pinkston |
 | 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
 | 12/2/26 | 2.10 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): the Class and Group filters offer the catalog's own classes and groups (SRS §7.2), not Iron/Stone/Stony-iron and Chondrite/Primitive achondrite/Achondrite, which the data does not hold (`OI-56`, `OI-63`); Group narrows as the visitor types, like Country; step 2 says a filter the catalog holds no values for is left out; step 7 keeps search's order when there is search text | Cody Pinkston |
+| 12/2/26 | 2.11 | From the `UC-DAT-filter-database` questions test: Year found is chosen from two lists of the catalog's years, so 3a (an invalid range) is removed and its label retired; 2a leaves out the filters whose values could not be loaded, keeps hidden applied filters, and tries again when the panel reopens; the *Accessibility* note and the `dateFound` row follow | Cody Pinkston |
 
 ---
 
@@ -1421,7 +1422,7 @@ _Data fields:_
     - Composition: the values the catalog holds (`OI-56`). Any number can be selected.
     - A filter the catalog holds no values for is left out of the panel (Assumptions).
     - Country found: a list of the countries the catalog holds, which narrows as the visitor types. Any number can be selected.
-    - Year found: a range from the earliest to the latest year in the catalog, set with a two-handle slider or by typing the two years.
+    - Year found: a From year and a To year, each chosen from a list of the years the catalog holds. Each list offers only years that keep From no later than To. At the earliest and latest year, the range is "All".
     - On display only: a switch, off by default.
 3. The visitor changes one or more filters, in any order.
 4. The visitor selects Apply.
@@ -1434,12 +1435,10 @@ _Data fields:_
 
 **Extensions:**
 
-- **2a. The list of composition or country values cannot be loaded.**
-    - 2a1. The system shows that filter as unavailable, with a way to try again. The other filters still work.
-    - 2a2. Flow continues at step 3.
-- **3a. The visitor types a year range where the first year is after the second, or a year outside the catalog's range or in the future.**
-    - 3a1. The system shows a message, in the selected language, beside the year fields saying what is allowed, and disables Apply until the range is valid.
-    - 3a2. Flow rejoins at step 3.
+- **2a. The values the filters offer cannot be loaded.**
+    - 2a1. The system leaves out every filter whose values come from the catalog. On display only, Clear all and Apply still work. Filters already applied stay applied, even though the panel cannot show them; Clear all still clears them.
+    - 2a2. Flow continues at step 3. Opening the panel again tries to load the values again.
+- **3a.** _(Removed in v2.11: the years are chosen from lists, so an invalid range cannot be entered.)_
 - **3b. The visitor types in the country list and no country matches.**
     - 3b1. The system shows that no country matches. Nothing is selected.
     - 3b2. Flow rejoins at step 3.
@@ -1488,13 +1487,13 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `group` | text | Filter: any of the groups the catalog holds (SRS §7.2). Named groups shown in the selected language where the app knows the term, codes as stored. | Read-only to visitors | Group |
 | `composition` | text | Filter: any of the values the catalog holds. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Filter: any of the countries the catalog holds. Shown as stored. | Read-only to visitors | Country |
-| `dateFound` | date or year | Filter: by year only, from and to inclusive. From is not after To; neither is in the future. Precision TBD (`OI-56`). | Read-only to visitors | — |
+| `dateFound` | date or year | Filter: by year only, from and to inclusive, each chosen from the years the catalog holds. From is not after To. No year in the catalog is in the future (kept out where content is entered). Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `onDisplay` | boolean | Filter: when the switch is on, only `true`. A field in the database, kept current by gallery administrators (`UC-ADM-update-content`). | Read-only to visitors | — |
 
 - **How filters combine.** Within one filter, selected values are joined by OR (Iron or Stony-iron). Across filters, and with the search text, they are joined by AND.
 - **Changes from the 2022 draft.** Location filters by country only; `locationFound` is free text and too varied to filter, but it is still shown in View meteorite. Closing the panel without applying keeps the filters already applied, rather than resetting them all (old 7a). The old 2a is covered by 4a.
 - **Values come from the data.** The composition and country lists, and the ends of the year range, come from the catalog, not from a list kept in the app, so new finds appear without a code change. With bundled content (1.0) they still need a new release; once content is in Firestore they need no app update at all (`MNT-content-update`, `KD-firestore`).
-- **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range can be set by typing as well as by dragging, so it works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
+- **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range is chosen from two lists, so it needs no dragging and works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
 - **Performance.** The filtered list must appear within `PER-filter-response` (threshold TBD, `OI-13`) over the full collection (`SCA-full-collection`).
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). Filtering runs on that source. In 1.0 the device needs no network, so 5a cannot happen, and 6a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
