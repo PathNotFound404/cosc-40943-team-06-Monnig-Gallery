@@ -115,8 +115,8 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
-| `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
+| `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-play-in-selected-language` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
@@ -136,7 +136,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-take-self-guided-tour` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-view-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TTS-voice-speed` | 📐 Designed |  | `v1.0.0` | `design/tts.md` |  |  |
-| `UC-PREF-reset-preferences` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-PREF-reset-preferences` | 📐 Designed |  | `v1.0.0` | `design/pref.md` |  |  |
 | `FR-DATA-no-results` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-PLAN-contact-link` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `FR-PLAN-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
