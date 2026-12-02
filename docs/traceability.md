@@ -115,7 +115,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-DAT-search-database` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-TTS-listen-to-content` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-TTS-control-playback` | ❌ Not started |  | `v0.2.0` |  |  |  |
