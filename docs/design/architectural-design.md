@@ -279,7 +279,7 @@ Every subsection below is marked **Draft**: it was proposed on 2026-11-30 and th
 
 #### 8.2.1 Error handling (Draft)
 
-The Content Repository is the only place that catches a failure to load content. It turns that failure into one typed result. Screens show it with one shared error view that has a retry control (`FR-DATA-load-failure`). A missing field goes through one shared formatter that shows "[NOT INDICATED]" (`FR-DATA-missing-field`). No screen shows an exception's own message. **Why:** with content bundled, a load failure means a broken asset, which is rare, but the same path has to work unchanged when content moves to Firestore and the network can fail. **Shown in:** not yet.
+The Content Repository is the only place that catches a failure to load content. It turns that failure into one typed result. Screens show it with one shared error view that has a retry control (`FR-DATA-load-failure`). A missing field goes through one shared formatter that shows "[NOT INDICATED]" (`FR-DATA-missing-field`). No screen shows an exception's own message. The Speech component does the same for speech: it returns a typed result (`noVoice` or `engineError`) and the screen shows a message in the selected language (`UC-TTS-listen-to-content` 4a, 5a). **Why:** with content bundled, a load failure means a broken asset, which is rare, but the same path has to work unchanged when content moves to Firestore and the network can fail. **Shown in:** not yet.
 
 #### 8.2.2 Time and time zones (Draft)
 

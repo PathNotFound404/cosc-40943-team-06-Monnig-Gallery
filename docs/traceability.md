@@ -117,7 +117,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-search-database` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-first-launch-survey` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-PREF-customize-visual-preferences` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `UC-TTS-listen-to-content` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-control-playback` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-TTS-play-in-selected-language` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
@@ -126,8 +126,8 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-TTS-read-description` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-TTS-stop-on-leave` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-TTS-read-description` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `FR-TTS-stop-on-leave` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-DAT-filter-database` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-DAT-view-on-display-items` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-view-gallery-map` | ❌ Not started |  | `v1.0.0` |  |  |  |
