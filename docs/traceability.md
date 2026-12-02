@@ -108,9 +108,9 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 
 | Use case or FR | Build | Verify | Release | Design | Code | Tests |
 |---|---|---|---|---|---|---|
-| `UC-DAT-browse-database` | ❌ Not started |  | `v0.1.0` |  |  |  |
-| `FR-DATA-load-failure` | ❌ Not started |  | `v0.1.0` |  |  |  |
-| `FR-DATA-missing-field` | ❌ Not started |  | `v0.1.0` |  |  |  |
+| `UC-DAT-browse-database` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md#uc-dat-browse-database-browsing-the-meteorite-list) |  |  |
+| `FR-DATA-load-failure` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
+| `FR-DATA-missing-field` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | ❌ Not started |  | `v0.2.0` |  |  |  |

@@ -43,6 +43,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
+| 2026-12-01 | 0.5 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): `FR-DATA-load-failure` no longer cites the removed browse 6a; `FR-DATA-missing-field` text follows the selected language; image ownership cites `OI-54`, not `OI-15` | Cody Pinkston |
 
 ---
 
@@ -192,9 +193,10 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
 #### Meteorite data (lifted from the `UC-DAT-*` use cases)
 
 - `FR-DATA-load-failure`: If the app cannot retrieve meteorite data, or retrieves only part of what it requested, then the app shall show a message saying the information could not be loaded, offer a way to try again, and keep the rest of the app usable.
-  _Applies to:_ `UC-DAT-browse-database` 3a and 6a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
+  _Applies to:_ `UC-DAT-browse-database` 3a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
   _Oracle:_ with the content source failing (a test double for the Content Repository that fails or returns a partial result; in release 1.0 also a damaged bundled file, and from the Spring also airplane mode against Firestore), open each of the three screens. Each shows the message and a retry control, the app does not crash, and Settings still opens.
 - `FR-DATA-missing-field`: If a meteorite record has no value for a field the app displays, then the app shall show "[NOT INDICATED]" in place of that value and show every field that does have a value.
+  _Language:_ "[NOT INDICATED]" is interface text, so it is shown in the selected language like every other string (§10); in Spanish it reads "[NO INDICADO]".
   _Lifted from_ `UC-DAT-view-meteorite` 3c, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
   _Oracle:_ load a test record with each displayed field empty in turn.
 - `FR-DATA-no-results`: If no meteorite matches the active filters, then the app shall show "No meteorites match current filters." in place of the list (`UC-DAT-filter-database` 6b).
@@ -331,7 +333,7 @@ Any field with no value is displayed per `FR-DATA-missing-field`.
 | `fontStyle` | enum | One of four styles | TBD (`OI-8`) | `UC-PREF-customize-visual-preferences` step 3 |
 | `colorMode` | enum | Light, Dark | TBD; dark was suggested, not decided (minutes, 2026-11-06) | `UC-PREF-customize-visual-preferences` step 6 |
 
-**Image**: a picture and an optional caption. Who owns the photographs, and what credit they need, is open (`OI-15`).
+**Image**: a picture and an optional caption. Who owns the photographs, and what credit they need, is open (`OI-54`).
 
 ### 7.3 Reports
 

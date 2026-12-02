@@ -37,6 +37,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/20/26 | 2.3 | Resolve conflicts between use cases (team meeting 2026-11-20): favorites, reset, hidden meteorites, 3D model, Listen, captions, Settings confirm step, narration, room and section flow, tour, `onDisplay`; fix stale references and open-issue numbers | Cody Pinkston |
 | 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
+| 12/1/26 | 2.6 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): the collection is read once and the list builds items as the visitor scrolls, so browse loses its batches and extension 6a, and search, filter, and on-display follow; browse \*b keeps the list's place across tabs and 3c2 leaves out records with no `monnigNumber`; image rights cite `OI-54`, not `OI-15`, in every `images` row | Cody Pinkston |
 
 ---
 
@@ -1160,7 +1161,7 @@ _Data fields (held in memory on the device only; never saved):_
 
 **Trigger:** The visitor selects the Meteorite Database on the Home screen.
 
-**Description:** The visitor opens the list of every meteorite in the Monnig collection, on display or not, and scrolls through it in alphabetical order by name. The list loads in batches as the visitor scrolls, so the first meteorites appear without waiting for the whole collection of about 3,000 to load (`SCA-full-collection`). Selecting a meteorite opens it in View meteorite. Searching, filtering, and showing only items on display are separate use cases. This use case replaces `UC-DAT-display-database`, which has been removed.
+**Description:** The visitor opens the list of every meteorite in the Monnig collection, on display or not, and scrolls through it in alphabetical order by name. The app reads the whole collection of about 3,000 meteorites once (`SCA-full-collection`) and builds the list's items only as the visitor scrolls to them. Selecting a meteorite opens it in View meteorite. Searching, filtering, and showing only items on display are separate use cases. This use case replaces `UC-DAT-display-database`, which has been removed.
 
 **Preconditions:**
 
@@ -1175,11 +1176,11 @@ _Data fields (held in memory on the device only; never saved):_
 **Main Success Scenario:**
 
 1. The visitor selects the Meteorite Database on the Home screen.
-2. The system opens the Meteorite Database screen, shows that the list is loading, and requests the first batch of meteorites from the catalog, sorted A to Z by name.
-3. The catalog returns the batch.
+2. The system opens the Meteorite Database screen, shows that the list is loading, and requests the meteorites from the catalog, sorted A to Z by name.
+3. The catalog returns the meteorites.
 4. The system shows the list. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
 5. The visitor scrolls down the list.
-6. As the visitor nears the end of the loaded items, the system requests the next batch from the catalog and adds it to the end of the list without moving the visitor's place. Steps 5 and 6 repeat as the visitor keeps scrolling.
+6. The system shows the next meteorites as the visitor scrolls to them, without moving the visitor's place. Steps 5 and 6 repeat as the visitor keeps scrolling.
 7. The visitor selects a meteorite.
 8. The system opens the selected meteorite in View meteorite.
 9. Use case ends.
@@ -1188,8 +1189,8 @@ _Data fields (held in memory on the device only; never saved):_
 
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
     - 2a1. The system shows the meteorites it already has, in the same order, with a notice that the list may be incomplete while offline.
-    - 2a2. Flow continues at step 4. When the visitor reaches the end of those meteorites, step 6 fails as in 6a.
-- **3a. The catalog cannot be reached (including when the device is offline and has no meteorites loaded yet), returns an error, or returns only part of the first batch.**
+    - 2a2. Flow continues at step 4. The list ends after the last of those meteorites, as in 6b.
+- **3a. The catalog cannot be reached (including when the device is offline and has no meteorites loaded yet), returns an error, or returns only part of the meteorites.**
     - 3a1. The system shows a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app, including Home and Settings, stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2.
     - 3a3. Otherwise the visitor leaves the screen, and use case ends.
@@ -1198,16 +1199,13 @@ _Data fields (held in memory on the device only; never saved):_
     - 3b2. Use case ends.
 - **3c. A returned record is missing a field the list shows, or is malformed.**
     - 3c1. A record with no name shows "[NOT INDICATED]" as its name and can still be selected (`FR-DATA-missing-field`).
-    - 3c2. A record that cannot be read at all is left out, and the rest of the batch is shown. The app does not crash (`ROB-no-crash-on-bad-data`).
+    - 3c2. A record that cannot be read at all, or has no `monnigNumber` to open it by, is left out, and the rest are shown. The app does not crash (`ROB-no-crash-on-bad-data`).
     - 3c3. Flow continues at step 4.
 - **4a. A meteorite's image fails to load, or is still loading.**
     - 4a1. The system shows the placeholder image in its place. The item can still be selected.
     - 4a2. Flow continues at step 5.
-- **6a. The next batch cannot be loaded.**
-    - 6a1. The system keeps every meteorite already shown, and shows at the end of the list that more could not be loaded, with a way to try again (`FR-DATA-load-failure`).
-    - 6a2. If the visitor tries again, flow rejoins at step 6. The visitor can still select any meteorite already shown (step 7).
-- **6b. Every meteorite has been loaded.**
-    - 6b1. The system makes no more requests, and the list ends after the last meteorite.
+- **6b. The visitor reaches the last meteorite.** (6a, a later batch failing to load, was removed in v2.6: the whole collection is read at step 2, so a failure is 3a.)
+    - 6b1. The list ends after the last meteorite.
     - 6b2. Flow continues at step 7.
 - **8a. The visitor comes back from View meteorite.**
     - 8a1. The system shows the list at the same place, without reloading the meteorites already loaded.
@@ -1215,12 +1213,12 @@ _Data fields (held in memory on the device only; never saved):_
 - **\*a. The visitor chooses to search or filter the list.**
     - \*a1. The system hands off to Search database or Filter database.
     - \*a2. Use case ends.
-- **\*b. The visitor leaves the Meteorite Database screen for Home.**
-    - \*b1. Use case ends. The next time the visitor opens the list, it starts again at the top.
+- **\*b. The visitor leaves the Meteorite Database for another tab of the Home screen.**
+    - \*b1. Use case ends. The list keeps its place while the app stays open, so when the visitor comes back to the Meteorite Database it is where they left it.
 
 **Priority:** High
 
-**Frequency of Use:** Expected at least once in most visits, in the gallery or remotely (`OE-remote-use`). Each open requests one batch, plus one more for each batch the visitor scrolls into. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
+**Frequency of Use:** Expected at least once in most visits, in the gallery or remotely (`OE-remote-use`). The catalog is read once per launch, however often the list is opened ([architectural-design.md](../design/architectural-design.md) §8.2.8). In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
 
 **Business Rules:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`
 
@@ -1232,13 +1230,13 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 |---|---|---|---|---|
 | `monnigNumber` | text | Required and unique (SRS §7.2). Not shown in the list. It identifies the meteorite handed to View meteorite and breaks ties in the sort order. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required (SRS §7.2). Shown, and is the sort key. If missing, it shows "[NOT INDICATED]" (`FR-DATA-missing-field`). | Read-only to visitors | Meteorite Name |
-| `images` | list of Image | Optional. The list shows only the first image, or a placeholder if there are none. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. The list shows only the first image, or a placeholder if there are none. | Read-only to visitors; image rights are open (`OI-54`) | — |
 
 - **Sort order.** A to Z by `meteoriteName`, ignoring upper and lower case. Meteorites with the same name are ordered by `monnigNumber`. Meteorites with no name come last. Names are not translated (SRS §10), so the order is the same in English and Spanish.
-- **Batches.** The batch size is left to the design. It must let the first screen of results meet `PER-database-list` (threshold TBD, `OI-13`).
+- **Loading.** The whole collection is read once per launch and kept in memory ([architectural-design.md](../design/architectural-design.md) §8.2.8); the list builds its items as the visitor scrolls to them. The first screen of results must meet `PER-database-list` (threshold TBD, `OI-13`).
 - **Scale.** The list covers the whole collection, not only items on display (`SCA-full-collection`, `BO-display-collection`).
 - **Accessibility.** Each item's screen-reader label is the meteorite's name (`USE-screen-reader`). Every item stays readable at every text size (`USE-text-scaling`).
-- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a and 6a happen only if the bundled content is damaged. All three apply as written once content moves to Firestore.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1254,7 +1252,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - The list has one item per catalog record. If the catalog holds several samples of the same meteorite, its name appears more than once (see `OI-56` on meteorite versus sample).
 - List items have no favorite control. Favoriting belongs to Save favorite.
-- The list keeps its place only while the visitor goes to View meteorite and comes back (8a). Leaving for Home resets it (\*b).
+- The Home screen is the app's bottom tab bar, and selecting the Meteorite Database means selecting its Database tab.
+- The list keeps its place when the visitor goes to View meteorite and comes back (8a), and when the visitor switches to another tab and back (\*b), because each tab keeps its own place.
 
 **Open Issues:**
 
@@ -1325,8 +1324,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 5b2. The visitor changes the text (3a), clears it (3b), or clears the filters, after which flow rejoins at step 4.
 - **5c. A matching record has no name or cannot be read.**
     - 5c1. As `UC-DAT-browse-database` 3c: a record with no name cannot match a name search; a record that cannot be read is left out, and the app does not crash (`ROB-no-crash-on-bad-data`).
-- **6a. There are more matches than fit in one batch.**
-    - 6a1. The system loads them in batches as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
+- **6a. There are more matches than fit on one screen.**
+    - 6a1. The system shows them as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
     - 6a2. Flow continues at step 7.
 - **6b. A result's image fails to load, or is still loading.**
     - 6b1. The system shows the placeholder image in its place. The item can still be selected.
@@ -1459,8 +1458,8 @@ _Data fields:_
     - 6b2. If the visitor clears them, flow continues at step 5 with no filters. Otherwise the visitor can change the filters (step 1).
 - **6c. A meteorite has no value for a field that a filter is set on.**
     - 6c1. It does not match that filter, because the catalog does not say. It still appears when that filter is at "All".
-- **7a. There are more matches than fit in one batch.**
-    - 7a1. The system loads them in batches as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
+- **7a. There are more matches than fit on one screen.**
+    - 7a1. The system shows them as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
 - **9a. The visitor comes back from View meteorite.**
     - 9a1. The system shows the same filtered list at the same place, without loading it again.
     - 9a2. Flow rejoins at step 8.
@@ -1638,7 +1637,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `dateFound` | date or year | Optional. Shown only to the precision the catalog holds (a year alone if that is all it has), in the date format of the selected language (SRS §10). Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `fall` | boolean | Optional. Shown as whether the fall was observed; the wording is left to the design. | Read-only to visitors | Fall |
 | `description` | long text, per language | Optional. Shown in the selected language, or per 4d. | Read-only to visitors | — |
-| `images` | list of Image | Optional. In the order the catalog gives. The first is the hero unless there is a 3D model. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. In the order the catalog gives. The first is the hero unless there is a 3D model. | Read-only to visitors; image rights are open (`OI-54`) | — |
 | `model3D` | 3D scan | Optional. When present, it is the hero. No scans exist yet; the gallery has a tool to create them (`OI-27`). Format and hosting TBD. Not yet in SRS §7.2. | Read-only to visitors | — |
 
 - **Not shown.** The Monnig # and whether the meteorite is on display are not shown in this view (author's decision, 2026-11-12).
@@ -1677,7 +1676,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - `OI-56`: Which fields the data has (composition values, date precision), and whether it distinguishes a meteorite from its samples.
 - `OI-13`: The load-time threshold for `PER-detail-load`.
-- `OI-15`: Who owns the meteorite photos, and what credit they need.
+- `OI-54`: Who owns the meteorite photos, and what credit they need.
 - 3D scans: none exist yet, but the gallery has a tool to create them (`OI-27`). Which meteorites get scans, their file format, and where they are hosted are still to be decided.
 
 
@@ -1994,10 +1993,10 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 **Main Success Scenario:**
 
 1. The visitor selects On Display on the Home screen.
-2. The system opens the On Display screen, titled so the visitor knows it lists only meteorites on display, shows that the list is loading, and requests from the catalog the first batch of meteorites on display, sorted A to Z by name.
-3. The catalog returns the batch.
+2. The system opens the On Display screen, titled so the visitor knows it lists only meteorites on display, shows that the list is loading, and requests from the catalog the meteorites on display, sorted A to Z by name.
+3. The catalog returns them.
 4. The system shows the list and the total number of meteorites on display. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
-5. The visitor scrolls, and the system loads more batches as needed, as in `UC-DAT-browse-database` steps 5 and 6.
+5. The visitor scrolls, and the system shows more meteorites as needed, as in `UC-DAT-browse-database` steps 5 and 6.
 6. The visitor selects a meteorite.
 7. The system opens the selected meteorite in View meteorite.
 8. Use case ends.
@@ -2007,7 +2006,7 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
     - 2a1. The system shows the meteorites on display that it already has, with a notice that the list may be incomplete while offline.
     - 2a2. Flow continues at step 4.
-- **3a. The catalog cannot be reached, returns an error, or returns only part of the first batch.**
+- **3a. The catalog cannot be reached, returns an error, or returns only part of the meteorites.**
     - 3a1. The system shows a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise the visitor leaves, and use case ends.
 - **3b. The catalog reports no meteorites on display.**
@@ -2023,8 +2022,6 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 - **5b. The visitor filters the list.**
     - 5b1. `UC-DAT-filter-database` handles it. The panel shows "On display only" switched on and locked, because this screen lists nothing else.
     - 5b2. Flow rejoins at step 6.
-- **5c. The next batch cannot be loaded.**
-    - 5c1. As `UC-DAT-browse-database` 6a.
 - **7a. The visitor comes back from View meteorite.**
     - 7a1. The system shows the list at the same place, without loading it again.
     - 7a2. Flow rejoins at step 5.
@@ -2035,7 +2032,7 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Priority:** Medium
 
-**Frequency of Use:** Once or more in most in-gallery visits; less often for remote visitors (`OE-remote-use`). Proposed by one team member (minutes 2026-11-09). Each open requests one batch, plus one for each batch scrolled into. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
+**Frequency of Use:** Once or more in most in-gallery visits; less often for remote visitors (`OE-remote-use`). Proposed by one team member (minutes 2026-11-09). The catalog is read once per launch, as in `UC-DAT-browse-database`. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
 
 **Business Rules:** `BR-only-admin-can-edit-database`, `BR-permanent-exhibit`, `BR-accessibility-standard`
 
@@ -2048,9 +2045,9 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `onDisplay` | boolean | Required, default `false` (SRS §7.2). A field in the database; it becomes `true` by default when an administrator assigns the meteorite to a display in a section or room (team decision, 2026-11-20). Only `true` records are listed. Not shown on each item, since every item is on display. | Read-only to visitors; set only by an administrator (`UC-ADM-update-content`) | Display |
 | `monnigNumber` | text | Required and unique. Not shown. Identifies the meteorite handed to View meteorite and breaks ties in the sort. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required. Shown, and is the sort key. If missing, "[NOT INDICATED]" (`FR-DATA-missing-field`). | Read-only to visitors | Meteorite Name |
-| `images` | list of Image | Optional. Only the first image is shown, or a placeholder. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. Only the first image is shown, or a placeholder. | Read-only to visitors; image rights are open (`OI-54`) | — |
 
-- **Same list, one fixed filter.** Sorting, batching, missing-data handling, and accessibility are those of `UC-DAT-browse-database`. This use case adds only the fixed `onDisplay = true` condition, the title, and the total count.
+- **Same list, one fixed filter.** Sorting, loading, missing-data handling, and accessibility are those of `UC-DAT-browse-database`. This use case adds only the fixed `onDisplay = true` condition, the title, and the total count.
 - **Why its own entry on Home.** Visitors in the gallery mostly look for what is in front of them, and the full list of about 3,000 is mostly items not on view (`SCA-full-collection`). The author chose a Home entry over relying on the filter alone; the reviewer may prefer to drop this screen and use the filter instead.
 - **Freshness.** What is on display changes rarely (`BR-permanent-exhibit`), but the Texas map changes with each new find. The list is only as current as the `onDisplay` values, which gallery administrators keep current (`UC-ADM-update-content`, `MNT-content-update`).
 - **Not by room.** Grouping by room, section, or display is left to the Tour use cases (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`), which need location data this use case does not.
@@ -2740,7 +2737,7 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 | `fall` | boolean | Optional. Whether the fall was observed. | Administrator only | Fall |
 | `description` (English) | long text | Optional. | Administrator only | — |
 | `description` (Spanish) | long text | Optional, even when the English one is filled in (author's decision, 2026-11-15). If it is empty, visitors using Spanish see the English text marked as not translated (`FR-LANG-content-fallback`). | Administrator only | — |
-| `images` | list of Image | Optional. Each has an optional caption. The order set here is the order visitors see; the first is the hero in `UC-DAT-view-meteorite`. Accepted types and size limit are left to the design. | Administrator only. Image rights are open (`OI-15`). | — |
+| `images` | list of Image | Optional. Each has an optional caption. The order set here is the order visitors see; the first is the hero in `UC-DAT-view-meteorite`. Accepted types and size limit are left to the design. | Administrator only. Image rights are open (`OI-54`). | — |
 | `display` | reference to an existing Display | Optional. Chosen from the gallery's existing displays, grouped by room. The room comes from the display. This use case cannot add or rename displays or rooms (author's decision, 2026-11-15; `BR-permanent-exhibit`). | Administrator only | Display, Room |
 | `onDisplay` | boolean | Required, default false. A field in the database that the administrator sets. When a display (and so a section and room) is assigned, it becomes true by default; the administrator can change it, and keeps it current when a display changes (team decision, 2026-11-20, resolving `OI-44`). | Administrator only | — |
 | `hidden` | boolean | Default false. Set by Hide (1b) and Restore (1c), not by the form. | Administrator only. A hidden record is never sent to visitors. | — |
