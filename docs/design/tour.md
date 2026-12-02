@@ -5,7 +5,7 @@
 **Area:** `TOUR`
 
 > **Realizes:** `UC-TOUR-view-gallery-map`, `UI-room-selection`
-> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
+> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-PREF-apply-everywhere`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
 > **See:** [use cases](../requirements/use-cases.md#tour-gallery-tour), [specification](../requirements/software-requirements-specification.md), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
 
@@ -64,7 +64,7 @@ classDiagram
     }
     class Section {
         <<changed>>
-        region
+        region, label box
     }
     class ContentLoadException {
         <<shared, DAT design>>
@@ -91,16 +91,16 @@ classDiagram
 ```
 
 - [`app/lib/tour/screens/gallery_map_screen.dart`](../../app/lib/tour/screens/gallery_map_screen.dart) (changed): stops using `PlaceholderPage`. It is one scroll view. The self-guided tour tile and the visitor information button stay as they are in **every** state; their own use cases design them. Below them is exactly one of four states: loading, load failed (3a), no rooms (3c), or the map with the room list under it. The state lives in the screen's own `State` (`KD-state-provider`).
-- `app/lib/tour/screens/gallery_map_view.dart` (new): the picture, scaled to the screen's width, with the room buttons, section areas and labels over it. It converts a tap to map units and reports the room or section it hit, or nothing (5a).
-- [`app/lib/tour/screens/room_screen.dart`](../../app/lib/tour/screens/room_screen.dart) (changed): stops using `PlaceholderPage`. Shows the room's name, its description, and its sections by name in walking order, or the "no sections" message (6b).
+- `app/lib/tour/screens/gallery_map_view.dart` (new): the picture, scaled to the screen's width, with the room buttons, section areas and labels over it. It converts a tap to map units and reports the room or section it hit, or nothing (5a). If the picture cannot be shown, the whole view, buttons and labels included, is replaced by the 3b message. The room list below it stays.
+- [`app/lib/tour/screens/room_screen.dart`](../../app/lib/tour/screens/room_screen.dart) (changed): stops using `PlaceholderPage`. Shows the room's name, its description, and its sections by name in walking order, or the "no sections" message (6b). The name is a wrapping heading in the body, not the app bar title, which would cut a long name off at the largest text (`USE-text-scaling`). There is no Listen here or on the map (`UC-TTS-listen-to-content`, *Where Listen appears*).
 - [`app/lib/tour/screens/section_screen.dart`](../../app/lib/tour/screens/section_screen.dart) (reused): opened with the selected section. `UC-TOUR-browse-gallery-section` designs it.
 - [`app/lib/tour/gallery.dart`](../../app/lib/tour/gallery.dart) (changed): adds `GalleryMap`, the map areas on `Room` and `Section`, and the room's name and description per language. Parsing never throws (§8.2.5).
-- [`app/lib/tour/gallery_repository.dart`](../../app/lib/tour/gallery_repository.dart) (changed): adds `getMap()` to the interface and the fake. `getRoom` and `getSection` are reused unchanged.
-- `app/lib/tour/bundled_gallery_repository.dart` (new): reads `rooms.json` through an injected `AssetBundle`, so tests can feed it bad files. It loads once per launch (§8.2.8), keeps **only a successful load**, and shares a load that is already running.
+- [`app/lib/tour/gallery_repository.dart`](../../app/lib/tour/gallery_repository.dart) (changed): adds `getMap()` to the interface and the fake. `getRoom` and `getSection` are reused unchanged, and return null for an unknown id.
+- `app/lib/tour/bundled_gallery_repository.dart` (new): reads `rooms.json` through an injected `AssetBundle`, so tests can feed it bad files. It loads once per launch (§8.2.8), keeps **only a successful load**, and shares a load that is already running. It calls `loadString` with `cache: false`: Flutter's own asset cache keeps a failed load, so try again (3a2) would fail forever.
 - `app/assets/content/rooms.json` (new): the rooms, their sections and the map areas. See the API contract.
-- `app/assets/content/gallery-map.png` (new): [`modern-monning-map.svg`](../data/modern-monning-map.svg) exported at 2940 × 1660 with every `<text>` element removed. The walls, colors, theater, arrows and other shapes stay.
-- [`app/lib/app/theme.dart`](../../app/lib/app/theme.dart) (changed): the map label color. [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledGalleryRepository`. [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed): the two assets.
-- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available" and "no sections" messages; the Entry, Exit and Theater labels; the "Not translated" marker, if the `DAT` area has not added it yet.
+- `app/assets/content/gallery-map.png` (new): [`modern-monning-map.svg`](../data/modern-monning-map.svg) exported at 2940 × 1660 with every `<text>` element removed, on an **opaque white** background. The walls, colors, theater, arrows and other shapes stay. The SVG is transparent outside the walls, where the room buttons, Entry and Exit sit, so a transparent export would hide them in dark mode.
+- [`app/lib/app/theme.dart`](../../app/lib/app/theme.dart) (changed): the map label color, `#2A2438`, which is the drawing's own. [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledGalleryRepository`. [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed): the two assets.
+- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available" and "no sections" messages; the Entry, Exit and Theater labels; the picture's screen reader label ("Gallery floor plan"); and, if the `DAT` area has not added them yet, the loading indicator's label and the "Not translated" marker.
 - **Shared pieces from the `DAT` design** (`docs/design/dat.md`, on the `design/dat` branch): `ContentLoadException`, `ContentErrorView` and `NotIndicated`, under `app/lib/shared/`. Whichever area is built first creates them as that design describes; this design does not redefine them.
 
 ## Sequence
@@ -151,22 +151,43 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 
 | Operation | Caller (who may) | Request | Success | Errors, by extension |
 |---|---|---|---|---|
-| `GalleryRepository.getMap()` | `GalleryMapScreen` (any visitor, read only) | None | The picture's asset path, its size in map units, and the landmarks | 3a: `ContentLoadException`. A missing picture is **not** an error here: the map and rooms still return, and the image widget reports it (3b) |
+| `GalleryRepository.getMap()` | `GalleryMapScreen` (any visitor, read only) | None | The picture's asset path, its size in map units, and the landmarks | 3a: `ContentLoadException`. A missing picture is **not** an error here: the map and rooms still return, and the image widget reports it (3b). If the file's map part, picture path or size is missing or malformed, the map returns with no picture, which is also 3b |
 | `GalleryRepository.getRooms()` | Tour screens (any visitor, read only) | None | Every room in walking order, each with its sections in walking order. May be empty (3c) | 3a: `ContentLoadException` |
-| `assets/content/rooms.json` | Edited by the team; read by `BundledGalleryRepository` only | None | See the file rules below | 3a: the file is missing, is not valid JSON, or has rooms but none is readable. 3c: the list of rooms is empty |
+| `assets/content/rooms.json` | Edited by the team; read by `BundledGalleryRepository` only | None | See the file rules below | 3a: the file is missing, is not valid JSON, is not an object, has no list of rooms, or has rooms but none is readable. 3c: the list of rooms is there and empty |
 
-**File rules for `rooms.json`.** Field names are camelCase (§8.2.3).
+**File rules for `rooms.json`.** Field names are camelCase (§8.2.3) and follow `sections.json` and the model classes: `name`, not the use case's `roomName`. Text "per language" is an object keyed by language code, as in the `DAT` design.
 
-- **Map:** the picture's asset path, its size (1470 × 830 units), and three landmarks (`entry`, `exit`, `theater`), each with a label position. The theater also has an area. Landmark words come from Localization.
+- **Map:** the picture's asset path, its size (1470 × 830 units), and three landmarks (`entry`, `exit`, `theater`), each with a label box. The theater also has an area. Landmark words come from Localization. A malformed landmark is not drawn.
 - **Room:** `id`, `name` per language, `order`, an optional `description` per language, a button area, and its `sections`.
-- **Section:** `id`, `name`, `order`, `displayNumbers`, and a region. The name is one English text in release 1.0.
-- A room or section with no `id` is left out. One with no `name` shows the missing-field text. One with a missing or malformed area cannot be tapped on the map but stays in the lists.
-- The starting ids, names, orders and display numbers are those of [`sections.json`](../data/sections.json).
+- **Section:** `id`, `name`, `order`, `displayNumbers`, a region, and a label box. The name is one English text in release 1.0.
+- A room or section with no `id` is left out. One with no `name` shows the missing-field text. One with a missing or malformed area is not drawn and cannot be tapped on the map, but stays in the lists. Blank text counts as missing.
+- A room name or description is the selected language's text, else the English text, else missing. It is chosen when the screen is drawn, not when the file loads, because the Map tab stays open while the language changes (`FR-PREF-apply-everywhere`).
+- The starting ids, names, orders and display numbers are those of [`sections.json`](../data/sections.json). Room names start **in English only**. A Spanish name is added when the gallery supplies one (`OI-61`).
 
 **Areas** are polygons in the picture's own 1470 × 830 units, so one set of numbers holds at every screen size.
 
-- **Section regions** follow the colored rectangles in the SVG and do not overlap. Stony Irons owns the strip it shares with History. The theater is tested first and opens nothing (5a).
-- **Room buttons** sit in the empty space outside the walls, next to their room: Room 1 below it (about x 22–545, y 600–830), Room 2 and Room 3 above them (about x 783–1095 and x 1115–1435, y 30–254). At 328 logical pixels of map width, each is about 50 tall.
+- **Section regions** follow the colored rectangles in the SVG and do not overlap. Stony Irons owns the strip it shares with History. The theater lies over parts of Stones, Irons and History, so it is tested first and opens nothing (5a).
+- **Room buttons** sit in the empty space outside the walls, next to their room. At 328 logical pixels of map width (a 360-wide phone with 16 on each side), each is about 50 tall. The button's name fills its area, less a margin of 10 units.
+- **Label boxes** keep each name inside its region and clear of the theater and the other shapes. Names are centered in their box, except Entry (left) and Exit (right), which sit against their arrows.
+
+The starting numbers, checked against the SVG. Rectangles are left, top – right, bottom:
+
+| Item | Area | Label box |
+|---|---|---|
+| Asteroids | 545, 410 – 757, 750 | 550, 420 – 752, 740 |
+| History | polygon (22, 330) (525, 330) (525, 410) (545, 410) (545, 585) (22, 585) | 32, 480 – 535, 575 |
+| Stones | 22, 38 – 440, 330 | 32, 48 – 430, 205 |
+| Irons | 440, 38 – 757, 262 | 450, 48 – 747, 205 |
+| Stony Irons | 525, 262 – 757, 410 | 535, 270 – 747, 400 |
+| Impacts | 757, 262 – 1105, 562 | 767, 272 – 1095, 410 |
+| Collisions | 757, 562 – 1105, 750 | 767, 572 – 1095, 740 |
+| Texas Meteorites | 1105, 262 – 1435, 750 | 1115, 272 – 1425, 436 |
+| Theater | 262, 215 – 525, 470 | 290, 240 – 497, 330 |
+| Entry | None | 700, 760 – 1020, 830 |
+| Exit | None | 1030, 760 – 1345, 830 |
+| Room 1 button | 22, 605 – 530, 830 | Its area |
+| Room 2 button | 783, 30 – 1095, 254 | Its area |
+| Room 3 button | 1115, 30 – 1435, 254 | Its area |
 
 ## Key decisions
 
@@ -174,9 +195,11 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 
 **The picture has no text; the app draws the names.** Rejected: showing the SVG as it is, because its labels shrink to 3 or 4 logical pixels on a phone and are English only; and drawing the SVG with `flutter_svg`, which is one more package for the maintainer (`CO-maintainer-stack`).
 
-**Map labels shrink to fit their area and do not follow the text size. The list under the map does.** Labels that grew would overlap on a fixed picture (`USE-text-scaling`). Rejected: scaling both.
+**Map labels shrink to fit their area and do not follow the text size. The list under the map does.** Labels that grew would overlap on a fixed picture (`USE-text-scaling`). A label wraps between words first, then shrinks from 14 logical pixels until it fits its box. It has no smallest size, because a minimum could cut a name off. On a 360-wide phone, the smallest is Asteroids, at about 10. Rejected: scaling both.
 
-**Map labels use one dark color in light and dark mode.** It comes from the theme (§8.2.4). The picture's rooms are pale in both modes, so the usual dark-mode text color would be unreadable. Rejected: a second, dark picture.
+**Map labels use one dark color in light and dark mode.** It comes from the theme (§8.2.4). The picture is white or pale in both modes, under the room buttons too, so the usual dark-mode text color would be unreadable. Rejected: a second, dark picture.
+
+**Room names ship in English until the gallery supplies Spanish ones.** Visitors using Spanish see the English name, unmarked, as the use case's *Language* note says. Rejected: translating them ourselves, because room names are gallery content (`BR-only-admin-can-edit-database`) and are not confirmed even in English (`OI-61`).
 
 **Back goes to the screen the visitor came from.** Rejected: always showing the room screen, which a visitor who tapped a section on the map never opened.
 
@@ -194,8 +217,8 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 
 - **Error handling (§8.2.1):** the typed failure, the shared error view and the missing-field formatter. The map passes its own message to the error view.
 - **Code conventions (§8.2.4), validation (§8.2.5), logging (§8.2.7), persistence (§8.2.8), testing (§8.2.10).** The 8.2 rules are still marked Draft in the architecture-of-record.
-- **Screen reader:** the picture itself is hidden from the screen reader. Each room button and section area is a labeled button, read in walking order. The room list repeats the rooms, as 4a1 asks.
-- **Not translated:** marks a description shown in English while another language is selected. Names are never marked.
+- **Screen reader:** the picture has one label, "Gallery floor plan" (§8.2.4, `USE-screen-reader`). After it, each room button and section area is a labeled button, read in walking order: a room, then its sections, then the next room. Entry, Theater and Exit follow as plain text, not buttons. Each drawn name is read once, not again as text. The room list repeats the rooms, as 4a1 asks. The loading indicator has a label.
+- **Not translated:** marks a description shown in English while another language is selected. The marker is words, above the description, in the selected language, as in the `DAT` design. Names are never marked.
 
 ## Tests
 
@@ -205,12 +228,13 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 |---|---|---|
 | UC-TOUR-view-gallery-map main | widget | The eight section names and three room buttons are shown. A room button opens its room screen, whose sections are in walking order. Selecting one opens that section |
 | 2a | none in 1.0 | Cannot happen until `KD-firestore` |
-| 3a (repository) | unit | A missing file, invalid JSON, and a non-empty list with no readable room each throw `ContentLoadException`. The next call reads again, and a successful load is read only once |
+| 3a (repository) | unit | A missing file, invalid JSON, a top level that is not an object, no list of rooms, and a non-empty list with no readable room each throw `ContentLoadException`. The next call reads again, and a successful load is read only once. The retry is tested with a `CachingAssetBundle`, which is what the app uses |
 | 3a (screen) | widget | Message and try again are shown. A retry that works shows the map. The other tabs still open |
-| 3b | widget | With the picture missing, the message and the room list are shown, and a row opens its room |
+| 3b (repository) | unit | With readable rooms, a missing or malformed map part, picture path or size returns the rooms and a map with no picture, and throws nothing |
+| 3b (screen) | widget | With no picture in the map, and with a picture that fails to load, the message and the room list are shown, no room button or map label is left, and a row opens its room |
 | 3c | widget | With no rooms, the "not available" message is shown and no map |
-| 4a, labels | widget | Each room button and section area has one label, in walking order |
-| 4a, text size | widget | The room list and room screen do not overflow at the largest text, in both languages. The map labels stay inside their areas |
+| 4a, labels | widget | The picture has its label. Each room button and section area has one label, in walking order (room, its sections, next room). Entry, Theater and Exit are read and are not buttons |
+| 4a, text size | widget | The room list and room screen do not overflow at the largest text, in both languages. A long room name wraps and is not cut off. The map labels stay inside their label boxes |
 | 5a | widget | Tapping the theater, or outside the walls and buttons, opens nothing |
 | 5b | widget | Tapping inside each of the eight sections opens that section. Back returns to the map |
 | 6a | widget | No description shows the missing-field text. English only, with Spanish selected, shows the English text and the "Not translated" marker |
@@ -218,11 +242,12 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 | 6c | none in 1.0 | Cannot happen (see Key decisions) |
 | 6d, 8a | widget | Back from the room shows the map at the same place. Back from the section shows the same room. Neither loads again |
 | \*a | widget | Switching tabs and back keeps the Map tab's place |
-| Language | widget | In Spanish, room names, messages and landmark labels are Spanish, and section names are the stored English names with no marker |
-| Dark mode | widget | Map labels use the theme's map label color in both modes |
+| Language | widget | In Spanish, messages and landmark labels are Spanish. A room name with a Spanish text (from the fake) shows it, and one without shows the English name with no marker. Section names are the stored English names with no marker. Changing the language with the map already loaded changes all of these |
+| Dark mode | widget | Map labels, including the room buttons, use the theme's map label color in both modes |
 | `ROB-no-crash-on-bad-data` | unit | Missing and wrongly typed fields never throw. An item with a bad area stays in its list |
-| Bundled content | unit | The real `rooms.json` has three rooms and eight sections, each with an area. No section regions overlap, and the picture exists |
+| Bundled content | unit | The real `rooms.json` has three rooms and eight sections, each with an area, and each section with a label box inside its region. Orders are unique among the rooms and within each room. No section regions or room buttons overlap. The picture exists and its corner pixels are opaque white |
 | Tap size | manual | On a 360-wide phone, each room button is at least 48 logical pixels tall |
+| Map in dark mode | manual | Every room button, Entry and Exit can be read in dark mode |
 | `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass over the map and a room screen |
 
 ## Changes to the architecture-of-record
@@ -232,8 +257,8 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 ## Open questions & risks
 
 - **Room descriptions do not exist** (`OI-24`). All three room screens show "[NOT INDICATED]" until the gallery supplies text.
-- **Room names, the theater's section, and the order in Room 2 are not confirmed** (`OI-61`). Names and order are content edits. If the theater becomes a section, it also needs a region.
-- **Small targets.** No accessibility standard is chosen (`OI-3`). Stony Irons is about 33 logical pixels tall on a 360-wide phone. Its room screen is the larger way in.
+- **Room names (English and Spanish), the theater's section, and the order in Room 2 are not confirmed** (`OI-61`). Names and order are content edits. A long name shrinks on the Room 2 and Room 3 buttons, which are about 70 logical pixels wide on a 360-wide phone. If the theater becomes a section, it also needs a region.
+- **Small targets.** No accessibility standard is chosen (`OI-3`). Stony Irons is about 33 logical pixels tall on a 360-wide phone, and on a 320-wide phone the room buttons are about 44. The room list and the room screens are the larger way in.
 - **Order of work.** The `DAT` design is not merged yet. If it changes the shared pieces, this design follows it.
 - **The new Spanish strings need review** (`OI-9`).
-- **The picture is exported by hand.** If the SVG changes, the PNG and the areas must be updated together.
+- **The picture is exported by hand.** If the SVG changes, the PNG, the areas and the label boxes must be updated together.

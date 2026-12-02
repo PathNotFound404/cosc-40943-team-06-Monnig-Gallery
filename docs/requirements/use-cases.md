@@ -2278,7 +2278,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Associated Information:**
 
-_Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only a name, and has no map graphic or Section yet:_
+_Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and Section only a name, and has no map graphic:_
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
