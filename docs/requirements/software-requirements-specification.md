@@ -43,6 +43,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
+| 2026-12-02 | 0.8 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
 
 ---
 
@@ -250,7 +251,7 @@ See [business-rules.md](business-rules.md). Rules enforced or constrained by thi
 
 _[The entities in the problem domain and how they relate, as a mermaid class diagram. Model the **business**, not your database schema: this is what the client would recognize, before any decision about tables or persistence.]_
 
-Terms follow the [glossary](project-glossary.md): a **Sample** is an individual meteorite in the collection, on display or not; a **Display** is a case holding one or more samples; a **Room** is one of the gallery's three rooms.
+Terms follow the [glossary](project-glossary.md): a **Sample** is an individual meteorite in the collection, on display or not; a **Display** is a case holding one or more samples; a **Section** is a themed area within a room, holding displays; a **Room** is one of the gallery's three rooms.
 
 ```mermaid
 classDiagram
@@ -260,6 +261,9 @@ classDiagram
     +String contactPage
   }
   class Room {
+    +String name
+  }
+  class Section {
     +String name
   }
   class Display {
@@ -291,7 +295,8 @@ classDiagram
     +String name
   }
   Gallery "1" --> "3" Room : is divided into
-  Room "1" --> "*" Display : contains
+  Room "1" --> "*" Section : is divided into
+  Section "1" --> "*" Display : contains
   Display "1" --> "*" Sample : shows
   Sample "1" --> "*" Image : pictured by
   Administrator "*" --> "*" Sample : maintains
@@ -358,7 +363,7 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 _[The user-facing surfaces, at requirement level: which views exist, standards they must conform to, accessibility requirements. Link to wireframes or prototypes rather than describing pixel layouts.]_
 
 - `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Plan a Visit (`FR-PLAN-contact-link`).
-- `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where tapping a room lists what is in it (decision, minutes 2026-11-04). The Tour use cases that specify it are not yet written; until they are, this requirement is **Proposed**, and whether it ships in 1.0 depends on `OI-1`.
+- `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where choosing a room lists its sections (decisions, minutes 2026-11-04 and 2026-11-20; `OI-31`). It is in release 1.0 (`OI-32`) and is specified by `UC-TOUR-view-gallery-map`.
 - `UI-language-picker`: The language choice shall show each language's name, with or without a flag (`UC-PREF-first-launch-survey` step 2). Flags stand for countries rather than languages, so the name is the label that counts.
 - `UI-branding`: Every view shall follow `CO-monnig-branding`.
 - `UI-accessibility`: Every view shall meet `USE-accessibility-standard`.

@@ -37,6 +37,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/20/26 | 2.3 | Resolve conflicts between use cases (team meeting 2026-11-20): favorites, reset, hidden meteorites, 3D model, Listen, captions, Settings confirm step, narration, room and section flow, tour, `onDisplay`; fix stale references and open-issue numbers | Cody Pinkston |
 | 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
+| 12/2/26 | 2.10 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): rooms open from a button beside the map or from the list; 4b removed, because it repeated 3b; 6c cannot happen in 1.0; the map is the new drawing; Back from a section returns to the screen the visitor came from (`UC-TOUR-browse-gallery-section` 3a2 and \*a) | Koen Dolezar |
 
 ---
 
@@ -2121,7 +2122,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 2a1. The app does not keep an offline copy (`OI-12`). Flow continues at 3a. In release 1.0 this cannot happen: the content is bundled with the app (`KD-bundled-content`), and 3a happens only if that content is damaged.
 - **3a. The section's details cannot be loaded.**
     - 3a1. The system shows a message on the section screen saying the section could not be loaded, with a way to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
-    - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the room screen (`UC-TOUR-view-gallery-map` step 6), and use case ends.
+    - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the screen they came from (\*a), and use case ends.
 - **4a. The section has no description.**
     - 4a1. The system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`, applied here to any content).
     - 4a2. Flow continues at step 5.
@@ -2139,7 +2140,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 6a1. The system shows the section screen at the same place, without reloading it.
     - 6a2. Flow rejoins at step 5.
 - **\*a. The visitor goes back from the section screen.**
-    - \*a1. The system shows the room screen this section is in (`UC-TOUR-view-gallery-map` step 6), or, during a tour, the tour handles it.
+    - \*a1. The system shows the screen the visitor came from: the room screen (`UC-TOUR-view-gallery-map` step 6) or the gallery map (its 5b). During a tour, the tour handles it.
     - \*a2. Use case ends.
 - **\*b. The visitor leaves for the Home screen.**
     - \*b1. Use case ends.
@@ -2204,7 +2205,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 
 **Trigger:** The visitor selects Gallery Map on the Home screen, or goes back to the map from a room screen.
 
-**Description:** The visitor sees a graphic map of the gallery divided into its three rooms (`UI-room-selection`). They tap a room to open a room screen: its name, a short description, and the sections it holds. The room screen lists sections only, not meteorites; meteorites and exhibits are opened from the section screen (team decision, 2026-11-20). From the room screen the visitor opens a section in Browse a Gallery Section. The visitor can also tap a section on the map directly (`OI-30`). The map is in release 1.0 (`OI-32`) and is a fixed picture; zoom and pan may come later (`OI-30`). This works the same for visitors in the gallery and remote visitors (`OE-remote-use`). When the app cannot load the map graphic, it instead falls back on a list of the room names, which can be selected to bring up the associated information with that room. The map does not show the visitor's position, because release 1.0 uses no Bluetooth, camera, or location services. A section's own details, a single exhibit's details, the guided order of a self-guided tour, and visitor information are separate use cases.
+**Description:** The visitor sees a graphic map of the gallery divided into its three rooms (`UI-room-selection`). They tap a room's button beside the map, or its row in the list under it, to open a room screen: its name, a short description, and the sections it holds. The room screen lists sections only, not meteorites; meteorites and exhibits are opened from the section screen (team decision, 2026-11-20). From the room screen the visitor opens a section in Browse a Gallery Section. The visitor can also tap a section on the map directly (`OI-30`). The map is in release 1.0 (`OI-32`) and is a fixed picture; zoom and pan may come later (`OI-30`). This works the same for visitors in the gallery and remote visitors (`OE-remote-use`). When the app cannot load the map graphic, it instead falls back on a list of the room names, which can be selected to bring up the associated information with that room. The map does not show the visitor's position, because release 1.0 uses no Bluetooth, camera, or location services. A section's own details, a single exhibit's details, the guided order of a self-guided tour, and visitor information are separate use cases.
 
 **Preconditions:**
 
@@ -2221,8 +2222,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 1. The visitor selects Gallery Map on the Home screen.
 2. The system requests the gallery map and the list of rooms.
 3. The content source returns them.
-4. The system shows the map graphic with the three rooms and their sections drawn, each labeled with its name and tappable.
-5. The visitor taps a room.
+4. The system shows the map graphic with the three rooms and their sections drawn, each labeled with its name. Each section is tappable, and each room has a tappable button beside it. The entry, exit, and theater are labeled but not tappable.
+5. The visitor taps a room's button, or its row in the list under the map (4a1).
 6. The system shows the room screen: the room's name, its description, and the list of its sections by name, in the order a visitor walks them.
 7. The visitor selects a section.
 8. The system opens the selected section in Browse a Gallery Section.
@@ -2244,15 +2245,11 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 - **4a. The visitor uses a screen reader or a larger text size (`USE-screen-reader`, `USE-text-scaling`).**
     - 4a1. The system gives each room and section a spoken label with its name, and offers the same rooms as a list under the map, so the map is never the only way in (`BR-accessibility-standard`).
     - 4a2. Flow continues at step 5.
-- **4b. The application cannot load the image graphic of the gallery rooms.**
-    - 4b1. The system instead displays a list of the room names, displayed in walking order.
-    - 4b2. Users can select the room name in the list as they would the corresponding section on the graphic map.
-    - 4b3. Flow continues at step 5.
 - **5a. The visitor taps part of the map that is not a room or a section.**
     - 5a1. The system does nothing and keeps the map as it is.
     - 5a2. Flow rejoins at step 5.
 - **5b. The visitor taps a section on the map.**
-    - 5b1. The system opens that section in Browse a Gallery Section.
+    - 5b1. The system opens that section in Browse a Gallery Section. Going back from it returns to the map.
     - 5b2. Use case ends.
 - **6a. The room has no description, or no description in the selected language.**
     - 6a1. With no description at all, the system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`).
@@ -2261,9 +2258,10 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 - **6b. The room has no sections.**
     - 6b1. The system shows the room's name and description, with a message saying no sections are listed for this room.
     - 6b2. The visitor goes back, and flow rejoins at step 5 (6d).
-- **6c. The room's details cannot be loaded.**
+- **6c. (Only if rooms are ever loaded separately from the map.) The room's details cannot be loaded.**
     - 6c1. The system shows a message on the room screen saying the room could not be loaded, with a way to try again (`FR-DATA-load-failure`).
     - 6c2. If the visitor tries again, flow rejoins at step 6. Going back to the map still works (6d).
+    - _In release 1.0 this cannot happen: the rooms arrive with the map (step 3)._
 - **6d. The visitor goes back from the room screen.**
     - 6d1. The system shows the map as it was.
     - 6d2. Flow rejoins at step 5.
@@ -2286,14 +2284,14 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 |---|---|---|---|---|
 | `mapGraphic` | image or vector drawing | Required; shows all three rooms and their sections. A fixed picture with no zoom or pan in 1.0 (`OI-30`). If missing, see 3b. | Read-only to visitors; set by administrators | _Gallery map (not yet in the glossary)_ |
 | `roomName` | text, per language | Required | Read-only to visitors | Room |
-| `roomRegion` | shape on the map graphic | Required; one per room; regions do not overlap | Read-only to visitors | Room |
-| `sectionRegion` | shape on the map graphic | Required; one per section, inside its room's region; regions do not overlap (`OI-30`) | Read-only to visitors | Section |
+| `roomRegion` | shape beside the map graphic | Required; one per room: the area of the room's button, outside the walls. Regions do not overlap | Read-only to visitors | Room |
+| `sectionRegion` | shape on the map graphic | Required; one per section, inside its room's walls; regions do not overlap (`OI-30`) | Read-only to visitors | Section |
 | `order` | integer | Required; unique; the room's place in the order a visitor walks the gallery | Read-only to visitors | — |
 | `roomDescription` | long text, per language | Optional; see 6a | Read-only to visitors | — |
 | `sections` | ordered list of Section | Optional; may be empty (see 6b) | Read-only to visitors | Section |
 
-- **Rooms.** There are three, as in the old app's room-selection view. The map is the existing gallery floor plan (minutes 2026-11-04). The old app's map is now in the repository at `docs/data/mmgMap.png`; the alternative is drawing a new one (`OI-29`).
-- **Language.** Room names and descriptions are shown in the selected language, falling back to English per `FR-LANG-content-fallback`. Interface text follows `FR-LANG-interface-text`.
+- **Rooms.** There are three, as in the old app's room-selection view. The map is the existing gallery floor plan (minutes 2026-11-04). The app uses the new drawing, `docs/data/modern-monning-map.svg`, made from the old app's map (`OI-29`).
+- **Language.** Room names and descriptions are shown in the selected language, falling back to English. Only a description is marked as not translated (`FR-LANG-content-fallback`), never a name. Section names stay in English in release 1.0 (`UC-TOUR-browse-gallery-section`). Interface text follows `FR-LANG-interface-text`.
 - **Accessibility.** Every room has a screen-reader label and stays readable at every text size (see 4a).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
@@ -2309,13 +2307,13 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room only
 - The map is a fixed picture with tappable room and section regions (`OI-30`, resolved 2026-11-20). Zoom and pan may be added later as an extra.
 - When the map picture graphic cannot be loaded a labeled room list will be displayed to the visitor to be interacted with in place of the graphic.
 - Each section is in exactly one room, and each display is in exactly one section.
-- "Gallery Map" is the Home screen entry for the gallery (team decision, 2026-11-20). The design names it.
+- "Gallery Map" is the Home screen entry for the gallery (team decision, 2026-11-20). In the app, the Home screen is the tab bar, and Gallery Map is its Map tab.
 - A meteorite or exhibit cannot be opened from the map or the room screen; the visitor goes map, room, then section (team decision, 2026-11-20).
 
 **Open Issues:**
 
-- Which map to use: the old app's map (`docs/data/mmgMap.png`) or a new drawing (`OI-29`).
-- `OI-23`: The sections in each room and their walking order, needed to draw the section regions.
+- `OI-24`: The rooms have no descriptions yet.
+- `OI-61`: The rooms' names, the theater's section, and the order in Room 2.
 
 
 ### UC-TOUR-take-self-guided-tour: Take a Self-Guided Tour

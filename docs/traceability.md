@@ -130,7 +130,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-TTS-stop-on-leave` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-DAT-filter-database` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-DAT-view-on-display-items` | ❌ Not started |  | `v1.0.0` |  |  |  |
-| `UC-TOUR-view-gallery-map` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-view-gallery-map` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-browse-gallery-section` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-view-exhibit` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-take-self-guided-tour` | ❌ Not started |  | `v1.0.0` |  |  |  |
