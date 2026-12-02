@@ -36,6 +36,7 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 |---|---|---|---|
 | 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
 | 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: rooms and their sections share one content file, from the `UC-TOUR-view-gallery-map` design ([tour.md](tour.md)) |
+| 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their rooms and sections, from the `UC-TOUR-browse-gallery-section` design ([tour.md](tour.md)) |
 
 ---
 
@@ -288,7 +289,7 @@ The app has no deadlines and no clock-based logic. A date of find is stored as t
 
 #### 8.2.3 API conventions (Draft)
 
-Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms with their sections, displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** not yet.
+Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms with their sections and displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** not yet.
 
 #### 8.2.4 Code conventions (Draft)
 

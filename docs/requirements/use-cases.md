@@ -38,6 +38,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
 | 12/2/26 | 2.10 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): rooms open from a button beside the map or from the list; 4b removed, because it repeated 3b; 6c cannot happen in 1.0; the map is the new drawing; Back from a section returns to the screen the visitor came from (`UC-TOUR-browse-gallery-section` 3a2 and \*a) | Koen Dolezar |
+| 12/2/26 | 2.11 | From the `UC-TOUR-browse-gallery-section` design ([tour.md](../design/tour.md)): a section description is per language, and English shown in its place is marked as not translated (4a); a display lists each meteorite by name, with its `monnigNumber` if it is in the database (4d); stale notes about Section and `OI-23` fixed | Koen Dolezar |
 
 ---
 
@@ -2123,9 +2124,10 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **3a. The section's details cannot be loaded.**
     - 3a1. The system shows a message on the section screen saying the section could not be loaded, with a way to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the screen they came from (\*a), and use case ends.
-- **4a. The section has no description.**
-    - 4a1. The system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`, applied here to any content).
-    - 4a2. Flow continues at step 5.
+- **4a. The section has no description, or no description in the selected language.**
+    - 4a1. With no description at all, the system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`, applied here to any content).
+    - 4a2. With an English description only, the system shows the English text, marked as not translated (`FR-LANG-content-fallback`, Proposed).
+    - 4a3. Flow continues at step 5.
 - **4b. The section has no displays.**
     - 4b1. The system shows the section's name, room, and description, with a message saying no displays are listed for this section.
     - 4b2. The visitor goes back, and use case ends.
@@ -2153,18 +2155,18 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Associated Information:**
 
-_Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery → Room → Display and has no Section yet. Gallery administrators keep this content current in the database; where it first comes from is open (`OI-24`):_
+_Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Section only a name. Gallery administrators keep this content current in the database; where it first comes from is open (`OI-24`):_
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
 | `sectionName` | text | Required | Read-only to visitors; set by administrators | Section |
 | `room` | reference to a Room | Required; one of the gallery's three rooms. Everything in the gallery is in a room. | Read-only to visitors | Room |
 | `order` | integer | Required. The section's place in the order a visitor walks its room. | Read-only to visitors | — |
-| `description` | long text | Optional; see 4a | Read-only to visitors | — |
-| `displays` | ordered list of Display, each with its list of meteorites (`monnigNumber`) | Optional; may be empty (see 4b). A display's meteorites may be empty (4c). | Read-only to visitors | Display |
+| `description` | long text, per language | Optional; see 4a | Read-only to visitors | — |
+| `displays` | ordered list of Display, each with its list of meteorites (name, and `monnigNumber` if the meteorite is in the database; see 4d) | Optional; may be empty (see 4b). A display's meteorites may be empty (4c). | Read-only to visitors | Display |
 
 - **Order.** Displays are shown in walking order (see Assumptions).
-- **Language.** Interface text follows `FR-LANG-interface-text`. Translating section content is out of scope for this use case.
+- **Language.** Interface text follows `FR-LANG-interface-text`. Translating section content is out of scope for this use case, so an English description is shown in its place and marked as not translated (4a2). Section names are never marked.
 - **No Listen.** The section screen has no Listen control. Listen belongs on the meteorite view and the exhibit screen, where the descriptions are (`UC-TTS-listen-to-content`, team decision 2026-11-20).
 - **Accessibility.** Every display and meteorite in the list has a screen-reader label (`USE-screen-reader`) and stays readable at every text size (`USE-text-scaling`).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
@@ -2180,15 +2182,16 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) goes Gallery �
 **Assumptions:**
 
 - Everything in the gallery is in a room. Each section is in exactly one room, and each display is in exactly one section (`OI-47`).
-- Displays in a section are shown in the order a visitor walks the section. The actual order is part of `OI-23`.
+- Displays in a section are shown in the order a visitor walks the section. The order is in `docs/data/sections.json` (`OI-23`).
 - Displays are mostly meteorites but can be other things. The section screen lists them all the same way, and View exhibit shows what each one holds.
 - A meteorite or exhibit is opened only from the section screen, never directly from the map or a room screen (team decision, 2026-11-20).
 - Translating section names and descriptions is out of scope for this use case.
 
 **Open Issues:**
 
-- `OI-23`: What are the gallery's sections, which room is each in, in what order, and which displays does each hold?
+- `OI-61`: Are the sections, their order and their displays, as read from the floor plan, right?
 - `OI-24`: Where do section names, descriptions, and display lists first come from? (Gallery administrators keep them current.)
+- `OI-62`: Is the link between a meteorite and its display kept on the display or on the meteorite?
 
 
 ### UC-TOUR-view-gallery-map: View Gallery Map
