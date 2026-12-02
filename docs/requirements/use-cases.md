@@ -43,6 +43,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
 | 12/2/26 | 2.10 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): the Class and Group filters offer the catalog's own classes and groups (SRS §7.2), not Iron/Stone/Stony-iron and Chondrite/Primitive achondrite/Achondrite, which the data does not hold (`OI-56`, `OI-63`); Group narrows as the visitor types, like Country; step 2 says a filter the catalog holds no values for is left out; step 7 keeps search's order when there is search text | Cody Pinkston |
 | 12/2/26 | 2.11 | From the `UC-DAT-filter-database` questions test: Year found is chosen from two lists of the catalog's years, so 3a (an invalid range) is removed and its label retired; 2a leaves out the filters whose values could not be loaded, keeps hidden applied filters, and tries again when the panel reopens; the *Accessibility* note and the `dateFound` row follow | Cody Pinkston |
+| 12/2/26 | 2.12 | From the `UC-DAT-view-on-display-items` design ([dat.md](../design/dat.md)): On Display is a shortcut on the Meteorite Database screen that turns the "On display only" filter on and off, not a separate screen reached from Home (the Home screen is the tab bar, which has no On Display entry). Its 3a and 3b follow filter 6a and 6b, 1a turns it off, and \*a is the tab switch. Search and filter lose the On Display screen from PRE-1 and the "closing the screen" case from \*a1 | Cody Pinkston |
 
 ---
 
@@ -1249,7 +1250,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 7.
 - `UC-DAT-search-database`: Search the Meteorite Database. Reached from this list (\*a).
 - `UC-DAT-filter-database`: Filter the Meteorite Database. Reached from this list (\*a).
-- `UC-DAT-view-on-display-items`: View Meteorites on Display. Lists only the meteorites on display.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. A shortcut on this screen that narrows the list to the meteorites on display.
 - `UC-DAT-save-favorite`: Save a Favorite Meteorite. Saving a favorite happens there, not from this list.
 - `UC-DAT-display-database`: Replaced by this use case and removed.
 
@@ -1284,7 +1285,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Preconditions:**
 
-- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`) or the On Display screen (`UC-DAT-view-on-display-items`).
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
@@ -1340,7 +1341,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 8a1. The system shows the same search text and results, at the same place in the list, without searching again.
     - 8a2. Flow rejoins at step 7.
 - **\*a. The visitor leaves the screen.**
-    - \*a1. If the visitor switches to another tab of the Home screen, the search text, the results, and the place in the list are kept, as the list keeps its place in `UC-DAT-browse-database` \*b. If the visitor closes the screen (going back from On Display), the search text is cleared, and the next time the visitor opens that screen it starts without a search. The search text is never kept after the app closes.
+    - \*a1. If the visitor switches to another tab of the Home screen, the search text, the results, and the place in the list are kept, as the list keeps its place in `UC-DAT-browse-database` \*b. The search text is never kept after the app closes.
     - \*a2. Use case ends.
 
 **Priority:** High
@@ -1373,7 +1374,7 @@ _Data fields:_
 
 - `UC-DAT-browse-database`: Browse the Meteorite Database. The search box is on its screen.
 - `UC-DAT-filter-database`: Filter the Meteorite Database. Search and filters combine.
-- `UC-DAT-view-on-display-items`: View on-display items. The same search box searches only items on display there.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. While On Display is on, the search matches only meteorites on display.
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 7.
 
 **Assumptions:**
@@ -1405,7 +1406,7 @@ _Data fields:_
 
 **Preconditions:**
 
-- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`) or the On Display screen (`UC-DAT-view-on-display-items`).
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
@@ -1468,7 +1469,7 @@ _Data fields:_
     - 9a1. The system shows the same filtered list at the same place, without loading it again.
     - 9a2. Flow rejoins at step 8.
 - **\*a. The visitor leaves the screen.**
-    - \*a1. If the visitor switches to another tab of the Home screen, the applied filters are kept. If the visitor closes the screen (going back from On Display), the system clears the filters, and the next time the visitor opens that screen it starts with every filter at "All". This is the same as search (`UC-DAT-search-database` \*a).
+    - \*a1. If the visitor switches to another tab of the Home screen, the applied filters are kept. This is the same as search (`UC-DAT-search-database` \*a). The filters are never kept after the app closes.
     - \*a2. Use case ends.
 
 **Priority:** Medium
@@ -1502,7 +1503,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - `UC-DAT-browse-database`: Browse the Meteorite Database. The Filter control is on its screen. It supersedes `UC-DAT-display-database`.
 - `UC-DAT-search-database`: Search the Meteorite Database. Search and filters combine.
-- `UC-DAT-view-on-display-items`: View on-display items. Filters there work the same, with On display only fixed on.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. A shortcut that turns "On display only" on and off.
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 8.
 
 **Assumptions:**
@@ -1980,26 +1981,26 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
-**Trigger:** The visitor selects On Display on the Home screen.
+**Trigger:** The visitor selects On Display on the Meteorite Database screen.
 
-**Description:** Most of the roughly 3,000 meteorites in the collection are not on view. A visitor standing in the gallery usually wants only the ones they can see. This use case opens a list of only the meteorites currently on display, sorted A to Z by name, where the visitor can search and filter as in the full database and open any meteorite. It is a shortcut to the full list with "On display only" fixed on, so it shares its behavior with `UC-DAT-browse-database`. Finding a meteorite by room or display case belongs to the Tour use cases.
+**Description:** Most of the roughly 3,000 meteorites in the collection are not on view. A visitor standing in the gallery usually wants only the ones they can see. On Display is a shortcut on the Meteorite Database screen that turns on the "On display only" filter (`UC-DAT-filter-database`), so the list shows only the meteorites currently on display. The visitor can still search and filter, and open any meteorite. Selecting On Display again turns the filter off. It is not a separate screen: it shares the list, the search, and the filters with `UC-DAT-browse-database`. Finding a meteorite by room or display case belongs to the Tour use cases.
 
 **Preconditions:**
 
-- PRE-1. The setup survey has been completed or skipped on this device, so the Home screen is reachable.
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
-- POST-1. The list shows only meteorites whose `onDisplay` is `true`, sorted A to Z by name.
+- POST-1. The list shows only meteorites whose `onDisplay` is `true` that also match any other applied filters and search text, sorted as `UC-DAT-filter-database` step 7 says. On Display shows that it is on, and the Filter control counts "On display only" as an active filter.
 - POST-2. If the visitor selected a meteorite, View meteorite has opened with that meteorite's `monnigNumber`.
 - POST-3. Nothing in the catalog has changed (`FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`).
 
 **Main Success Scenario:**
 
-1. The visitor selects On Display on the Home screen.
-2. The system opens the On Display screen, titled so the visitor knows it lists only meteorites on display, shows that the list is loading, and requests from the catalog the meteorites on display, sorted A to Z by name.
+1. The visitor selects On Display on the Meteorite Database screen.
+2. The system turns on the "On display only" filter, keeping any search text and any other applied filters, shows that On Display is on, shows that the list is loading, and requests from the catalog the meteorites that match.
 3. The catalog returns them.
-4. The system shows the list and the total number of meteorites on display. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
+4. The system shows the list and the number found, as `UC-DAT-filter-database` step 7 does. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
 5. The visitor scrolls, and the system shows more meteorites as needed, as in `UC-DAT-browse-database` steps 5 and 6.
 6. The visitor selects a meteorite.
 7. The system opens the selected meteorite in View meteorite.
@@ -2007,32 +2008,33 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Extensions:**
 
+- **1a. On Display is already on.**
+    - 1a1. Selecting it turns the "On display only" filter off. The list shows what the other filters and any search text match, as `UC-DAT-filter-database` steps 5 to 7 do.
+    - 1a2. Use case ends.
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
-    - 2a1. The system shows the meteorites on display that it already has, with a notice that the list may be incomplete while offline.
-    - 2a2. Flow continues at step 4.
+    - 2a1. As `UC-DAT-filter-database` 5a.
 - **3a. The catalog cannot be reached, returns an error, or returns only part of the meteorites.**
-    - 3a1. The system shows a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
-    - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise the visitor leaves, and use case ends.
-- **3b. The catalog reports no meteorites on display.**
-    - 3b1. The system shows a message saying no meteorites are listed as on display, with a link to the full Meteorite Database (`UC-DAT-browse-database`), instead of an empty list.
+    - 3a1. As `UC-DAT-filter-database` 6a: a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). On Display stays on. The rest of the app stays usable.
+- **3b. No meteorite on display matches (none is on display, or none matches the other filters or the search text).**
+    - 3b1. As `UC-DAT-filter-database` 6b: "No meteorites match current filters." in place of the list (`FR-DATA-no-results`), with a control to clear all filters, which also turns On Display off.
     - 3b2. Use case ends.
 - **3c. A returned record is missing a field the list shows, or is malformed.**
     - 3c1. As `UC-DAT-browse-database` 3c.
 - **4a. A meteorite's image fails to load, or is still loading.**
     - 4a1. The system shows the placeholder image in its place. The item can still be selected.
 - **5a. The visitor searches the list.**
-    - 5a1. `UC-DAT-search-database` handles it, searching only meteorites on display.
+    - 5a1. `UC-DAT-search-database` handles it, searching only meteorites on display while On Display is on.
     - 5a2. Flow rejoins at step 6.
 - **5b. The visitor filters the list.**
-    - 5b1. `UC-DAT-filter-database` handles it. The panel shows "On display only" switched on and locked, because this screen lists nothing else.
+    - 5b1. `UC-DAT-filter-database` handles it. The panel shows "On display only" switched on. If the visitor switches it off and applies, On Display shows that it is off.
     - 5b2. Flow rejoins at step 6.
 - **7a. The visitor comes back from View meteorite.**
     - 7a1. The system shows the list at the same place, without loading it again.
     - 7a2. Flow rejoins at step 5.
 - **7b. The meteorite was taken off display after the list loaded.**
     - 7b1. View meteorite still opens it; the list is not changed until it is next loaded.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. Use case ends. The next time the visitor opens On Display, the list starts again at the top with no search or filters.
+- **\*a. The visitor leaves the Meteorite Database for another tab of the Home screen.**
+    - \*a1. Use case ends. On Display, the other filters, the search text, and the place in the list are kept, as in `UC-DAT-filter-database` \*a.
 
 **Priority:** Medium
 
@@ -2051,19 +2053,19 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `meteoriteName` | text | Required. Shown, and is the sort key. If missing, "[NOT INDICATED]" (`FR-DATA-missing-field`). | Read-only to visitors | Meteorite Name |
 | `images` | list of Image | Optional. Only the first image is shown, or a placeholder. | Read-only to visitors; image rights are open (`OI-54`) | — |
 
-- **Same list, one fixed filter.** Sorting, loading, missing-data handling, and accessibility are those of `UC-DAT-browse-database`. This use case adds only the fixed `onDisplay = true` condition, the title, and the total count.
-- **Why its own entry on Home.** Visitors in the gallery mostly look for what is in front of them, and the full list of about 3,000 is mostly items not on view (`SCA-full-collection`). The author chose a Home entry over relying on the filter alone; the reviewer may prefer to drop this screen and use the filter instead.
+- **Same list, one filter.** Sorting, loading, missing-data handling, and accessibility are those of `UC-DAT-browse-database`, and the count and the no-results message are those of `UC-DAT-filter-database`. This use case adds only a one-tap way to turn "On display only" on and off, and a visible sign that it is on.
+- **Why a shortcut, not a screen.** Visitors in the gallery mostly look for what is in front of them, and the full list of about 3,000 is mostly items not on view (`SCA-full-collection`), so On Display is one tap on the Meteorite Database screen rather than a setting inside the filter panel. The author first wrote it as its own screen reached from Home. The team replaced that with this shortcut, because a second screen would repeat the list, the search, and the filters (`UC-DAT-view-on-display-items` design, [dat.md](../design/dat.md); use cases v2.12).
 - **Freshness.** What is on display changes rarely (`BR-permanent-exhibit`), but the Texas map changes with each new find. The list is only as current as the `onDisplay` values, which gallery administrators keep current (`UC-ADM-update-content`, `MNT-content-update`).
 - **Not by room.** Grouping by room, section, or display is left to the Tour use cases (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`), which need location data this use case does not.
-- **Accessibility.** The screen title and the total count are read by the screen reader when the list loads (`USE-screen-reader`).
+- **Accessibility.** The screen reader announces whether On Display is on or off, and reads the number found when the list loads, as for any filter (`USE-screen-reader`). Being on is shown in words or a shape, not by color alone.
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
 
-- `UC-DAT-browse-database`: Browse the Meteorite Database. This screen is the same list with "On display only" fixed on.
+- `UC-DAT-browse-database`: Browse the Meteorite Database. On Display is a shortcut on its screen.
 - `UC-DAT-search-database`: Search, within this list (5a).
-- `UC-DAT-filter-database`: Filter, within this list (5b).
+- `UC-DAT-filter-database`: Filter. On Display turns on its "On display only" filter (step 2, 5b).
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 6.
 - `UC-ADM-update-content`: Where an administrator marks a meteorite on or off display.
 - `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`: Find meteorites by where they are in the gallery.

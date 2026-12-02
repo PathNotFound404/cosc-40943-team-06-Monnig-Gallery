@@ -129,7 +129,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-TTS-read-description` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-TTS-stop-on-leave` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
-| `UC-DAT-view-on-display-items` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |
 | `UC-TOUR-view-gallery-map` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-browse-gallery-section` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TOUR-view-exhibit` | ❌ Not started |  | `v1.0.0` |  |  |  |

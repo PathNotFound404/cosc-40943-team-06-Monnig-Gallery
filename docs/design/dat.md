@@ -4,9 +4,9 @@
 **Team:** Team 06
 **Area:** `DAT`
 
-> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-DATA-no-results`
-> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`, `PER-filter-response` (search, filter), `DI-no-personal-data` (search), `SCA-group-concurrency`, `AS-catalog-data-sufficient` (filter), `MNT-content-update` (filter), `OI-44` (filter, `onDisplay`)
-> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database), [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite), [search](../requirements/use-cases.md#uc-dat-search-database-search-the-meteorite-database) and [filter](../requirements/use-cases.md#uc-dat-filter-database-filter-the-meteorite-database), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
+> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `UC-DAT-view-on-display-items`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-DATA-no-results`
+> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`, `PER-filter-response` (search, filter), `DI-no-personal-data` (search), `SCA-group-concurrency`, `AS-catalog-data-sufficient` (filter), `MNT-content-update` (filter, on display), `OI-44` (filter and on display, `onDisplay`), `BR-permanent-exhibit` (on display)
+> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database), [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite), [search](../requirements/use-cases.md#uc-dat-search-database-search-the-meteorite-database), [filter](../requirements/use-cases.md#uc-dat-filter-database-filter-the-meteorite-database) and [on display](../requirements/use-cases.md#uc-dat-view-on-display-items-view-meteorites-on-display), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
 
 ---
@@ -26,6 +26,8 @@ The **meteorite view** (`UC-DAT-view-meteorite`) shows one meteorite. It is open
 **Search** (`UC-DAT-search-database`) runs on the Meteorite Database screen. It matches in memory, in the Collection component: the screen gets the cached collection with `getAll()` and narrows it with `MeteoriteSearch`, a pure function. The repository has no search method. The results are shown with the same `MeteoriteListItem` rows as the browse list.
 
 **Filter** (`UC-DAT-filter-database`) runs on the same screen, in memory, like search. The screen holds the applied `MeteoriteFilters` beside the search text, and the two together are one **query**. Each change to either one runs it: `getAll()`, then `MeteoriteFilters.apply`, then `MeteoriteSearch.apply` if there is search text. The filter panel is a modal bottom sheet, `FilterPanel`. Its choices come from the loaded collection (`FilterOptions.from`), not from a list kept in the app (the use case's *Values come from the data* note). The repository gains no method.
+
+**On Display** (`UC-DAT-view-on-display-items`) is not a screen. It is a toggle tile in the Database screen's header that turns the applied filters' `onDisplayOnly` on or off and runs the query, exactly as Apply in the filter panel does. So the on-display list *is* the filtered list: the same count, badge, no-match message, Clear filters, search and place-keeping. The scaffold's `OnDisplayScreen` and the repository's `getOnDisplay()` are removed.
 
 The bundled file is built before each release by an import tool (`app/tool/import_meteorites.dart`) from the team's copy of the old app's data in `docs/data` (§8.2.3, §8.2.5). The import never runs in the app.
 
@@ -163,18 +165,18 @@ classDiagram
     HomeShell --> SpeechService
 ```
 
-- [`app/lib/collection/bundled_meteorite_repository.dart`](../../app/lib/collection/bundled_meteorite_repository.dart) (new): the release 1.0 Content Repository for meteorites. It loads the asset through an injected `AssetBundle` (so tests can feed it bad files), parses it, leaves out unreadable entries (3c2), sorts it with `Meteorite.compareForList`, and keeps the result, as an unmodifiable list, for the rest of the launch (§8.2.8). It caches **only a successful load**. A call that arrives while a load is running gets that same load, so the file is never parsed twice at once, and a failed load is forgotten so that the next call reads again. Any load failure becomes a `ContentLoadException` (§8.2.1), and its cause is logged with `debugPrint` only (§8.2.7). These count as failures (3a): the asset is missing; it is not valid JSON, which is also what a truncated (partial) file is, because the array never closes; the top level is not an array; or the array has entries but none of them is readable. An empty array is 3b, not a failure. Its other interface methods (`getByMonnigNumber`, `getOnDisplay`) work over the same cached list and keep the fake's current behavior. Their own use cases revise them. It has no `search` method (search, below).
+- [`app/lib/collection/bundled_meteorite_repository.dart`](../../app/lib/collection/bundled_meteorite_repository.dart) (new): the release 1.0 Content Repository for meteorites. It loads the asset through an injected `AssetBundle` (so tests can feed it bad files), parses it, leaves out unreadable entries (3c2), sorts it with `Meteorite.compareForList`, and keeps the result, as an unmodifiable list, for the rest of the launch (§8.2.8). It caches **only a successful load**. A call that arrives while a load is running gets that same load, so the file is never parsed twice at once, and a failed load is forgotten so that the next call reads again. Any load failure becomes a `ContentLoadException` (§8.2.1), and its cause is logged with `debugPrint` only (§8.2.7). These count as failures (3a): the asset is missing; it is not valid JSON, which is also what a truncated (partial) file is, because the array never closes; the top level is not an array; or the array has entries but none of them is readable. An empty array is 3b, not a failure. `getByMonnigNumber` works over the same cached list, and its own use case revises it. `getOnDisplay` is removed (on display, below). It has no `search` method (search, below).
 - [`app/lib/collection/meteorite.dart`](../../app/lib/collection/meteorite.dart) (changed): adds the list sort comparator, which implements the use case's *Sort order* note. `fromJson` is reused unchanged: it never throws (§8.2.5). Its existing rules decide what a field holds. Text is trimmed, and a blank or whitespace-only value counts as missing. A number or other scalar where text is expected is kept as its text, so `398` becomes `"398"`. Anything else (a list or an object) counts as missing. So a blank name shows the missing-field text (3c1), and a blank `monnigNumber` means the record is left out (3c2).
-- [`app/lib/collection/meteorite_repository.dart`](../../app/lib/collection/meteorite_repository.dart) (changed): `FakeMeteoriteRepository` sorts with the shared comparator, so the fake and the real repository give the same order. For search, `search(query)` is **removed** from the interface and the fake (see Key decisions). The scaffold's version also matched the Monnig #, which the use case does not ask for (`OI-43`).
+- [`app/lib/collection/meteorite_repository.dart`](../../app/lib/collection/meteorite_repository.dart) (changed): `FakeMeteoriteRepository` sorts with the shared comparator, so the fake and the real repository give the same order. For search, `search(query)` is **removed** from the interface and the fake (see Key decisions). For on display, `getOnDisplay()` is removed the same way. The scaffold's version also matched the Monnig #, which the use case does not ask for (`OI-43`).
 - [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart) (changed): stops using `PlaceholderPage`. It becomes a `Scaffold` with one scroll view whose meteorite list is built lazily (`SliverList.builder` or equivalent). The scroll view has two parts:
-  1. **Header, at the top, scrolling with the list:** the search box, the filter button (in the app bar, so it is always visible), and the On Display and Favorites tiles. They are hand-offs to their own use cases (\*a). This design does not change what they do, and they are shown in **every** state, so \*a is always reachable.
+  1. **Header, at the top, scrolling with the list:** the search box, the filter button (in the app bar, so it is always visible), and the On Display and Favorites tiles. They are hand-offs to their own use cases (\*a). On Display is a toggle on this screen (on display, below), and Favorites is unchanged. They are shown in **every** state, so \*a is always reachable.
   2. **Below the header, exactly one of four states:** loading, load failed (3a), no meteorites (3b), or the list.
 
   The screen starts its load in `initState`. The scroll position kept by 8a and \*b is the whole scroll view's position, header included. The load state lives in the screen's own `State` (`KD-state-provider`: it is used by one widget only).
 - `app/lib/collection/meteorite_search.dart` (new, search): pure Dart, no Flutter. It implements the use case's *What matches* and *Sort order* notes.
   - `fold(text)` lowercases the text, turns each accented Latin letter into its base letter (`é` → `e`), and drops every character that is not a Unicode letter or digit (spaces, hyphens, periods, apostrophes, parentheses, and combining accent marks, so a pasted decomposed `é` folds to `e`). The accent table is written by hand for the Latin-1 Supplement and Latin Extended-A letters, and folds the special letters too (`ß` → `ss`, `æ` → `ae`, `œ` → `oe`, `ø` → `o`, `đ` → `d`, `ł` → `l`); it adds no package. A letter missing from the table is kept as it is.
   - `apply(meteorites, text)` returns `null` when the folded text is empty, which means "no search" (3b, 3c). Otherwise it returns the meteorites whose folded name contains the folded text: first those whose folded name **starts with** it, then the rest, each group ordered by `Meteorite.compareForList`. A record with no name folds to an empty string and never matches (5c). It never throws.
-  - It takes the list it searches, so a later caller can pass a filtered list (`UC-DAT-filter-database`) or the on-display list (`UC-DAT-view-on-display-items` 5a).
+  - It takes the list it searches, so a caller can pass a filtered list (`UC-DAT-filter-database`), including one narrowed to items on display (`UC-DAT-view-on-display-items` 5a).
 - `app/lib/collection/screens/meteorite_search_field.dart` (new, search): the search box.
   - It owns the pause timer: **300 ms** after the last change, it calls `onSearch` with the box's text **as it is when the timer fires**. Every change restarts the timer, so each pause sends at most one search (3a). The keyboard's search key and the clear control each cancel a pending timer before they call `onSearch`, so a pause can never search for text that is no longer in the box.
   - Autocorrect and keyboard suggestions are off, because they would rewrite meteorite names. It has no `restorationId`, so the text is never restored after the app closes (\*a1, *Privacy* note).
@@ -220,6 +222,13 @@ classDiagram
   - **Load failed (6a).** `ContentErrorView` with the generic "could not be loaded" message, or search's message when there is search text. The filters and the text are kept, and Try again runs the same query (6a1, 6a2). The Filter button stays usable, so the visitor can change the filters (6a2).
   - **No matches with any filter applied (6b).** The message "No meteorites match current filters." in place of the list, with a Clear filters control (`FR-DATA-no-results`). Clear filters empties the applied filters, keeps the search text, and runs the query (6b2, search 5b2). This message also shows when the catalog is empty and a filter, such as On display only, is applied: either message would be accurate.
   - Coming back from View meteorite (9a) and switching tabs and back (\*a) find the filters, the badge and the list as they were, because the screen stays mounted. Nothing is loaded again.
+- [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart) (changed, for on display): the header's On Display `NavTile` becomes a **toggle tile**. It is not a new widget class.
+  - Its state is `applied.onDisplayOnly`, nothing of its own, so the tile, the panel's switch and the badge can never disagree.
+  - Selecting it makes a copy of the applied filters with `onDisplayOnly` flipped, makes that copy the applied filters, and runs the query through the **same path as a panel result** (filter, above): next sequence number, loading state, count announced, and the new result set starting at the top. Search text and the other filters are kept (step 2, 1a).
+  - While it is on, it shows as selected with a check icon (a shape, not color alone), and its semantics are a toggle: "On Display" with its on or off state, which the screen reader announces (the use case's *Accessibility* note).
+  - Everything after that is filter's: the count line (step 4), the badge, which counts On display only like any other filter (POST-1), 3a as filter 6a, 3b as filter 6b with Clear filters, which empties every filter and so turns the tile off (3b1), and 7a and \*a, which keep it because the screen stays mounted.
+  - `FilterPanel` is reused unchanged. Its On display only switch starts at the applied value, so it shows on when the tile is on (5b1), and applying it off turns the tile off.
+- [`app/lib/collection/screens/on_display_screen.dart`](../../app/lib/collection/screens/on_display_screen.dart) (**deleted**, on display): the scaffold's separate On Display screen. Nothing pushes it any more.
 - [`app/lib/collection/screens/meteorite_list_item.dart`](../../app/lib/collection/screens/meteorite_list_item.dart) (new): one row. It shows the name (or the missing-field text) and the first image (or a placeholder), and selecting it opens the meteorite. It does **not** show the Monnig #. [`meteorite_list.dart`](../../app/lib/collection/screens/meteorite_list.dart) (changed) uses this item for its rows, so every list in the app shows a meteorite the same way.
 - [`app/lib/collection/screens/meteorite_detail_screen.dart`](../../app/lib/collection/screens/meteorite_detail_screen.dart) (changed): View meteorite. It is opened with the selected `Meteorite`, which carries its `monnigNumber` (browse POST-2). It becomes a `StatefulWidget` and stops using `PlaceholderPage`. It shows the passed meteorite's name in the app bar at once (view step 2), and in `initState` it calls `getByMonnigNumber`. Below the app bar is exactly one of four states:
   1. loading
@@ -265,7 +274,7 @@ classDiagram
 - `app/lib/shared/not_indicated.dart` (new): the shared missing-field formatter (`FR-DATA-missing-field`, §8.2.1). It uses the existing l10n key `notIndicated`.
 - `app/tool/import_meteorites.dart` (new): the pre-release import. It is described under API contract, and `UC-DAT-view-meteorite` adds the detail fields.
 - `app/assets/content/meteorites.json` (new, generated by the import and committed), with its asset entry in [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed).
-- l10n, `app/lib/l10n/app_en.arb` and `app_es.arb` (changed, for view): the field labels (composition, country, observed fall, Yes, No), the "no longer available" message, the "details could not be loaded" message, the "Not translated" marker, "photo n of m", Previous, Next, Close, the placeholder image's label ("No photo available"), the loading indicator's label, and the class and group terms. The Spanish terms need the reviewer from `OI-9`. Search adds the result count (a plural: "1 meteorite found", "{count} meteorites found"), the no-matches message, the search-failed message, and the labels for the search box and its clear control. Filter adds the filter labels (Class, Group, Composition, Country found, Year found, On display only), All, Apply, Clear all, Close, From, To, "No value matches", "No meteorites match current filters.", Clear filters, and the Filter button's label (a plural: "Filter, {count} active"). It reuses `filterTitle` for the panel's title. The Spanish is drafted now, and the pull request lists the new strings for the `OI-9` reviewer.
+- l10n, `app/lib/l10n/app_en.arb` and `app_es.arb` (changed, for view): the field labels (composition, country, observed fall, Yes, No), the "no longer available" message, the "details could not be loaded" message, the "Not translated" marker, "photo n of m", Previous, Next, Close, the placeholder image's label ("No photo available"), the loading indicator's label, and the class and group terms. The Spanish terms need the reviewer from `OI-9`. Search adds the result count (a plural: "1 meteorite found", "{count} meteorites found"), the no-matches message, the search-failed message, and the labels for the search box and its clear control. Filter adds the filter labels (Class, Group, Composition, Country found, Year found, On display only), All, Apply, Clear all, Close, From, To, "No value matches", "No meteorites match current filters.", Clear filters, and the Filter button's label (a plural: "Filter, {count} active"). It reuses `filterTitle` for the panel's title. The Spanish is drafted now, and the pull request lists the new strings for the `OI-9` reviewer. On display adds no string: the tile reuses `onDisplayTitle` ("On Display", "En exhibición"), and its on or off state comes from the toggle's semantics.
 - [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledMeteoriteRepository` in place of `FakeMeteoriteRepository`. Tests keep passing fakes to `MonnigApp` (§8.2.10).
 
 ## Sequence
@@ -455,8 +464,51 @@ sequenceDiagram
 The extensions not drawn:
 - **5a** is Spring-only (`KD-firestore`), like search 4a. From the Spring it is a change inside the repository.
 - **3a** was removed from the use case (v2.11): the years are chosen from lists.
-- **\*a** is the tab switch. The Database screen stays mounted, so the applied filters are kept, and an open sheet stays open with its unapplied changes. Closing the screen, which clears the filters, happens only on the On Display screen, and is built with `UC-DAT-view-on-display-items`.
+- **\*a** is the tab switch. The Database screen stays mounted, so the applied filters are kept, and an open sheet stays open with its unapplied changes. There is no screen to close: On Display is a filter on this screen (use cases v2.12).
 - **Search 6c and the filter part of search 5b** are this diagram: changing filters while search text is present runs the same query, with the text kept.
+
+### UC-DAT-view-on-display-items: narrowing the list to meteorites on display
+
+All participants are inside the Visitor App. There is no On Display screen: the tile is on `DatabaseScreen`, and from step 2 on this is the filter query above.
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant DS as DatabaseScreen
+    participant CR as BundledMeteoriteRepository
+    participant MF as MeteoriteFilters
+    participant MS as MeteoriteSearch
+    V->>DS: Select the On Display tile (step 1)
+    DS->>DS: Applied filters with onDisplayOnly on, other filters and search text kept; tile selected, badge, next sequence number, loading state (step 2)
+    DS->>CR: getAll() (step 2)
+    alt load fails (3a)
+        CR-->>DS: ContentLoadException
+        DS-->>V: Could not be loaded, try again, tile still on (3a1, as filter 6a)
+    else
+        CR-->>DS: cached sorted list (step 3)
+        DS->>MF: apply(list): onDisplay records that match the other filters (step 3)
+        DS->>MS: apply(filtered, search text), only if there is search text (step 3)
+        alt a newer query has started
+            DS->>DS: Drop this result (search 3a1)
+        else nothing matches (3b)
+            DS-->>V: "No meteorites match current filters." with Clear filters (3b1, as filter 6b)
+        else
+            DS-->>V: Count, then rows A to Z, or in search order with search text (step 4)
+            V->>DS: Scroll: rows built as they come on screen (step 5)
+            V->>DS: Select a meteorite (step 6)
+            DS->>V: Push MeteoriteDetailScreen with that meteorite (step 7)
+            V->>DS: Back (7a): same filters, list and place, no reload
+        end
+    end
+```
+
+The extensions not drawn:
+- **1a** is the same diagram with `onDisplayOnly` turned off and the tile deselected.
+- **2a** is Spring-only (`KD-firestore`), as filter 5a.
+- **3c** and **4a** are the browse rows: the same repository and `MeteoriteListItem`.
+- **5a** and **5b** are the search and filter diagrams. The panel's switch shows the applied value, so it is on (5b1).
+- **7b** needs nothing built. `getByMonnigNumber` never looks at `onDisplay`, so the view opens the record either way, and in release 1.0 the bundled content cannot change while the app runs.
+- **\*a** is the tab switch, which keeps everything, as filter \*a does.
 
 ## API contract
 
@@ -476,8 +528,11 @@ Release 1.0 calls no API (§8.2.3). This area's contracts are the repository met
 | `MeteoriteRepository.getAll()` (filter reuses it) | `FilterPanel` when it opens; `DatabaseScreen` for each query | None | The cached sorted list (§8.2.8). It is filter's request for the choices (step 2) and for the matches (steps 5–6) | In the panel, 2a: throws `ContentLoadException`, and the data filters are left out without a message; reopening the panel calls it again. On the screen, 6a: throws `ContentLoadException`, shown with `ContentErrorView`, with the filters kept. "Only part of the results" is a failed load, as in view 3a |
 | `FilterOptions.from(meteorites)` (filter) | `FilterPanel` | The loaded list | The distinct stored values of class, group, composition and country (exact strings), and the distinct years in order. A filter no record has a value for has no choices, and the panel leaves it out | Never throws. A record with no year, or an unreadable one, adds no year |
 | `MeteoriteFilters.apply(meteorites)` (filter) | `DatabaseScreen` | The loaded list | The matching records in the input order. Empty filters return the list as it is (4b) | Never throws. 6c: a record with no value for a filter that is set does not match it |
-| `FilterPanel` (filter) | `DatabaseScreen` only (later also the On Display screen) | The applied filters | On Apply, a new `MeteoriteFilters`, with a full year range given as `null` | 4a: `null` on Close, a tap outside the sheet, or back |
+| `FilterPanel` (filter) | `DatabaseScreen` only | The applied filters | On Apply, a new `MeteoriteFilters`, with a full year range given as `null` | 4a: `null` on Close, a tap outside the sheet, or back |
 | `dart run tool/import_meteorites.dart` (filter adds a rule) | The maintainer, before each release | Unchanged | Unchanged. `country` is still written as stored, as the view rows say (`OI-62`) | Leaves out, and prints, a `dateFound` whose year is later than the year the import runs, and keeps the record. So no year in the content is in the future, and the app never reads the clock (filter step 2, §8.2.2) |
+| On Display tile (on display) | The visitor, on `DatabaseScreen` | None. It flips `onDisplayOnly` in the applied `MeteoriteFilters`, keeping the rest | The filter query's result: the `onDisplay` records that match the other filters and the search text, under the count line, with the tile selected and On display only counted in the badge | 3a: `ContentLoadException` from `getAll()`, shown as filter 6a, with the tile still on. 3b: an empty result, shown as filter 6b with Clear filters (`FR-DATA-no-results`) |
+| `MeteoriteRepository.getOnDisplay()` (on display) | Nobody | n/a | **Removed** from the interface, the fake and `BundledMeteoriteRepository` | n/a |
+| `dart run tool/import_meteorites.dart` (on display reads it) | The maintainer, before each release | Unchanged | Unchanged: `onDisplay` is `true` only where `ON_DISPLAY` is exactly `Yes` (137 records today) | Every other value is `false` and is not printed. Today that covers 2 `Yes - Admissions Office`, 1 `Some` and 1 blank besides `No`, which the developer will fix at the source (Open questions) |
 
 **What the import leaves out, and why the list still meets `SCA-full-collection`.** The import follows §8.2.5: a record with no number, no name, or a duplicated number is not bundled. These are data errors to fix at the source, not specimens the app may hide by choice. Today they are five records (`OI-56`): both copies of `M453.1` and of `M976.1`, and the Canyon Diablo record with no number. No record in the old data lacks a name, so the import's name rule rejects nothing today, while the app still shows a nameless record as missing (3c1) for later sources such as Firestore. The use case's *Scale* note now says that rejected records are left out until they are corrected (use cases v2.7). The import prints every rejected record so the maintainer can correct it.
 
@@ -556,6 +611,14 @@ The browse rows map only the fields browse and the on-display flag need. `UC-DAT
 
 **Composition is left out of the panel, not shown as unavailable (filter).** No record has a composition (`OI-56`), and the use case's Assumptions say to leave such a filter out. Rejected: an empty Composition filter, which would be a control that does nothing. It appears without a code change once the data holds compositions.
 
+**On Display is a filter shortcut, not its own screen (on display, developer decision).** The tile turns on the ordinary, unlocked On display only filter on the Database screen. Rejected: the use case's pushed On Display screen with the switch fixed on. That needed a second copy of the search and filter state (or a shared query widget extracted from `DatabaseScreen`), a locked-switch mode in `FilterPanel`, the "closing the screen clears everything" rules in search and filter \*a, and a 3b link back to a screen one tap away. The use case also said "on the Home screen", but the Home screen is the tab bar, which has no On Display entry. The use case, and search and filter PRE-1 and \*a, were edited to match (use cases v2.12).
+
+**The tile is a toggle that shows its state (on display).** Rejected: a button that only turns the filter on. Then the only sign that the list is narrowed would be the badge, where the use case's step 2 wants the visitor to see it, and turning it off would take the panel. The toggle is 1a.
+
+**On display only counts in the badge like any other filter (on display).** It is an applied filter like the rest (filter POST-1), and Clear filters clears it. Rejected: leaving it out of the count, which would make a narrowed list look unfiltered.
+
+**Remove `getOnDisplay()` (on display).** The same reasons as removing `search()`: one in-memory query path, and `KD-firestore` reads the whole collection once anyway. Keeping it would leave a second way to get the on-display list that ignores the search and the other filters.
+
 ## Data model
 
 No change to the domain model ([SRS §7.2](../requirements/software-requirements-specification.md)). The area adds one bundled content file, `app/assets/content/meteorites.json`, holding a subset of the **Sample** fields (`monnigNumber`, `meteoriteName`, `onDisplay`). `images` is empty for every record in release 1.0 until the photos exist and their ownership is settled (`OI-54`). The list therefore shows the placeholder everywhere for now.
@@ -565,6 +628,8 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 `UC-DAT-search-database` changes nothing in the file or the model. It matches only `meteoriteName`, and the search text is never stored (`DI-no-personal-data`).
 
 `UC-DAT-filter-database` changes neither the model nor the file's fields. It reads `class`, `group`, `composition`, `country`, `dateFound` and `onDisplay`, which the browse and view rows already write. The import gains one rule: a future `dateFound` is left out. The applied filters are held only in memory, while the app is open.
+
+`UC-DAT-view-on-display-items` changes nothing in the model, the file or the import. It reads `onDisplay`, which the browse rows already write from `ON_DISPLAY`, and its on or off state is the applied filters' `onDisplayOnly`, held in memory like the rest.
 
 ## Reuse & cross-cutting
 
@@ -585,6 +650,8 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 **Accessibility in search (search).** The search box and its clear control each have a screen-reader label. Each time a result set replaces the last one, the screen sends a screen-reader announcement of the count (the use case's *Accessibility* note), **even when the count has not changed**. A live region alone would stay silent when the text does not change. The no-matches and search-failed messages are announced the same way. Result rows are `MeteoriteListItem`, with the browse rows' labels. The box and the count wrap at every text size.
 
 **Accessibility in filter (filter).** Every filter control has a screen-reader label made of the filter's name and its current value, for example "Country found, Mexico, Chile" or "Class, All" (the use case's *Accessibility* note; the requirement sets no wording). The Filter button's label carries the active count. The year range is chosen from two lists, so it never needs a drag. The no-matches message is words, announced like search's messages, and a new result set announces its count as search does. The sections between the pinned bars scroll, and every label and value wraps at every text size. The panel meets `USE-screen-reader` and `USE-text-scaling`, and claims no standard until one is named (`BR-accessibility-standard`, `OI-3`).
+
+**Accessibility on display (on display).** The On Display tile is a toggle in semantics, so the screen reader says "On Display" and whether it is on, and announces the change. It shows being on with a check icon as well as the selected color, never by color alone. The count is announced like any filter result. The tile's label wraps at every text size.
 
 The gallery has not chosen an accessibility standard yet (`BR-accessibility-standard`, `OI-3`), so this design claims none. Beyond `USE-screen-reader` and `USE-text-scaling`, it uses Flutter's Material defaults: each row is a button in semantics, tap targets are at least 48 dp, and colors come from the theme. It makes no live announcement while loading. When a standard is named, these rows are checked against it like every other screen.
 
@@ -639,7 +706,7 @@ Flows of `UC-DAT-search-database`. *Widget* tests run `DatabaseScreen` or `Monni
 | UC-DAT-search-database 6a | widget | With 3,000 synthetic records that all match, only rows near the screen are built, and scrolling to the end shows the last match |
 | UC-DAT-search-database 8a, \*a | widget | Back from View meteorite, and switching to another tab and back, each show the same text, results and scroll offset, with no loading state and no further `getAll()` call. Selecting a meteorite within 300 ms of the last keystroke and coming back keeps the offset. A tab switch removes keyboard focus from the search box |
 | Accessibility (search) | widget | The search box and clear control have labels. A new result set announces its count, including a second result set with the same count. At the largest preference size with a device scale of 2.0, the box, the count and the messages do not overflow in either language |
-| UC-DAT-search-database 4a, 6c, 5b with filters, On Display | none | 4a cannot happen in release 1.0. 6c and the filter part of 5b are tested with `UC-DAT-filter-database`. Search on the On Display screen (PRE-1, and the closing case of \*a) is built and tested with `UC-DAT-view-on-display-items` |
+| UC-DAT-search-database 4a, 6c, 5b with filters, On Display | none | 4a cannot happen in release 1.0. 6c and the filter part of 5b are tested with `UC-DAT-filter-database`. There is no On Display screen (use cases v2.12), so search PRE-1 and \*a have no On Display case. Searching while On Display is on is tested with `UC-DAT-view-on-display-items` |
 
 Flows of `UC-DAT-filter-database`. *Widget* tests run `DatabaseScreen` or `MonnigApp` with a fake repository whose records cover every filter, including records with no country and no year, and at least two different years. *Unit* tests run `MeteoriteFilters` and `FilterOptions` alone.
 
@@ -661,7 +728,25 @@ Flows of `UC-DAT-filter-database`. *Widget* tests run `DatabaseScreen` or `Monni
 | UC-DAT-filter-database opening while loading, empty catalog | widget | With a `getAll()` the test holds open, opening the sheet and applying shows only the newer query's result. With an empty catalog and On display only applied, the screen shows "No meteorites match current filters." |
 | Import (future date) | unit | A `dateFound` whose year is after the year the import runs is left out and printed, and its record is kept |
 | Accessibility (filter) | widget | Every filter control's label is its name and current value ("Class, All", "Country found, Mexico, Chile"), and the Filter button's label is "Filter, 2 active" with two filters applied. The years can be chosen without dragging. At the largest preference size with a device scale of 2.0, the title, Close, Clear all and Apply stay pinned and visible, the sections scroll between them, and nothing overflows in either language |
-| UC-DAT-filter-database 5a, closing the screen | none | 5a cannot happen in release 1.0. 3a was removed from the use case (v2.11). Closing the On Display screen, which clears the filters (\*a1), is built and tested with `UC-DAT-view-on-display-items` |
+| UC-DAT-filter-database 5a, On Display | none | 5a cannot happen in release 1.0. 3a was removed from the use case (v2.11). There is no On Display screen to close (use cases v2.12). The On Display tile is tested with `UC-DAT-view-on-display-items` |
+
+Flows of `UC-DAT-view-on-display-items`. *Widget* tests run `DatabaseScreen` or `MonnigApp` with a fake repository holding some records with `onDisplay` true and some false, across at least two classes. *Unit* tests run the repository or the import.
+
+| Use case, flow | Level | Asserts |
+|---|---|---|
+| UC-DAT-view-on-display-items main (steps 1–4, 6–7) | widget | Selecting the On Display tile shows only the `onDisplay` records, A to Z, with the count line, a badge of 1 and the tile shown as selected. Selecting one opens View meteorite for its `monnigNumber` |
+| UC-DAT-view-on-display-items 1a | widget | Selecting the tile again shows the full list with no count and no badge, and the tile is not selected. With another filter applied, it shows that filter's matches and a badge of 1 |
+| UC-DAT-view-on-display-items with search and other filters (step 2, 5a) | widget | With search text and Class = Iron applied, selecting the tile keeps both, shows only on-display Iron records that match the text, in search's order, with a badge of 2. Changing the text keeps the tile on |
+| UC-DAT-view-on-display-items 5b | widget | With the tile on, the panel's On display only switch is on. Switching it off and applying deselects the tile and lowers the badge. Switching it on in the panel and applying selects the tile |
+| UC-DAT-view-on-display-items 3a | widget | A `getAll()` that fails after the tile is selected shows the load-failure message with try again and no exception text, with the tile still selected. Try again after the fake recovers shows the on-display list |
+| UC-DAT-view-on-display-items 3b | widget | With no `onDisplay` record in the fake, selecting the tile shows "No meteorites match current filters." with Clear filters, in English and Spanish. Clear filters shows the full list and deselects the tile |
+| UC-DAT-view-on-display-items step 5 | widget | With 3,000 synthetic on-display records, only rows near the screen are built, and scrolling to the end shows the last one |
+| UC-DAT-view-on-display-items 7a, \*a | widget | Back from View meteorite, and switching to another tab and back, keep the tile on, the badge, the list and the scroll offset, with no further `getAll()` call |
+| UC-DAT-view-on-display-items 7b | unit | `getByMonnigNumber` returns a record whose `onDisplay` is false |
+| UC-DAT-view-on-display-items opening while loading | widget | With a `getAll()` the test holds open, selecting the tile twice shows only the newer query's result: the full list, with the tile not selected |
+| Import (`onDisplay`) | unit | `ON_DISPLAY` `Yes` gives `true`. `No`, `Yes - Admissions Office`, `Some` and blank give `false`, and none of them is printed |
+| Accessibility (on display) | widget | The tile's semantics are a toggle labeled "On Display" with its state, in English and Spanish, and the state changes when it is selected. The selected tile shows a check icon. At the largest preference size with a device scale of 2.0, the tile does not overflow |
+| UC-DAT-view-on-display-items 2a, 3c, 4a | none | 2a cannot happen in release 1.0. 3c and 4a are the browse rows: the same repository and `MeteoriteListItem` |
 
 ## Changes to the architecture-of-record
 
@@ -686,12 +771,14 @@ None.
 - **Search matches the name only (`OI-43`).** The scaffold also matched the Monnig #. If the gallery's labels show a number visitors could type, matching it is one more comparison in `MeteoriteSearch`.
 - **Garbled names cannot be found by their right spelling (`OI-56`).** "Vouill�" folds without its last letter, so "vouille" does not match it. The fix is in the data.
 - **`PER-filter-response` has no threshold (`OI-13`).** Each search folds about 3,000 short names, which should take a few milliseconds. If a measurement says otherwise, fold the names once per loaded list. The contract does not change.
-- **On Display comes later.** Search and filter are wired together on the Meteorite Database screen. The On Display design wires its own search box and the same `FilterPanel`, with On display only fixed on (`UC-DAT-view-on-display-items`). Until then, PRE-1's On Display screen and the closing case of search \*a and filter \*a are not met.
+- **On Display is one tap, not a place (on display).** Visitors who expected a separate "what's on view" page now get the Database screen with the tile on. If gallery testing shows they miss it, a screen can be added later as a route that opens the Database screen with the tile on, with no change to the query.
 - **The bottom sheet at the largest text size (filter).** The panel holds five filters, two of them long lists, in a sheet. Its sections collapse and scroll between pinned bars, and it can grow to full height, but if the manual pass (§8.2.10) finds it cramped, the fallback is the full-screen route that was rejected (Key decisions). `FilterPanel`'s contract (applied filters in, new filters or `null` out) does not change.
 - **The country list shows the data's spellings (`OI-62`).** The import writes countries as stored, so "Mexivo", "USAdd", "UK" beside "United Kingdom", "England", "Australia?" and "France or Belgium" each appear as their own choice, and a visitor who selects Mexico misses the one "Mexivo" record. The developer will answer `OI-62` from the data. Any fix belongs in the import or at the source, not in the app.
 - **No Iron, Stone and Stony-iron filter (`OI-63`).** The gallery's sections are arranged that way, and a visitor may expect to filter by it. If the gallery wants it, it is a new derived field written by the import and one more filter, and the use case changes first.
 - **Composition has no data (`OI-56`).** The filter is left out until a source column is named.
-- **On display only needs on-display data (`OI-44`).** The switch reads `onDisplay`. The on-display data must be added to the source before implementation. If `OI-44` picks another source, only the import or the repository changes.
+- **On-display data (`OI-44`).** The switch and the tile read `onDisplay`, which the import writes from the old data's `ON_DISPLAY`: 137 records are `Yes` today. If `OI-44`'s administrators later keep it elsewhere, only the import or the repository changes.
+- **Four `ON_DISPLAY` values are not `Yes` or `No` (on display).** Two `Yes - Admissions Office`, one `Some` and one blank are imported as not on display, so those meteorites never appear with On Display on. By the developer's decision the data is left as it is here, and they will be fixed at the source later. The import does not change.
+- **`onDisplay` is only as current as the source (`BR-permanent-exhibit`, `MNT-content-update`).** In release 1.0 a change of display reaches visitors only with the next release's bundled content.
 - **Future dates from the Spring.** In 1.0 the import leaves out future dates. Once administrators enter content in Firestore, they bypass the import, so future dates must be prevented where they enter it (`UC-ADM-update-content`). The app still never reads the clock (§8.2.2).
 - **The new Spanish strings** are drafted, not reviewed (`OI-9`). The pull request lists them for the reviewer.
 - **`PER-filter-response` applies to filter too (`OI-13`).** Filtering about 3,000 records is a few set lookups each, so it adds little to search's few milliseconds.
@@ -702,6 +789,6 @@ None.
 
 _[Start a **fresh** agent session in plan mode. Give it only the use case, the business rules it cites, the architecture-of-record's section 8, and this document, and ask:_
 
-> _List every point you would still have to guess to implement `UC-DAT-filter-database` (or, for the earlier designs, `UC-DAT-search-database`, `UC-DAT-view-meteorite` or `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
+> _List every point you would still have to guess to implement `UC-DAT-view-on-display-items` (or, for the earlier designs, `UC-DAT-filter-database`, `UC-DAT-search-database`, `UC-DAT-view-meteorite` or `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
 
 _For each item, either fix this document or keep the guess with one line on why a wrong guess breaks no requirement. Paste the list and answers into the pull request under How it was verified, in a collapsed `<details><summary>Questions test</summary> … </details>` block.]_
