@@ -137,7 +137,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-view-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-TTS-voice-speed` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-PREF-reset-preferences` | ❌ Not started |  | `v1.0.0` |  |  |  |
-| `FR-DATA-no-results` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `FR-DATA-no-results` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-PLAN-contact-link` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `FR-PLAN-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
