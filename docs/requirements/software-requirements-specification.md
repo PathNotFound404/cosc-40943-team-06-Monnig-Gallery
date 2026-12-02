@@ -46,6 +46,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-12-01 | 0.5 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): `FR-DATA-load-failure` no longer cites the removed browse 6a; `FR-DATA-missing-field` text follows the selected language; image ownership cites `OI-54`, not `OI-15` | Cody Pinkston |
 | 2026-12-01 | 0.6 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): §7.2 `class` and `group` are text holding the catalog's own terms, because the old data uses neither enum list (`OI-56`) | Cody Pinkston |
 | 2026-12-01 | 0.7 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): `FR-DATA-no-results` covers a search as well as filters, which search 5b already cited; `PER-filter-response` covers a search, as the search use case's *Performance* note says | Cody Pinkston |
+| 2026-12-02 | 0.8 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): §7.2's "Used by" cells name the current filters (class, group, country, year found); `locationFound` is no longer filtered, and the step numbers of the 2022 filter draft are gone | Cody Pinkston |
 
 ---
 
@@ -313,12 +314,12 @@ _[Each entity's fields, with data type, allowed values, defaults, and validation
 |---|---|---|---|---|---|
 | `monnigNumber` | text | Yes | The gallery's catalog number; unique | identity | Monnig # |
 | `meteoriteName` | text | Yes | — | `UC-DAT-browse-database` (list item), `UC-DAT-view-meteorite` | Meteorite Name |
-| `class` | text | No | One of the catalog's classes, stored as one canonical English term (Ordinary Chondrite, Carbonaceous Chondrite, Enstatite Chondrite, Chondrite, Achondrite, Primitive Achondrite, Differentiated Achondrite, Enstatite Achondrite, Iron); shown in the selected language where the app knows the term, otherwise as stored. The old data does not use Iron/Stone/Stony-iron (`OI-56`) | type filter, detail | Class |
-| `group` | text | No | The catalog's group, a scientific code (H, L, IAB, CV, ...) or a named group (Eucrite, Pallasite, ...); named groups shown in the selected language where the app knows the term, codes as stored (`OI-56`) | type filter, detail | Group |
+| `class` | text | No | One of the catalog's classes, stored as one canonical English term (Ordinary Chondrite, Carbonaceous Chondrite, Enstatite Chondrite, Chondrite, Achondrite, Primitive Achondrite, Differentiated Achondrite, Enstatite Achondrite, Iron); shown in the selected language where the app knows the term, otherwise as stored. The old data does not use Iron/Stone/Stony-iron (`OI-56`) | class filter, detail | Class |
+| `group` | text | No | The catalog's group, a scientific code (H, L, IAB, CV, ...) or a named group (Eucrite, Pallasite, ...); named groups shown in the selected language where the app knows the term, codes as stored (`OI-56`) | group filter, detail | Group |
 | `composition` | text | No | Allowed values TBD (`OI-4`) | composition filter | — |
-| `country` | text | No | — | location filter | Country |
-| `locationFound` | text | No | Text-matched by the location filter (`UC-DAT-filter-database` step 5) | location filter, detail | — |
-| `dateFound` | date or year | No | Not in the future; precision TBD (`OI-4`) | time-range filter (step 6), detail | — |
+| `country` | text | No | Stored spellings vary (`OI-62`) | country filter | Country |
+| `locationFound` | text | No | Free text; not filtered (`UC-DAT-filter-database`, *Changes from the 2022 draft*) | detail | — |
+| `dateFound` | date or year | No | Not in the future; precision TBD (`OI-4`) | year-found filter, detail | — |
 | `fall` | boolean | No | Whether the fall was observed | detail | Fall |
 | `onDisplay` | boolean | Yes | Default `false` | on-display filter | — |
 | `description` | long text, per language | No | — | detail, `FR-TTS-read-description` | — |

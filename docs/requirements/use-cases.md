@@ -41,6 +41,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/1/26 | 2.7 | From the `UC-DAT-browse-database` questions test: the browse *Scale* note says records that fail the pre-release content checks are left out until corrected | Cody Pinkston |
 | 12/1/26 | 2.9 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): search ignores every character that is not a letter or digit, not only spaces and hyphens, and 3c covers text with nothing else; search \*a and filter \*a keep the search and filters across a tab switch, as browse \*b keeps the list, and clear them only when the screen is closed | Cody Pinkston |
 | 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
+| 12/2/26 | 2.10 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): the Class and Group filters offer the catalog's own classes and groups (SRS §7.2), not Iron/Stone/Stony-iron and Chondrite/Primitive achondrite/Achondrite, which the data does not hold (`OI-56`, `OI-63`); Group narrows as the visitor types, like Country; step 2 says a filter the catalog holds no values for is left out; step 7 keeps search's order when there is search text | Cody Pinkston |
 
 ---
 
@@ -1415,9 +1416,10 @@ _Data fields:_
 
 1. The visitor selects Filter.
 2. The system opens the filter panel, showing each filter with its applied value ("All" if none):
-    - Class: Iron, Stone, Stony-iron. Any number can be selected.
-    - Group: Chondrite, Primitive achondrite, Achondrite. Any number can be selected.
+    - Class: the classes the catalog holds (SRS §7.2). Any number can be selected.
+    - Group: a list of the groups the catalog holds, which narrows as the visitor types. Any number can be selected.
     - Composition: the values the catalog holds (`OI-56`). Any number can be selected.
+    - A filter the catalog holds no values for is left out of the panel (Assumptions).
     - Country found: a list of the countries the catalog holds, which narrows as the visitor types. Any number can be selected.
     - Year found: a range from the earliest to the latest year in the catalog, set with a two-handle slider or by typing the two years.
     - On display only: a switch, off by default.
@@ -1425,7 +1427,7 @@ _Data fields:_
 4. The visitor selects Apply.
 5. The system closes the panel, requests from the catalog the meteorites that match the applied filters and any search text, and shows that the list is loading.
 6. The catalog returns the matches.
-7. The system shows the matching meteorites, sorted A to Z by name, with the number found, and shows the number of active filters on the Filter control.
+7. The system shows the matching meteorites, sorted A to Z by name (or, when there is search text, in the order `UC-DAT-search-database` gives them), with the number found, and shows the number of active filters on the Filter control.
 8. The visitor selects a meteorite.
 9. The system opens it in View meteorite.
 10. Use case ends.
@@ -1482,8 +1484,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
-| `class` | enum | Filter: any of Iron, Stone, Stony-iron. Labels shown in the selected language. | Read-only to visitors | Class |
-| `group` | enum | Filter: any of Chondrite, Primitive achondrite, Achondrite (list to confirm, SRS §7.2). Labels shown in the selected language. | Read-only to visitors | Group |
+| `class` | text | Filter: any of the classes the catalog holds (SRS §7.2). Labels shown in the selected language where the app knows the term, otherwise as stored. Whether visitors also want Iron, Stone and Stony-iron is `OI-63`. | Read-only to visitors | Class |
+| `group` | text | Filter: any of the groups the catalog holds (SRS §7.2). Named groups shown in the selected language where the app knows the term, codes as stored. | Read-only to visitors | Group |
 | `composition` | text | Filter: any of the values the catalog holds. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Filter: any of the countries the catalog holds. Shown as stored. | Read-only to visitors | Country |
 | `dateFound` | date or year | Filter: by year only, from and to inclusive. From is not after To; neither is in the future. Precision TBD (`OI-56`). | Read-only to visitors | — |
