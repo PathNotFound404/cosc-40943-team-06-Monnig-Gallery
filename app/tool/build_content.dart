@@ -3,28 +3,35 @@
 //   cd app
 //   dart run tool/build_content.dart
 //
-// Reads:
+// Reads (never changes):
 //   docs/data/meteoriteCollection.json                  the gallery catalog, one row per specimen
-//   docs/data/meteoriteCollectionWithDiscription.json   descriptions and photo file names
+//   docs/data/meteoriteCollectionWithDiscription.json   descriptions and photo names
 //   docs/data/sections.json                             rooms and sections (OI-23)
-//   docs/data/photos/                                   meteorite photos, if any (optional)
 //
 // Writes (overwriting what is there):
 //   app/assets/content/meteorites.json
 //   app/assets/content/rooms.json
 //   app/assets/content/sections.json
-//   app/assets/images/<monnigNumber>[-n].<ext>
 //
-// Field names are SRS §7.2's, camelCase, one file per kind of record
-// (architecture §8.2.3), so Firestore documents can use the same names in
-// Spring (`KD-firestore`). This conversion runs before a release, never in the
-// app. Run it again whenever a file in docs/data changes, and commit the
-// output.
+// Every column of the source data is kept, renamed to camelCase (SRS §7.2,
+// architecture §8.2.3), so Firestore documents can use the same names in
+// Spring (`KD-firestore`). Values are kept as written, "Unknown" included;
+// only empty values are left out. Each meteorite record holds:
+//   - summary fields the app uses (name, class, onDisplay, ...), taken from
+//     the catalog;
+//   - `specimens`: every catalog row for that meteorite, all columns;
+//   - `description` and `picture` from the descriptions file, and
+//     `descriptionRecord`: that file's other columns, which often disagree
+//     with the catalog. The catalog wins in the summary fields.
+//
+// This conversion runs before a release, never in the app. Run it again
+// whenever a file in docs/data changes, and commit the output.
 import 'dart:convert';
 import 'dart:io';
 
 /// Catalog numbers that are wrong in the source files, and what they should
-/// be. Each was checked by hand against the meteorite's name.
+/// be. Used only to match records; the original numbers stay in the output
+/// (`specimenNumber`, `descriptionRecord.catalog`).
 const _numberCorrections = {
   // Specimen "N1309.2" is NWA 3133, which is M1309 everywhere else.
   'N1309': 'M1309',
@@ -33,21 +40,49 @@ const _numberCorrections = {
   'M12031': 'M1203',
 };
 
-/// ON_DISPLAY values that mean "in the gallery". "Yes - Admissions Office"
-/// is deliberately not one: a visitor can't find it in the gallery.
-const _onDisplayValues = {'yes', 'some'};
+/// Catalog columns and their names in the content files.
+const _catalogFields = {
+  'SPECIMEN__': 'specimenNumber',
+  'METEORITE_': 'meteoriteName',
+  'CLASS': 'class',
+  'GROUP': 'group',
+  'CLAN': 'clan',
+  'TYPE': 'type',
+  'COUNTRY': 'country',
+  'LOCATION': 'locationFound',
+  'DATE_FOUND': 'dateFound',
+  'FALL_': 'fall',
+  'FALL': 'fallAlt',
+  'CIRCUMSTAN': 'circumstances',
+  'WEIGHT_OF_': 'weight',
+  'TOTAL_KNOW': 'totalKnownWeight',
+  'ON_DISPLAY': 'onDisplay',
+  'ON_LOAN_': 'onLoan',
+  'TEACHING_C': 'teachingCollection',
+  'NOTES': 'notes',
+  'FIELD_14': 'field14',
+  'FIELD_25': 'field25',
+};
 
-const _imageExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
+/// Descriptions-file columns that go in `descriptionRecord`. DESCRIPTION and
+/// PICTURES go on the meteorite itself.
+const _descriptionFields = {
+  'CATALOG': 'catalog',
+  'METEORITE_': 'meteoriteName',
+  'CATEGORY': 'category',
+  'CLASS': 'class',
+  'GROUP': 'group',
+  'LOCATION': 'locationFound',
+  'DATE_FOUND': 'dateFound',
+};
 
-final _warnings = <String>[];
+final _warnings = <String>{};
 void _warn(String message) => _warnings.add(message);
 
 void main() {
   final appDir = File.fromUri(Platform.script).parent.parent;
   final dataDir = Directory('${appDir.parent.path}/docs/data');
   final contentDir = Directory('${appDir.path}/assets/content');
-  final imagesDir = Directory('${appDir.path}/assets/images');
-  final photosDir = Directory('${dataDir.path}/photos');
 
   final catalog = _readList('${dataDir.path}/meteoriteCollection.json');
   final described = _readList(
@@ -56,27 +91,24 @@ void main() {
   final layout = _readJson('${dataDir.path}/sections.json');
 
   final meteorites = _buildMeteorites(catalog, described);
-  _attachImages(meteorites, described, photosDir, imagesDir);
-
   final (rooms, sections) = _buildRoomsAndSections(layout);
 
   contentDir.createSync(recursive: true);
-  _writeJson('${contentDir.path}/meteorites.json', meteorites.values.toList());
+  _writeJson('${contentDir.path}/meteorites.json', meteorites);
   _writeJson('${contentDir.path}/rooms.json', rooms);
   _writeJson('${contentDir.path}/sections.json', sections);
 
-  final withDescription = meteorites.values
+  final specimens = meteorites.fold<int>(
+    0,
+    (n, m) => n + (m['specimens'] as List).length,
+  );
+  final onDisplay = meteorites.where((m) => m['onDisplay'] == true).length;
+  final withDescription = meteorites
       .where((m) => m.containsKey('description'))
       .length;
-  final withImages = meteorites.values
-      .where((m) => m.containsKey('images'))
-      .length;
-  final onDisplay = meteorites.values
-      .where((m) => m['onDisplay'] == true)
-      .length;
   stdout.writeln(
-    'Wrote ${meteorites.length} meteorites ($onDisplay on display, '
-    '$withDescription with a description, $withImages with photos), '
+    'Wrote ${meteorites.length} meteorites ($specimens specimens, '
+    '$onDisplay on display, $withDescription with a description), '
     '${rooms.length} rooms and ${sections.length} sections.',
   );
   if (_warnings.isNotEmpty) {
@@ -91,50 +123,55 @@ void main() {
 // Meteorites
 
 /// Groups the catalog's specimen rows (M8.1, M8.2, ...) into one record per
-/// meteorite (M8), keyed and sorted by name.
-Map<String, Map<String, Object?>> _buildMeteorites(
+/// meteorite (M8), sorted by name.
+List<Map<String, Object?>> _buildMeteorites(
   List<Map<String, dynamic>> catalog,
   List<Map<String, dynamic>> described,
 ) {
-  final specimensByNumber = <String, List<Map<String, dynamic>>>{};
+  final rowsByNumber = <String, List<Map<String, dynamic>>>{};
+  final noNumber = <Map<String, dynamic>>[];
   for (final row in catalog) {
     final specimen = _text(row['SPECIMEN__']);
     if (specimen == null) {
-      _warn(
-        'Skipped a catalog row with no specimen number '
-        '(${_text(row['METEORITE_']) ?? 'no name'}).',
-      );
-      continue;
-    }
-    final number = _monnigNumber(specimen.split('.').first);
-    specimensByNumber.putIfAbsent(number, () => []).add(row);
-  }
-
-  final descriptions = <String, String>{};
-  for (final row in described) {
-    final number = _monnigNumber(_text(row['CATALOG']) ?? '');
-    final text = _text(row['DESCRIPTION']);
-    if (!specimensByNumber.containsKey(number)) {
-      _warn(
-        'Description for ${_text(row['METEORITE_'])} ($number) matches no '
-        'catalog number; not used.',
-      );
-    } else if (text != null) {
-      descriptions[number] = text;
+      noNumber.add(row);
+    } else {
+      final number = _monnigNumber(specimen.split('.').first);
+      rowsByNumber.putIfAbsent(number, () => []).add(row);
     }
   }
 
-  final records = <Map<String, Object?>>[];
-  specimensByNumber.forEach((number, rows) {
+  // A row with no specimen number joins the meteorite with its name.
+  for (final row in noNumber) {
+    final name = _text(row['METEORITE_'])?.toLowerCase();
+    final match = rowsByNumber.values.where(
+      (rows) => rows.any((r) => _text(r['METEORITE_'])?.toLowerCase() == name),
+    );
+    if (name != null && match.isNotEmpty) {
+      match.first.add(row);
+    } else {
+      _warn(
+        'Catalog row with no specimen number and no matching name '
+        '(${_text(row['METEORITE_']) ?? 'no name'}); not used.',
+      );
+    }
+  }
+
+  final records = <String, Map<String, Object?>>{};
+  rowsByNumber.forEach((number, rows) {
+    /// The first known value of [key] among the specimens, else the first
+    /// value at all (which may be "Unknown").
     String? first(String key) {
+      String? fallback;
       for (final row in rows) {
-        final value = _known(row[key]);
-        if (value != null) return value;
+        final value = _text(row[key]);
+        if (value == null) continue;
+        if (value.toLowerCase() != 'unknown') return value;
+        fallback ??= value;
       }
-      return null;
+      return fallback;
     }
 
-    final record = <String, Object?>{
+    records[number] = {
       'monnigNumber': number,
       'meteoriteName': _name(number, rows),
       'class': first('CLASS'),
@@ -144,16 +181,33 @@ Map<String, Map<String, Object?>> _buildMeteorites(
       // Kept as the catalog gives it: a year, a date, or a time and date.
       'dateFound': first('DATE_FOUND'),
       'fall': _yesNo(first('FALL_') ?? first('FALL')),
+      // Only "Yes" counts; "Some", "Yes - Admissions Office" and the rest
+      // don't, for now. Each specimen keeps its own text.
       'onDisplay': rows.any(
-        (r) => _onDisplayValues.contains(_text(r['ON_DISPLAY'])?.toLowerCase()),
+        (r) => _text(r['ON_DISPLAY'])?.toLowerCase() == 'yes',
       ),
-      if (descriptions[number] != null)
-        'description': {'en': descriptions[number]},
+      'specimens': [for (final r in rows) _rename(r, _catalogFields)],
     }..removeWhere((_, value) => value == null);
-    records.add(record);
   });
 
-  records.sort((a, b) {
+  for (final row in described) {
+    final number = _monnigNumber(_text(row['CATALOG']) ?? '');
+    final record = records[number];
+    if (record == null) {
+      _warn(
+        'Description for ${_text(row['METEORITE_'])} ($number) matches no '
+        'catalog number; not used.',
+      );
+      continue;
+    }
+    final description = _text(row['DESCRIPTION']);
+    final picture = _text(row['PICTURES']);
+    if (description != null) record['description'] = {'en': description};
+    if (picture != null) record['picture'] = picture;
+    record['descriptionRecord'] = _rename(row, _descriptionFields);
+  }
+
+  return records.values.toList()..sort((a, b) {
     final byName = (a['meteoriteName'] as String).toLowerCase().compareTo(
       (b['meteoriteName'] as String).toLowerCase(),
     );
@@ -161,7 +215,25 @@ Map<String, Map<String, Object?>> _buildMeteorites(
         ? byName
         : (a['monnigNumber'] as String).compareTo(b['monnigNumber'] as String);
   });
-  return {for (final r in records) r['monnigNumber'] as String: r};
+}
+
+/// [row]'s non-empty values under their new names, in [names]' order. Warns
+/// about a column [names] doesn't know, so a new column isn't lost silently.
+Map<String, Object?> _rename(
+  Map<String, dynamic> row,
+  Map<String, String> names,
+) {
+  for (final key in row.keys) {
+    if (!names.containsKey(key) &&
+        key != 'DESCRIPTION' &&
+        key != 'PICTURES') {
+      _warn('Unknown column "$key"; add it to build_content.dart.');
+    }
+  }
+  return {
+    for (final e in names.entries)
+      if (_value(row[e.key]) != null) e.value: _value(row[e.key]),
+  };
 }
 
 /// "157" → "M157", "n1309" → "M1309" (see [_numberCorrections]).
@@ -191,106 +263,6 @@ String _name(String number, List<Map<String, dynamic>> rows) {
     );
   }
   return names.first;
-}
-
-// ---------------------------------------------------------------------------
-// Photos
-
-/// Copies each meteorite's photos into [imagesDir] as `<monnigNumber>.<ext>`
-/// (then `-2`, `-3`, ...) and lists them in its `images` field. A photo is
-/// found in [photosDir] either by the file name in the descriptions file's
-/// PICTURES column, or by being named after the Monnig number (M8.png,
-/// M8-2.jpg), which is how new photos should be named (OI-54).
-void _attachImages(
-  Map<String, Map<String, Object?>> meteorites,
-  List<Map<String, dynamic>> described,
-  Directory photosDir,
-  Directory imagesDir,
-) {
-  // Start clean so a removed photo doesn't stay in the app.
-  if (imagesDir.existsSync()) {
-    for (final f in imagesDir.listSync().whereType<File>()) {
-      if (_isImage(f.path)) f.deleteSync();
-    }
-  } else {
-    imagesDir.createSync(recursive: true);
-  }
-
-  final photos = photosDir.existsSync()
-      ? photosDir
-            .listSync()
-            .whereType<File>()
-            .where((f) => _isImage(f.path))
-            .toList()
-      : <File>[];
-  final photosByName = {
-    for (final f in photos) _basename(f.path).toLowerCase(): f,
-  };
-
-  final sources = <String, List<File>>{};
-  void add(String number, File file) {
-    final list = sources.putIfAbsent(number, () => []);
-    if (!list.any((f) => f.path == file.path)) list.add(file);
-  }
-
-  final missing = <String>[];
-  for (final row in described) {
-    final number = _monnigNumber(_text(row['CATALOG']) ?? '');
-    final picture = _text(row['PICTURES']);
-    if (picture == null || !meteorites.containsKey(number)) continue;
-    final lower = picture.toLowerCase();
-    final file =
-        photosByName[lower] ??
-        _imageExtensions
-            .map((ext) => photosByName['$lower$ext'])
-            .firstWhere((f) => f != null, orElse: () => null);
-    if (file == null) {
-      missing.add('$picture ($number)');
-    } else {
-      add(number, file);
-    }
-  }
-
-  final byNumber = RegExp(r'^(M\d+)(?:-\d+)?\.[a-z]+$', caseSensitive: false);
-  for (final file in photos..sort((a, b) => a.path.compareTo(b.path))) {
-    final match = byNumber.firstMatch(_basename(file.path));
-    if (match == null) continue;
-    final number = match.group(1)!.toUpperCase();
-    if (meteorites.containsKey(number)) {
-      add(number, file);
-    } else {
-      _warn('Photo ${_basename(file.path)} matches no catalog number.');
-    }
-  }
-
-  sources.forEach((number, files) {
-    final paths = <String>[];
-    for (var i = 0; i < files.length; i++) {
-      final ext = _extension(files[i].path).toLowerCase();
-      final name = i == 0 ? '$number$ext' : '$number-${i + 1}$ext';
-      files[i].copySync('${imagesDir.path}/$name');
-      paths.add('assets/images/$name');
-    }
-    meteorites[number]!['images'] = paths;
-  });
-
-  if (missing.isNotEmpty) {
-    _warn(
-      '${missing.length} photos named in the descriptions file are not in '
-      'docs/data/photos: ${missing.join(', ')}.',
-    );
-  }
-}
-
-bool _isImage(String path) =>
-    _imageExtensions.contains(_extension(path).toLowerCase());
-
-String _basename(String path) => path.split(Platform.pathSeparator).last;
-
-String _extension(String path) {
-  final name = _basename(path);
-  final dot = name.lastIndexOf('.');
-  return dot < 0 ? '' : name.substring(dot);
 }
 
 // ---------------------------------------------------------------------------
@@ -338,18 +310,16 @@ String _extension(String path) {
 // ---------------------------------------------------------------------------
 // Helpers
 
+/// [value] as trimmed text, or null if empty.
 String? _text(Object? value) {
   if (value == null) return null;
   final s = value.toString().trim();
   return s.isEmpty ? null : s;
 }
 
-/// Like [_text], but "Unknown" counts as missing, so the app shows its own
-/// missing-field text (`FR-DATA-missing-field`).
-String? _known(Object? value) {
-  final s = _text(value);
-  return s == null || s.toLowerCase() == 'unknown' ? null : s;
-}
+/// [value] as the source gives it (a string trimmed, a number as is), or
+/// null if empty.
+Object? _value(Object? value) => value is String ? _text(value) : value;
 
 bool? _yesNo(String? value) => switch (value?.toLowerCase()) {
   'yes' => true,

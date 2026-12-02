@@ -94,16 +94,16 @@ Tests build `MonnigApp` with the fakes directly; see `test/app_test.dart`.
 
 ## Content
 
-Meteorites, rooms and sections ship inside the app as JSON in `assets/content/`, and photos in `assets/images/` (`KD-bundled-content`). They are **generated** from `docs/data`; don't edit them by hand. After changing anything in `docs/data`, rebuild and commit the output:
+Meteorites, rooms and sections ship inside the app as JSON in `assets/content/` (`KD-bundled-content`). They are **generated** from `docs/data`; don't edit them by hand. After changing anything in `docs/data`, rebuild and commit the output:
 
 ```sh
 cd app
 dart run tool/build_content.dart
 ```
 
-The script prints what it wrote and a list of warnings about the source data (conflicting names, photos it couldn't find). Field names are the SRS §7.2 data dictionary's, so Firestore documents can use the same names in Spring (`KD-firestore`).
+The script prints what it wrote and a list of warnings about the source data (conflicting names, descriptions that match no meteorite). Field names are the SRS §7.2 data dictionary's, so Firestore documents can use the same names in Spring (`KD-firestore`).
 
-To add photos, put them in `docs/data/photos/` (see the README there) and rerun the script.
+Every column of `docs/data` is kept, renamed to camelCase, with values as written ("Unknown" included). Each meteorite has summary fields taken from the catalog (name, class, `onDisplay`, ...), a `specimens` list holding every catalog row for it, and, if it has one, `description`, `picture` (the photo's file name, as text) and `descriptionRecord` (the descriptions file's other columns, which often disagree with the catalog). `onDisplay` is true only if a specimen says exactly "Yes".
 
 Only `BundledMeteoriteRepository` and `BundledGalleryRepository` read these files. Screens ask the repositories, never the assets, so the Spring move to Firestore replaces those two classes and nothing else.
 
