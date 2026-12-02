@@ -37,6 +37,13 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/20/26 | 2.3 | Resolve conflicts between use cases (team meeting 2026-11-20): favorites, reset, hidden meteorites, 3D model, Listen, captions, Settings confirm step, narration, room and section flow, tour, `onDisplay`; fix stale references and open-issue numbers | Cody Pinkston |
 | 11/30/26 | 2.4 | Apply open-issue answers from the 11/20 meeting: voice speed steps, built-in text-to-speech, data source, 3D models, favorites, tappable sections and fixed map, paragraph resume | Cody Pinkston |
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
+| 12/1/26 | 2.6 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): the collection is read once and the list builds items as the visitor scrolls, so browse loses its batches and extension 6a, and search, filter, and on-display follow; browse \*b keeps the list's place across tabs and 3c2 leaves out records with no `monnigNumber`; image rights cite `OI-54`, not `OI-15`, in every `images` row | Cody Pinkston |
+| 12/1/26 | 2.7 | From the `UC-DAT-browse-database` questions test: the browse *Scale* note says records that fail the pre-release content checks are left out until corrected | Cody Pinkston |
+| 12/1/26 | 2.9 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): search ignores every character that is not a letter or digit, not only spaces and hyphens, and 3c covers text with nothing else; search \*a and filter \*a keep the search and filters across a tab switch, as browse \*b keeps the list, and clear them only when the screen is closed | Cody Pinkston |
+| 12/1/26 | 2.8 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): `class` and `group` are the catalog's own terms, translated where the app knows them; 3a says a partial record means a failed load; 5b1 no longer names a "default image view" Flutter does not have | Cody Pinkston |
+| 12/2/26 | 2.10 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): the Class and Group filters offer the catalog's own classes and groups (SRS §7.2), not Iron/Stone/Stony-iron and Chondrite/Primitive achondrite/Achondrite, which the data does not hold (`OI-56`, `OI-63`); Group narrows as the visitor types, like Country; step 2 says a filter the catalog holds no values for is left out; step 7 keeps search's order when there is search text | Cody Pinkston |
+| 12/2/26 | 2.11 | From the `UC-DAT-filter-database` questions test: Year found is chosen from two lists of the catalog's years, so 3a (an invalid range) is removed and its label retired; 2a leaves out the filters whose values could not be loaded, keeps hidden applied filters, and tries again when the panel reopens; the *Accessibility* note and the `dateFound` row follow | Cody Pinkston |
+| 12/2/26 | 2.12 | From the `UC-DAT-view-on-display-items` design ([dat.md](../design/dat.md)): On Display is a shortcut on the Meteorite Database screen that turns the "On display only" filter on and off, not a separate screen reached from Home (the Home screen is the tab bar, which has no On Display entry). Its 3a and 3b follow filter 6a and 6b, 1a turns it off, and \*a is the tab switch. Search and filter lose the On Display screen from PRE-1 and the "closing the screen" case from \*a1 | Cody Pinkston |
 
 ---
 
@@ -1161,7 +1168,7 @@ _Data fields (held in memory on the device only; never saved):_
 
 **Trigger:** The visitor selects the Meteorite Database on the Home screen.
 
-**Description:** The visitor opens the list of every meteorite in the Monnig collection, on display or not, and scrolls through it in alphabetical order by name. The list loads in batches as the visitor scrolls, so the first meteorites appear without waiting for the whole collection of about 3,000 to load (`SCA-full-collection`). Selecting a meteorite opens it in View meteorite. Searching, filtering, and showing only items on display are separate use cases. This use case replaces `UC-DAT-display-database`, which has been removed.
+**Description:** The visitor opens the list of every meteorite in the Monnig collection, on display or not, and scrolls through it in alphabetical order by name. The app reads the whole collection of about 3,000 meteorites once (`SCA-full-collection`) and builds the list's items only as the visitor scrolls to them. Selecting a meteorite opens it in View meteorite. Searching, filtering, and showing only items on display are separate use cases. This use case replaces `UC-DAT-display-database`, which has been removed.
 
 **Preconditions:**
 
@@ -1176,11 +1183,11 @@ _Data fields (held in memory on the device only; never saved):_
 **Main Success Scenario:**
 
 1. The visitor selects the Meteorite Database on the Home screen.
-2. The system opens the Meteorite Database screen, shows that the list is loading, and requests the first batch of meteorites from the catalog, sorted A to Z by name.
-3. The catalog returns the batch.
+2. The system opens the Meteorite Database screen, shows that the list is loading, and requests the meteorites from the catalog, sorted A to Z by name.
+3. The catalog returns the meteorites.
 4. The system shows the list. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
 5. The visitor scrolls down the list.
-6. As the visitor nears the end of the loaded items, the system requests the next batch from the catalog and adds it to the end of the list without moving the visitor's place. Steps 5 and 6 repeat as the visitor keeps scrolling.
+6. The system shows the next meteorites as the visitor scrolls to them, without moving the visitor's place. Steps 5 and 6 repeat as the visitor keeps scrolling.
 7. The visitor selects a meteorite.
 8. The system opens the selected meteorite in View meteorite.
 9. Use case ends.
@@ -1189,8 +1196,8 @@ _Data fields (held in memory on the device only; never saved):_
 
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
     - 2a1. The system shows the meteorites it already has, in the same order, with a notice that the list may be incomplete while offline.
-    - 2a2. Flow continues at step 4. When the visitor reaches the end of those meteorites, step 6 fails as in 6a.
-- **3a. The catalog cannot be reached (including when the device is offline and has no meteorites loaded yet), returns an error, or returns only part of the first batch.**
+    - 2a2. Flow continues at step 4. The list ends after the last of those meteorites, as in 6b.
+- **3a. The catalog cannot be reached (including when the device is offline and has no meteorites loaded yet), returns an error, or returns only part of the meteorites.**
     - 3a1. The system shows a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app, including Home and Settings, stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2.
     - 3a3. Otherwise the visitor leaves the screen, and use case ends.
@@ -1199,16 +1206,13 @@ _Data fields (held in memory on the device only; never saved):_
     - 3b2. Use case ends.
 - **3c. A returned record is missing a field the list shows, or is malformed.**
     - 3c1. A record with no name shows "[NOT INDICATED]" as its name and can still be selected (`FR-DATA-missing-field`).
-    - 3c2. A record that cannot be read at all is left out, and the rest of the batch is shown. The app does not crash (`ROB-no-crash-on-bad-data`).
+    - 3c2. A record that cannot be read at all, or has no `monnigNumber` to open it by, is left out, and the rest are shown. The app does not crash (`ROB-no-crash-on-bad-data`).
     - 3c3. Flow continues at step 4.
 - **4a. A meteorite's image fails to load, or is still loading.**
     - 4a1. The system shows the placeholder image in its place. The item can still be selected.
     - 4a2. Flow continues at step 5.
-- **6a. The next batch cannot be loaded.**
-    - 6a1. The system keeps every meteorite already shown, and shows at the end of the list that more could not be loaded, with a way to try again (`FR-DATA-load-failure`).
-    - 6a2. If the visitor tries again, flow rejoins at step 6. The visitor can still select any meteorite already shown (step 7).
-- **6b. Every meteorite has been loaded.**
-    - 6b1. The system makes no more requests, and the list ends after the last meteorite.
+- **6b. The visitor reaches the last meteorite.** (6a, a later batch failing to load, was removed in v2.6: the whole collection is read at step 2, so a failure is 3a.)
+    - 6b1. The list ends after the last meteorite.
     - 6b2. Flow continues at step 7.
 - **8a. The visitor comes back from View meteorite.**
     - 8a1. The system shows the list at the same place, without reloading the meteorites already loaded.
@@ -1216,12 +1220,12 @@ _Data fields (held in memory on the device only; never saved):_
 - **\*a. The visitor chooses to search or filter the list.**
     - \*a1. The system hands off to Search database or Filter database.
     - \*a2. Use case ends.
-- **\*b. The visitor leaves the Meteorite Database screen for Home.**
-    - \*b1. Use case ends. The next time the visitor opens the list, it starts again at the top.
+- **\*b. The visitor leaves the Meteorite Database for another tab of the Home screen.**
+    - \*b1. Use case ends. The list keeps its place while the app stays open, so when the visitor comes back to the Meteorite Database it is where they left it.
 
 **Priority:** High
 
-**Frequency of Use:** Expected at least once in most visits, in the gallery or remotely (`OE-remote-use`). Each open requests one batch, plus one more for each batch the visitor scrolls into. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
+**Frequency of Use:** Expected at least once in most visits, in the gallery or remotely (`OE-remote-use`). The catalog is read once per launch, however often the list is opened ([architectural-design.md](../design/architectural-design.md) §8.2.8). In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
 
 **Business Rules:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`
 
@@ -1233,13 +1237,13 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 |---|---|---|---|---|
 | `monnigNumber` | text | Required and unique (SRS §7.2). Not shown in the list. It identifies the meteorite handed to View meteorite and breaks ties in the sort order. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required (SRS §7.2). Shown, and is the sort key. If missing, it shows "[NOT INDICATED]" (`FR-DATA-missing-field`). | Read-only to visitors | Meteorite Name |
-| `images` | list of Image | Optional. The list shows only the first image, or a placeholder if there are none. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. The list shows only the first image, or a placeholder if there are none. | Read-only to visitors; image rights are open (`OI-54`) | — |
 
 - **Sort order.** A to Z by `meteoriteName`, ignoring upper and lower case. Meteorites with the same name are ordered by `monnigNumber`. Meteorites with no name come last. Names are not translated (SRS §10), so the order is the same in English and Spanish.
-- **Batches.** The batch size is left to the design. It must let the first screen of results meet `PER-database-list` (threshold TBD, `OI-13`).
-- **Scale.** The list covers the whole collection, not only items on display (`SCA-full-collection`, `BO-display-collection`).
+- **Loading.** The whole collection is read once per launch and kept in memory ([architectural-design.md](../design/architectural-design.md) §8.2.8); the list builds its items as the visitor scrolls to them. The first screen of results must meet `PER-database-list` (threshold TBD, `OI-13`).
+- **Scale.** The list covers the whole collection, not only items on display (`SCA-full-collection`, `BO-display-collection`). A record that fails the content checks before release (no Monnig #, no name, or a Monnig # used twice; [architectural-design.md](../design/architectural-design.md) §8.2.5) is not in the list until it is corrected at its source; `OI-56` lists the ones found so far.
 - **Accessibility.** Each item's screen-reader label is the meteorite's name (`USE-screen-reader`). Every item stays readable at every text size (`USE-text-scaling`).
-- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a and 6a happen only if the bundled content is damaged. All three apply as written once content moves to Firestore.
+- **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
@@ -1247,7 +1251,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 7.
 - `UC-DAT-search-database`: Search the Meteorite Database. Reached from this list (\*a).
 - `UC-DAT-filter-database`: Filter the Meteorite Database. Reached from this list (\*a).
-- `UC-DAT-view-on-display-items`: View Meteorites on Display. Lists only the meteorites on display.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. A shortcut on this screen that narrows the list to the meteorites on display.
 - `UC-DAT-save-favorite`: Save a Favorite Meteorite. Saving a favorite happens there, not from this list.
 - `UC-DAT-display-database`: Replaced by this use case and removed.
 
@@ -1255,7 +1259,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - The list has one item per catalog record. If the catalog holds several samples of the same meteorite, its name appears more than once (see `OI-56` on meteorite versus sample).
 - List items have no favorite control. Favoriting belongs to Save favorite.
-- The list keeps its place only while the visitor goes to View meteorite and comes back (8a). Leaving for Home resets it (\*b).
+- The Home screen is the app's bottom tab bar, and selecting the Meteorite Database means selecting its Database tab.
+- The list keeps its place when the visitor goes to View meteorite and comes back (8a), and when the visitor switches to another tab and back (\*b), because each tab keeps its own place.
 
 **Open Issues:**
 
@@ -1281,7 +1286,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Preconditions:**
 
-- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`) or the On Display screen (`UC-DAT-view-on-display-items`).
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
@@ -1309,7 +1314,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **3b. The visitor clears the search box, or selects the clear control.**
     - 3b1. The system shows the list as it was before the search, with any active filters still applied.
     - 3b2. Use case ends.
-- **3c. The search text is only spaces.**
+- **3c. The search text is only spaces, or has no letter or digit.**
     - 3c1. The system treats it as empty, as in 3b.
 - **3d. The visitor types more than 100 characters.**
     - 3d1. The system accepts no more characters.
@@ -1326,8 +1331,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 5b2. The visitor changes the text (3a), clears it (3b), or clears the filters, after which flow rejoins at step 4.
 - **5c. A matching record has no name or cannot be read.**
     - 5c1. As `UC-DAT-browse-database` 3c: a record with no name cannot match a name search; a record that cannot be read is left out, and the app does not crash (`ROB-no-crash-on-bad-data`).
-- **6a. There are more matches than fit in one batch.**
-    - 6a1. The system loads them in batches as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
+- **6a. There are more matches than fit on one screen.**
+    - 6a1. The system shows them as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
     - 6a2. Flow continues at step 7.
 - **6b. A result's image fails to load, or is still loading.**
     - 6b1. The system shows the placeholder image in its place. The item can still be selected.
@@ -1336,8 +1341,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **8a. The visitor comes back from View meteorite.**
     - 8a1. The system shows the same search text and results, at the same place in the list, without searching again.
     - 8a2. Flow rejoins at step 7.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. The search text is cleared. The next time the visitor opens the list, it starts without a search.
+- **\*a. The visitor leaves the screen.**
+    - \*a1. If the visitor switches to another tab of the Home screen, the search text, the results, and the place in the list are kept, as the list keeps its place in `UC-DAT-browse-database` \*b. The search text is never kept after the app closes.
     - \*a2. Use case ends.
 
 **Priority:** High
@@ -1356,7 +1361,7 @@ _Data fields:_
 | `meteoriteName` | text | Read from the catalog (SRS §7.2). The only field matched. | Read-only to visitors | Meteorite Name |
 | `monnigNumber` | text | Read from the catalog. Not matched or shown; identifies the meteorite handed to View meteorite. | Read-only to visitors | Monnig # |
 
-- **What matches.** A meteorite matches if its name contains the search text anywhere, ignoring upper and lower case, accents, spaces, and hyphens. "sikhote alin" matches "Sikhote-Alin", and "gibeon" matches "Gibeon". Only the name is searched in release 1.0 (author's decision); searching by Monnig # depends on `OI-43`.
+- **What matches.** A meteorite matches if its name contains the search text anywhere, ignoring upper and lower case, accents, and every character that is not a letter or digit (spaces, hyphens, periods, apostrophes, parentheses). "sikhote alin" matches "Sikhote-Alin", "st louis" matches "St. Louis", and "gibeon" matches "Gibeon". Only the name is searched in release 1.0 (author's decision); searching by Monnig # depends on `OI-43`.
 - **Sort order.** Names that start with the search text come first, then names that contain it elsewhere. Within each group, A to Z by name, then by `monnigNumber`, as in `UC-DAT-browse-database`.
 - **When it searches.** After the visitor stops typing for a short pause (the length is left to the design) or presses the keyboard's search key. The first character starts a search; there is no minimum length.
 - **Names are not translated** (SRS §10), so the same text finds the same meteorites in English and Spanish.
@@ -1370,7 +1375,7 @@ _Data fields:_
 
 - `UC-DAT-browse-database`: Browse the Meteorite Database. The search box is on its screen.
 - `UC-DAT-filter-database`: Filter the Meteorite Database. Search and filters combine.
-- `UC-DAT-view-on-display-items`: View on-display items. The same search box searches only items on display there.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. While On Display is on, the search matches only meteorites on display.
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 7.
 
 **Assumptions:**
@@ -1402,7 +1407,7 @@ _Data fields:_
 
 **Preconditions:**
 
-- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`) or the On Display screen (`UC-DAT-view-on-display-items`).
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
@@ -1414,29 +1419,28 @@ _Data fields:_
 
 1. The visitor selects Filter.
 2. The system opens the filter panel, showing each filter with its applied value ("All" if none):
-    - Class: Iron, Stone, Stony-iron. Any number can be selected.
-    - Group: Chondrite, Primitive achondrite, Achondrite. Any number can be selected.
+    - Class: the classes the catalog holds (SRS §7.2). Any number can be selected.
+    - Group: a list of the groups the catalog holds, which narrows as the visitor types. Any number can be selected.
     - Composition: the values the catalog holds (`OI-56`). Any number can be selected.
+    - A filter the catalog holds no values for is left out of the panel (Assumptions).
     - Country found: a list of the countries the catalog holds, which narrows as the visitor types. Any number can be selected.
-    - Year found: a range from the earliest to the latest year in the catalog, set with a two-handle slider or by typing the two years.
+    - Year found: a From year and a To year, each chosen from a list of the years the catalog holds. Each list offers only years that keep From no later than To. At the earliest and latest year, the range is "All".
     - On display only: a switch, off by default.
 3. The visitor changes one or more filters, in any order.
 4. The visitor selects Apply.
 5. The system closes the panel, requests from the catalog the meteorites that match the applied filters and any search text, and shows that the list is loading.
 6. The catalog returns the matches.
-7. The system shows the matching meteorites, sorted A to Z by name, with the number found, and shows the number of active filters on the Filter control.
+7. The system shows the matching meteorites, sorted A to Z by name (or, when there is search text, in the order `UC-DAT-search-database` gives them), with the number found, and shows the number of active filters on the Filter control.
 8. The visitor selects a meteorite.
 9. The system opens it in View meteorite.
 10. Use case ends.
 
 **Extensions:**
 
-- **2a. The list of composition or country values cannot be loaded.**
-    - 2a1. The system shows that filter as unavailable, with a way to try again. The other filters still work.
-    - 2a2. Flow continues at step 3.
-- **3a. The visitor types a year range where the first year is after the second, or a year outside the catalog's range or in the future.**
-    - 3a1. The system shows a message, in the selected language, beside the year fields saying what is allowed, and disables Apply until the range is valid.
-    - 3a2. Flow rejoins at step 3.
+- **2a. The values the filters offer cannot be loaded.**
+    - 2a1. The system leaves out every filter whose values come from the catalog. On display only, Clear all and Apply still work. Filters already applied stay applied, even though the panel cannot show them; Clear all still clears them.
+    - 2a2. Flow continues at step 3. Opening the panel again tries to load the values again.
+- **3a.** _(Removed in v2.11: the years are chosen from lists, so an invalid range cannot be entered.)_
 - **3b. The visitor types in the country list and no country matches.**
     - 3b1. The system shows that no country matches. Nothing is selected.
     - 3b2. Flow rejoins at step 3.
@@ -1460,13 +1464,13 @@ _Data fields:_
     - 6b2. If the visitor clears them, flow continues at step 5 with no filters. Otherwise the visitor can change the filters (step 1).
 - **6c. A meteorite has no value for a field that a filter is set on.**
     - 6c1. It does not match that filter, because the catalog does not say. It still appears when that filter is at "All".
-- **7a. There are more matches than fit in one batch.**
-    - 7a1. The system loads them in batches as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
+- **7a. There are more matches than fit on one screen.**
+    - 7a1. The system shows them as the visitor scrolls, as `UC-DAT-browse-database` steps 5 and 6 describe.
 - **9a. The visitor comes back from View meteorite.**
     - 9a1. The system shows the same filtered list at the same place, without loading it again.
     - 9a2. Flow rejoins at step 8.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. The system clears the filters. The next time the visitor opens the list, it starts with every filter at "All", the same as search (`UC-DAT-search-database` \*a).
+- **\*a. The visitor leaves the screen.**
+    - \*a1. If the visitor switches to another tab of the Home screen, the applied filters are kept. This is the same as search (`UC-DAT-search-database` \*a). The filters are never kept after the app closes.
     - \*a2. Use case ends.
 
 **Priority:** Medium
@@ -1481,17 +1485,17 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 | Property name | Data type | Validation rule | Security or access concerns | Glossary reference |
 |---|---|---|---|---|
-| `class` | enum | Filter: any of Iron, Stone, Stony-iron. Labels shown in the selected language. | Read-only to visitors | Class |
-| `group` | enum | Filter: any of Chondrite, Primitive achondrite, Achondrite (list to confirm, SRS §7.2). Labels shown in the selected language. | Read-only to visitors | Group |
+| `class` | text | Filter: any of the classes the catalog holds (SRS §7.2). Labels shown in the selected language where the app knows the term, otherwise as stored. Whether visitors also want Iron, Stone and Stony-iron is `OI-63`. | Read-only to visitors | Class |
+| `group` | text | Filter: any of the groups the catalog holds (SRS §7.2). Named groups shown in the selected language where the app knows the term, codes as stored. | Read-only to visitors | Group |
 | `composition` | text | Filter: any of the values the catalog holds. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Filter: any of the countries the catalog holds. Shown as stored. | Read-only to visitors | Country |
-| `dateFound` | date or year | Filter: by year only, from and to inclusive. From is not after To; neither is in the future. Precision TBD (`OI-56`). | Read-only to visitors | — |
+| `dateFound` | date or year | Filter: by year only, from and to inclusive, each chosen from the years the catalog holds. From is not after To. No year in the catalog is in the future (kept out where content is entered). Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `onDisplay` | boolean | Filter: when the switch is on, only `true`. A field in the database, kept current by gallery administrators (`UC-ADM-update-content`). | Read-only to visitors | — |
 
 - **How filters combine.** Within one filter, selected values are joined by OR (Iron or Stony-iron). Across filters, and with the search text, they are joined by AND.
 - **Changes from the 2022 draft.** Location filters by country only; `locationFound` is free text and too varied to filter, but it is still shown in View meteorite. Closing the panel without applying keeps the filters already applied, rather than resetting them all (old 7a). The old 2a is covered by 4a.
 - **Values come from the data.** The composition and country lists, and the ends of the year range, come from the catalog, not from a list kept in the app, so new finds appear without a code change. With bundled content (1.0) they still need a new release; once content is in Firestore they need no app update at all (`MNT-content-update`, `KD-firestore`).
-- **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range can be set by typing as well as by dragging, so it works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
+- **Accessibility.** Every filter control has a screen-reader label that says its current value, and the year range is chosen from two lists, so it needs no dragging and works with a screen reader (`USE-screen-reader`). The panel stays readable at every text size (`USE-text-scaling`).
 - **Performance.** The filtered list must appear within `PER-filter-response` (threshold TBD, `OI-13`) over the full collection (`SCA-full-collection`).
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). Filtering runs on that source. In 1.0 the device needs no network, so 5a cannot happen, and 6a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
@@ -1500,7 +1504,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - `UC-DAT-browse-database`: Browse the Meteorite Database. The Filter control is on its screen. It supersedes `UC-DAT-display-database`.
 - `UC-DAT-search-database`: Search the Meteorite Database. Search and filters combine.
-- `UC-DAT-view-on-display-items`: View on-display items. Filters there work the same, with On display only fixed on.
+- `UC-DAT-view-on-display-items`: View Meteorites on Display. A shortcut that turns "On display only" on and off.
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 8.
 
 **Assumptions:**
@@ -1568,7 +1572,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 2a2. Flow continues at step 4.
 - **2b. (From the Spring, `KD-firestore`.) The device has no network connection, and the app does not have this meteorite's record.**
     - 2b1. As in 3a.
-- **3a. The catalog cannot be reached, returns an error, or returns only part of the record.**
+- **3a. The catalog cannot be reached, returns an error, or returns only part of the record (the load itself fails partway; a record that loads with fields missing is 3c).**
     - 3a1. The system shows, in the view, a message saying the meteorite's details could not be loaded, with a way to try again (`FR-DATA-load-failure`). The view can still be closed, and the rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2.
     - 3a3. Otherwise flow continues at step 7.
@@ -1596,7 +1600,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **5a. The meteorite has only one photo, or only a 3D model.**
     - 5a1. The system shows no gallery controls. Flow continues at step 7.
 - **5b. The visitor selects a photo.**
-    - 5b1. The system shows the photo full screen, using the framework's default image view (Flutter's default). No custom zoom or pan is required.
+    - 5b1. The system shows the photo full screen, in a plain full-screen view with a way to close it. No zoom or pan is required.
     - 5b2. The visitor closes the full-screen photo.
     - 5b3. Flow rejoins at step 5.
 - **5c. The visitor turns or zooms the 3D model.**
@@ -1631,21 +1635,21 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 |---|---|---|---|---|
 | `monnigNumber` | text | Required and unique (SRS §7.2). Not shown. It identifies the record requested at step 2. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required (SRS §7.2). Shown at step 2 from the list, then from the record. Not translated (SRS §10). | Read-only to visitors | Meteorite Name |
-| `class` | enum | Optional. Iron, Stone, or Stony-iron, shown in the selected language. | Read-only to visitors | Class |
-| `group` | enum | Optional. Chondrite, Primitive achondrite, or Achondrite (list to confirm, SRS §7.2), shown in the selected language. | Read-only to visitors | Group |
+| `class` | text | Optional. The catalog's class, as one canonical term (SRS §7.2), shown in the selected language where the app knows the term, otherwise as stored. | Read-only to visitors | Class |
+| `group` | text | Optional. The catalog's group (SRS §7.2). Named groups are shown in the selected language where the app knows the term; scientific codes such as H or IAB are shown as stored. | Read-only to visitors | Group |
 | `composition` | text | Optional. Allowed values TBD (`OI-56`). Shown as stored. | Read-only to visitors | — |
 | `country` | text | Optional. Shown as stored. | Read-only to visitors | Country |
 | `locationFound` | text | Optional. Shown as stored. | Read-only to visitors | — |
 | `dateFound` | date or year | Optional. Shown only to the precision the catalog holds (a year alone if that is all it has), in the date format of the selected language (SRS §10). Precision TBD (`OI-56`). | Read-only to visitors | — |
 | `fall` | boolean | Optional. Shown as whether the fall was observed; the wording is left to the design. | Read-only to visitors | Fall |
 | `description` | long text, per language | Optional. Shown in the selected language, or per 4d. | Read-only to visitors | — |
-| `images` | list of Image | Optional. In the order the catalog gives. The first is the hero unless there is a 3D model. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. In the order the catalog gives. The first is the hero unless there is a 3D model. | Read-only to visitors; image rights are open (`OI-54`) | — |
 | `model3D` | 3D scan | Optional. When present, it is the hero. No scans exist yet; the gallery has a tool to create them (`OI-27`). Format and hosting TBD. Not yet in SRS §7.2. | Read-only to visitors | — |
 
 - **Not shown.** The Monnig # and whether the meteorite is on display are not shown in this view (author's decision, 2026-11-12).
 - **Missing values.** How "[NOT INDICATED]" is styled is left to the design. It must not rely on color alone (`USE-accessibility-standard`).
 - **Hero.** The 3D model, when there is one, replaces the main picture; it does not add a second hero, and it is not opened on a separate screen (team decision, 2026-11-20). The photos stay in the gallery after it. Turning and zooming the model in place belong to `UC-DAT-view-3d-model`.
-- **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in the platform's default image view (5b).
+- **Photo gallery.** Swipeable, starting at the hero, with an indicator of which photo of how many is showing. Selecting a photo shows it full screen in a plain full-screen view (5b).
 - **Accessibility.** Every photo, the 3D model, and every control has a screen-reader label (`USE-screen-reader`); a photo with no caption is labeled with the meteorite's name and its position, such as "photo 2 of 4". Every field stays readable at every text size, in both languages (`USE-text-scaling`). Swiping has a non-gesture alternative, such as next and previous buttons, so it works with a screen reader.
 - **Performance.** The details must be complete within `PER-detail-load` (threshold TBD, `OI-13`). The name and text fields should not wait for photos or the 3D model to load (4b, 4c).
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network for the record, so 2a and 2b cannot happen, and 3a happens only if the bundled content is damaged. All three apply as written once content moves to Firestore.
@@ -1670,7 +1674,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - One view per catalog record. If the catalog holds several samples of the same meteorite, each opens its own view (see `OI-56` on meteorite versus sample).
 - Every meteorite on display has a description. Most are drawn from the gallery's existing written information; the rest will be written (`OI-28`, resolved 2026-11-20). Translations are reviewed by a native or fluent speaker that Monnig provides (`OI-9`).
-- Class, group, and the fall value are a fixed list, so they are shown in the selected language. Free-text values (composition, country, location found) are shown as the catalog stores them, untranslated.
+- Class, named groups, and the fall value are shown in the selected language where the app knows the term; group codes and free-text values (composition, country, location found) are shown as the catalog stores them, untranslated.
 - Opening a meteorite from a meteorite view (5f) stacks views: closing returns to the previous meteorite, not to the original list.
 - If a 3D model cannot load, the first photo takes its place (4b). The visitor is not told a 3D model exists until it loads. `UC-DAT-view-3d-model` follows the same rule.
 
@@ -1678,7 +1682,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - `OI-56`: Which fields the data has (composition values, date precision), and whether it distinguishes a meteorite from its samples.
 - `OI-13`: The load-time threshold for `PER-detail-load`.
-- `OI-15`: Who owns the meteorite photos, and what credit they need.
+- `OI-54`: Who owns the meteorite photos, and what credit they need.
 - 3D scans: none exist yet, but the gallery has a tool to create them (`OI-27`). Which meteorites get scans, their file format, and where they are hosted are still to be decided.
 
 
@@ -1978,65 +1982,64 @@ No personal data is stored (`DI-no-personal-data`). Resetting preferences does n
 
 **Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
-**Trigger:** The visitor selects On Display on the Home screen.
+**Trigger:** The visitor selects On Display on the Meteorite Database screen.
 
-**Description:** Most of the roughly 3,000 meteorites in the collection are not on view. A visitor standing in the gallery usually wants only the ones they can see. This use case opens a list of only the meteorites currently on display, sorted A to Z by name, where the visitor can search and filter as in the full database and open any meteorite. It is a shortcut to the full list with "On display only" fixed on, so it shares its behavior with `UC-DAT-browse-database`. Finding a meteorite by room or display case belongs to the Tour use cases.
+**Description:** Most of the roughly 3,000 meteorites in the collection are not on view. A visitor standing in the gallery usually wants only the ones they can see. On Display is a shortcut on the Meteorite Database screen that turns on the "On display only" filter (`UC-DAT-filter-database`), so the list shows only the meteorites currently on display. The visitor can still search and filter, and open any meteorite. Selecting On Display again turns the filter off. It is not a separate screen: it shares the list, the search, and the filters with `UC-DAT-browse-database`. Finding a meteorite by room or display case belongs to the Tour use cases.
 
 **Preconditions:**
 
-- PRE-1. The setup survey has been completed or skipped on this device, so the Home screen is reachable.
+- PRE-1. The visitor is on the Meteorite Database screen (`UC-DAT-browse-database`).
 
 **Postconditions:**
 
-- POST-1. The list shows only meteorites whose `onDisplay` is `true`, sorted A to Z by name.
+- POST-1. The list shows only meteorites whose `onDisplay` is `true` that also match any other applied filters and search text, sorted as `UC-DAT-filter-database` step 7 says. On Display shows that it is on, and the Filter control counts "On display only" as an active filter.
 - POST-2. If the visitor selected a meteorite, View meteorite has opened with that meteorite's `monnigNumber`.
 - POST-3. Nothing in the catalog has changed (`FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`).
 
 **Main Success Scenario:**
 
-1. The visitor selects On Display on the Home screen.
-2. The system opens the On Display screen, titled so the visitor knows it lists only meteorites on display, shows that the list is loading, and requests from the catalog the first batch of meteorites on display, sorted A to Z by name.
-3. The catalog returns the batch.
-4. The system shows the list and the total number of meteorites on display. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
-5. The visitor scrolls, and the system loads more batches as needed, as in `UC-DAT-browse-database` steps 5 and 6.
+1. The visitor selects On Display on the Meteorite Database screen.
+2. The system turns on the "On display only" filter, keeping any search text and any other applied filters, shows that On Display is on, shows that the list is loading, and requests from the catalog the meteorites that match.
+3. The catalog returns them.
+4. The system shows the list and the number found, as `UC-DAT-filter-database` step 7 does. Each item shows the meteorite's name and its first image, or a placeholder image if it has none.
+5. The visitor scrolls, and the system shows more meteorites as needed, as in `UC-DAT-browse-database` steps 5 and 6.
 6. The visitor selects a meteorite.
 7. The system opens the selected meteorite in View meteorite.
 8. Use case ends.
 
 **Extensions:**
 
+- **1a. On Display is already on.**
+    - 1a1. Selecting it turns the "On display only" filter off. The list shows what the other filters and any search text match, as `UC-DAT-filter-database` steps 5 to 7 do.
+    - 1a2. Use case ends.
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection, and the app has loaded catalog data before (`ROB-offline`).**
-    - 2a1. The system shows the meteorites on display that it already has, with a notice that the list may be incomplete while offline.
-    - 2a2. Flow continues at step 4.
-- **3a. The catalog cannot be reached, returns an error, or returns only part of the first batch.**
-    - 3a1. The system shows a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
-    - 3a2. If the visitor tries again, flow rejoins at step 2. Otherwise the visitor leaves, and use case ends.
-- **3b. The catalog reports no meteorites on display.**
-    - 3b1. The system shows a message saying no meteorites are listed as on display, with a link to the full Meteorite Database (`UC-DAT-browse-database`), instead of an empty list.
+    - 2a1. As `UC-DAT-filter-database` 5a.
+- **3a. The catalog cannot be reached, returns an error, or returns only part of the meteorites.**
+    - 3a1. As `UC-DAT-filter-database` 6a: a message saying the meteorites could not be loaded, with a way to try again (`FR-DATA-load-failure`). On Display stays on. The rest of the app stays usable.
+- **3b. No meteorite on display matches (none is on display, or none matches the other filters or the search text).**
+    - 3b1. As `UC-DAT-filter-database` 6b: "No meteorites match current filters." in place of the list (`FR-DATA-no-results`), with a control to clear all filters, which also turns On Display off.
     - 3b2. Use case ends.
 - **3c. A returned record is missing a field the list shows, or is malformed.**
     - 3c1. As `UC-DAT-browse-database` 3c.
 - **4a. A meteorite's image fails to load, or is still loading.**
     - 4a1. The system shows the placeholder image in its place. The item can still be selected.
 - **5a. The visitor searches the list.**
-    - 5a1. `UC-DAT-search-database` handles it, searching only meteorites on display.
+    - 5a1. `UC-DAT-search-database` handles it, searching only meteorites on display while On Display is on.
     - 5a2. Flow rejoins at step 6.
 - **5b. The visitor filters the list.**
-    - 5b1. `UC-DAT-filter-database` handles it. The panel shows "On display only" switched on and locked, because this screen lists nothing else.
+    - 5b1. `UC-DAT-filter-database` handles it. The panel shows "On display only" switched on. If the visitor switches it off and applies, On Display shows that it is off.
     - 5b2. Flow rejoins at step 6.
-- **5c. The next batch cannot be loaded.**
-    - 5c1. As `UC-DAT-browse-database` 6a.
 - **7a. The visitor comes back from View meteorite.**
     - 7a1. The system shows the list at the same place, without loading it again.
     - 7a2. Flow rejoins at step 5.
 - **7b. The meteorite was taken off display after the list loaded.**
     - 7b1. View meteorite still opens it; the list is not changed until it is next loaded.
-- **\*a. The visitor leaves the screen for Home.**
-    - \*a1. Use case ends. The next time the visitor opens On Display, the list starts again at the top with no search or filters.
+- **\*a. The visitor leaves the Meteorite Database for another tab of the Home screen.**
+    - \*a1. Use case ends. On Display, the other filters, the search text, and the place in the list are kept, as in `UC-DAT-filter-database` \*a.
 
 **Priority:** Medium
 
-**Frequency of Use:** Once or more in most in-gallery visits; less often for remote visitors (`OE-remote-use`). Proposed by one team member (minutes 2026-11-09). Each open requests one batch, plus one for each batch scrolled into. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
+**Frequency of Use:** Once or more in most in-gallery visits; less often for remote visitors (`OE-remote-use`). Proposed by one team member (minutes 2026-11-09). The catalog is read once per launch, as in `UC-DAT-browse-database`. In the gallery, up to about 30 visitors in one group may do this at the same time (`SCA-group-concurrency`).
 
 **Business Rules:** `BR-only-admin-can-edit-database`, `BR-permanent-exhibit`, `BR-accessibility-standard`
 
@@ -2049,21 +2052,21 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 | `onDisplay` | boolean | Required, default `false` (SRS §7.2). A field in the database; it becomes `true` by default when an administrator assigns the meteorite to a display in a section or room (team decision, 2026-11-20). Only `true` records are listed. Not shown on each item, since every item is on display. | Read-only to visitors; set only by an administrator (`UC-ADM-update-content`) | Display |
 | `monnigNumber` | text | Required and unique. Not shown. Identifies the meteorite handed to View meteorite and breaks ties in the sort. | Read-only to visitors | Monnig # |
 | `meteoriteName` | text | Required. Shown, and is the sort key. If missing, "[NOT INDICATED]" (`FR-DATA-missing-field`). | Read-only to visitors | Meteorite Name |
-| `images` | list of Image | Optional. Only the first image is shown, or a placeholder. | Read-only to visitors; image rights are open (`OI-15`) | — |
+| `images` | list of Image | Optional. Only the first image is shown, or a placeholder. | Read-only to visitors; image rights are open (`OI-54`) | — |
 
-- **Same list, one fixed filter.** Sorting, batching, missing-data handling, and accessibility are those of `UC-DAT-browse-database`. This use case adds only the fixed `onDisplay = true` condition, the title, and the total count.
-- **Why its own entry on Home.** Visitors in the gallery mostly look for what is in front of them, and the full list of about 3,000 is mostly items not on view (`SCA-full-collection`). The author chose a Home entry over relying on the filter alone; the reviewer may prefer to drop this screen and use the filter instead.
+- **Same list, one filter.** Sorting, loading, missing-data handling, and accessibility are those of `UC-DAT-browse-database`, and the count and the no-results message are those of `UC-DAT-filter-database`. This use case adds only a one-tap way to turn "On display only" on and off, and a visible sign that it is on.
+- **Why a shortcut, not a screen.** Visitors in the gallery mostly look for what is in front of them, and the full list of about 3,000 is mostly items not on view (`SCA-full-collection`), so On Display is one tap on the Meteorite Database screen rather than a setting inside the filter panel. The author first wrote it as its own screen reached from Home. The team replaced that with this shortcut, because a second screen would repeat the list, the search, and the filters (`UC-DAT-view-on-display-items` design, [dat.md](../design/dat.md); use cases v2.12).
 - **Freshness.** What is on display changes rarely (`BR-permanent-exhibit`), but the Texas map changes with each new find. The list is only as current as the `onDisplay` values, which gallery administrators keep current (`UC-ADM-update-content`, `MNT-content-update`).
 - **Not by room.** Grouping by room, section, or display is left to the Tour use cases (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`), which need location data this use case does not.
-- **Accessibility.** The screen title and the total count are read by the screen reader when the list loads (`USE-screen-reader`).
+- **Accessibility.** The screen reader announces whether On Display is on or off, and reads the number found when the list loads, as for any filter (`USE-screen-reader`). Being on is shown in words or a shape, not by color alone.
 - **Data source.** "The catalog" in this use case means the app's content source, read only through the Content Repository ([architectural-design.md](../design/architectural-design.md) §5.2), so these steps do not change when the source does. In release 1.0 it is the content bundled with the app, built from the team's copy of the old app's data (`KD-bundled-content`, `OI-56`); from the Spring it is Cloud Firestore (`KD-firestore`). Neither keeps a separate offline copy (`OI-12`). In 1.0 the device needs no network, so 2a cannot happen, and 3a happens only if the bundled content is damaged. Both apply as written once content moves to Firestore.
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
 
-- `UC-DAT-browse-database`: Browse the Meteorite Database. This screen is the same list with "On display only" fixed on.
+- `UC-DAT-browse-database`: Browse the Meteorite Database. On Display is a shortcut on its screen.
 - `UC-DAT-search-database`: Search, within this list (5a).
-- `UC-DAT-filter-database`: Filter, within this list (5b).
+- `UC-DAT-filter-database`: Filter. On Display turns on its "On display only" filter (step 2, 5b).
 - `UC-DAT-view-meteorite`: View a Meteorite. Opens the meteorite selected at step 6.
 - `UC-ADM-update-content`: Where an administrator marks a meteorite on or off display.
 - `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`: Find meteorites by where they are in the gallery.
@@ -2741,7 +2744,7 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 | `fall` | boolean | Optional. Whether the fall was observed. | Administrator only | Fall |
 | `description` (English) | long text | Optional. | Administrator only | — |
 | `description` (Spanish) | long text | Optional, even when the English one is filled in (author's decision, 2026-11-15). If it is empty, visitors using Spanish see the English text marked as not translated (`FR-LANG-content-fallback`). | Administrator only | — |
-| `images` | list of Image | Optional. Each has an optional caption. The order set here is the order visitors see; the first is the hero in `UC-DAT-view-meteorite`. Accepted types and size limit are left to the design. | Administrator only. Image rights are open (`OI-15`). | — |
+| `images` | list of Image | Optional. Each has an optional caption. The order set here is the order visitors see; the first is the hero in `UC-DAT-view-meteorite`. Accepted types and size limit are left to the design. | Administrator only. Image rights are open (`OI-54`). | — |
 | `display` | reference to an existing Display | Optional. Chosen from the gallery's existing displays, grouped by room. The room comes from the display. This use case cannot add or rename displays or rooms (author's decision, 2026-11-15; `BR-permanent-exhibit`). | Administrator only | Display, Room |
 | `onDisplay` | boolean | Required, default false. A field in the database that the administrator sets. When a display (and so a section and room) is assigned, it becomes true by default; the administrator can change it, and keeps it current when a display changes (team decision, 2026-11-20, resolving `OI-44`). | Administrator only | — |
 | `hidden` | boolean | Default false. Set by Hide (1b) and Restore (1c), not by the form. | Administrator only. A hidden record is never sent to visitors. | — |
