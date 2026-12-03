@@ -176,6 +176,9 @@ class ReadingSession extends ChangeNotifier {
         case SpeechResult.completed:
           continue;
         case SpeechResult.cancelled:
+          // The session did not ask for this (the run still matches), so the
+          // engine was stopped from outside: don't stay "reading" forever.
+          _failReading(ReadingFailure.engineError, false);
           return;
         case SpeechResult.noVoice:
           _failReading(ReadingFailure.noVoice, startingNow && i == 0);
@@ -194,6 +197,8 @@ class ReadingSession extends ChangeNotifier {
   /// reading began, reading finishes with the failure and Replay (`*d`).
   void _failReading(ReadingFailure failure, bool neverStarted) {
     _busy = false;
+    // The voice may be what failed, so Replay chooses again.
+    _voice = null;
     _failure = failure;
     _state = neverStarted ? PlaybackState.idle : PlaybackState.finished;
     if (neverStarted) _paragraphs = const [];

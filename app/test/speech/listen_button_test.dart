@@ -216,6 +216,23 @@ void main() {
     expect(find.text('Listen'), findsOneWidget);
   });
 
+  testWidgets('scrolling the button far off screen does not stop reading', (
+    tester,
+  ) async {
+    final speech = FakeSpeechService()..holdOpen = true;
+    await _pumpButtons(tester, speech, texts: List.filled(40, 'Text.'));
+    await tester.tap(find.text('Listen').first);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(speech.stopCount, 0);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 1500));
+    await tester.pumpAndSettle();
+    expect(find.text('Reading aloud…'), findsOneWidget);
+  });
+
   testWidgets('messages and controls do not overflow at large text', (
     tester,
   ) async {

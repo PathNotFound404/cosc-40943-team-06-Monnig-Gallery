@@ -26,8 +26,14 @@ class ListenButton extends StatefulWidget {
   State<ListenButton> createState() => _ListenButtonState();
 }
 
-class _ListenButtonState extends State<ListenButton> {
+class _ListenButtonState extends State<ListenButton>
+    with AutomaticKeepAliveClientMixin {
   late final ReadingSession _session;
+
+  /// Scrolling the button out of a lazy list is not leaving the screen, so
+  /// the list must not dispose it and cut the reading off.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -57,6 +63,7 @@ class _ListenButtonState extends State<ListenButton> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = AppLocalizations.of(context);
 
     return ListenableBuilder(

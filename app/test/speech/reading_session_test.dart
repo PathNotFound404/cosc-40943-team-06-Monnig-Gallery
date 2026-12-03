@@ -184,6 +184,30 @@ void main() {
     );
   });
 
+  // UC-TTS-listen-to-content *d
+  test('*d: Replay chooses the voice again after a failure', () async {
+    speech.speakResults.addAll([SpeechResult.completed, SpeechResult.noVoice]);
+    await session.start('One.\n\nTwo.');
+    expect(session.failure, ReadingFailure.noVoice);
+
+    await session.replay();
+    expect(speech.chooseVoiceCalls, ['en', 'en']);
+    expect(session.failure, isNull);
+  });
+
+  test('*d: a cancel the session did not ask for ends with Replay', () async {
+    speech.holdOpen = true;
+    final done = session.start('One.\n\nTwo.');
+    await Future<void>.delayed(Duration.zero);
+
+    speech.complete(SpeechResult.cancelled);
+    await done;
+
+    expect(session.playbackState, PlaybackState.finished);
+    expect(session.failure, ReadingFailure.engineError);
+    expect(speech.spoken.length, 1);
+  });
+
   // UC-TTS-play-in-selected-language POST-2
   test('a voice for another language is never spoken with: the session re-chooses first', () async {
     speech.holdOpen = true;
