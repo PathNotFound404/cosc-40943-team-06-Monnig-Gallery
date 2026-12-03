@@ -4,8 +4,8 @@
 **Team:** Team 06
 **Area:** `TOUR`
 
-> **Realizes:** `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`, `UI-room-selection`
-> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-PREF-apply-everywhere`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
+> **Realizes:** `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-exhibit`, `UI-room-selection`
+> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-PREF-apply-everywhere`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `FR-TTS-read-description`, `FR-TTS-stop-on-leave`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
 > **See:** [use cases](../requirements/use-cases.md#tour-gallery-tour), [specification](../requirements/software-requirements-specification.md), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
 
@@ -22,6 +22,8 @@ The `TOUR` area is the **Tour** component ([use case areas](architectural-design
 The **gallery map** (`UC-TOUR-view-gallery-map`) is the Map tab. It shows the floor plan picture with the names drawn over it by the app, and the same rooms as a list below. The app has no separate Home screen: "Home" in the use case is the tab bar, and the Map tab is its Gallery Map entry.
 
 The **section screen** (`UC-TOUR-browse-gallery-section`) shows one section: its name, room, description and displays, with the meteorites in each display. It is opened with the section that arrived with the map, and looks up the listed meteorites through the `DAT` area's `MeteoriteRepository`. It is the only way from the gallery to a display or a meteorite.
+
+The **exhibit screen** (`UC-TOUR-view-exhibit`) shows one display: its name, room, section, description and meteorites. It uses Speech (`ListenButton`) for Listen.
 
 This design changes one line of the architecture-of-record (see the end).
 
@@ -51,6 +53,21 @@ classDiagram
     }
     class ExhibitScreen {
         <<changed>>
+        -load()
+    }
+    class DisplayContents {
+        <<new>>
+        +resolve(display, repository)$
+    }
+    class MeteoriteListItem {
+        <<changed, DAT>>
+    }
+    class ListenButton {
+        <<reused, speech>>
+    }
+    class SpeechService {
+        <<reused, speech>>
+        +stop()
     }
     class MeteoriteRepository {
         <<reused, DAT>>
@@ -85,7 +102,7 @@ classDiagram
     }
     class Display {
         <<new>>
-        number, name, meteorites
+        number, name, descriptions, meteorites
     }
     class DisplayedMeteorite {
         <<new>>
@@ -114,13 +131,21 @@ classDiagram
     BundledGalleryRepository ..> ContentLoadException : throws
     Room --> Section
     SectionScreen --> SectionDetails
-    SectionDetails --> MeteoriteRepository
+    SectionDetails --> DisplayContents
+    DisplayContents --> MeteoriteRepository
     SectionDetails --> ExhibitScreen
     SectionDetails --> MeteoriteDetailScreen
     SectionDetails --> ContentErrorView
     SectionDetails --> NotIndicated
     Section --> Display
     Display --> DisplayedMeteorite
+    ExhibitScreen --> DisplayContents
+    ExhibitScreen --> MeteoriteListItem
+    MeteoriteListItem --> MeteoriteDetailScreen
+    ExhibitScreen --> ListenButton
+    ExhibitScreen --> SpeechService
+    ExhibitScreen --> ContentErrorView
+    ExhibitScreen --> NotIndicated
 ```
 
 - [`app/lib/tour/screens/gallery_map_screen.dart`](../../app/lib/tour/screens/gallery_map_screen.dart) (changed): stops using `PlaceholderPage`. It is one scroll view. The self-guided tour tile and the visitor information button stay as they are in **every** state; their own use cases design them. Below them is exactly one of four states: loading, load failed (3a), no rooms (3c), or the map with the room list under it. The state lives in the screen's own `State` (`KD-state-provider`).
@@ -128,14 +153,17 @@ classDiagram
 - [`app/lib/tour/screens/room_screen.dart`](../../app/lib/tour/screens/room_screen.dart) (changed): stops using `PlaceholderPage`. Shows the room's name, its description, and its sections by name in walking order, or the "no sections" message (6b). The name is a wrapping heading in the body, not the app bar title, which would cut a long name off at the largest text (`USE-text-scaling`). There is no Listen here or on the map (`UC-TTS-listen-to-content`, *Where Listen appears*).
 - [`app/lib/tour/screens/section_screen.dart`](../../app/lib/tour/screens/section_screen.dart) (changed): stops using `PlaceholderPage`. It is given the **room and the section**, so the map and the room screen pass both. It holds only the scaffold, the Back button and `SectionDetails`.
 - `app/lib/tour/screens/section_details.dart` (new): the section's content. In order: the section's name as a wrapping heading, its room's name, its description, then its displays, each with its meteorites under it. The self-guided tour will show the same widget with its own controls (`UC-TOUR-take-self-guided-tour` step 3). It shows exactly one of three states: loading, load failed (3a), or the details. The state lives in the widget's own `State` (`KD-state-provider`), and a result that arrives after the screen closes is dropped.
-- [`app/lib/tour/screens/exhibit_screen.dart`](../../app/lib/tour/screens/exhibit_screen.dart) (changed): is given the room, section and display instead of a display number. `UC-TOUR-view-exhibit` designs the rest.
-- [`app/lib/tour/gallery.dart`](../../app/lib/tour/gallery.dart) (changed): adds `GalleryMap`, the map areas on `Room` and `Section`, and the room's name and description per language. Adds `Display` and `DisplayedMeteorite`. On `Section`, `displays` replaces `displayNumbers`, and a description per language is added. Parsing never throws (§8.2.5).
+- [`app/lib/tour/screens/exhibit_screen.dart`](../../app/lib/tour/screens/exhibit_screen.dart) (changed): stops using `PlaceholderPage`. It is given the room, section and display. It shows, in order: the display's name as a wrapping heading, its room and section names, its description, Listen, and its meteorites. The part below the names is exactly one of three states: loading, load failed (exhibit 2a), or the details. The state lives in the screen's own `State` (`KD-state-provider`), and a result that arrives after the screen closes is dropped.
+- `app/lib/tour/display_contents.dart` (new): turns a display's list of meteorites into what may be shown, in order. Hidden ones are dropped, entries with no `monnigNumber` are kept by name, and a found record's own name is used. The section and exhibit screens both use it. It asks the repository for nothing when no entry has a number.
+- `MeteoriteListItem` (changed, `DAT` design): the exhibit's row for a meteorite in the database. It gains an optional action that runs before it opens the meteorite, so the exhibit can stop reading first. Other lists pass nothing and behave as before.
+- [`app/lib/speech/listen_button.dart`](../../app/lib/speech/listen_button.dart) (reused, unchanged): Listen. Its `dispose` stops reading on Back. A tab switch is stopped by the `HomeShell` change in the `DAT` design. Whichever area is built first makes that change.
+- [`app/lib/tour/gallery.dart`](../../app/lib/tour/gallery.dart) (changed): adds `GalleryMap`, the map areas on `Room` and `Section`, and the room's name and description per language. Adds `Display` and `DisplayedMeteorite`. On `Section`, `displays` replaces `displayNumbers`. `Section` and `Display` each get a description per language. Parsing never throws (§8.2.5).
 - [`app/lib/tour/gallery_repository.dart`](../../app/lib/tour/gallery_repository.dart) (changed): adds `getMap()` to the interface and the fake. `getRoom` and `getSection` are reused unchanged, and return null for an unknown id.
 - `app/lib/tour/bundled_gallery_repository.dart` (new): reads `rooms.json` through an injected `AssetBundle`, so tests can feed it bad files. It loads once per launch (§8.2.8), keeps **only a successful load**, and shares a load that is already running. It calls `loadString` with `cache: false`: Flutter's own asset cache keeps a failed load, so try again (3a2) would fail forever.
 - `app/assets/content/rooms.json` (new): the rooms, their sections and the map areas. See the API contract.
 - `app/assets/content/gallery-map.png` (new): [`modern-monning-map.svg`](../data/modern-monning-map.svg) exported at 2940 × 1660 with every `<text>` element removed, on an **opaque white** background. The walls, colors, theater, arrows and other shapes stay. The SVG is transparent outside the walls, where the room buttons, Entry and Exit sit, so a transparent export would hide them in dark mode.
 - [`app/lib/app/theme.dart`](../../app/lib/app/theme.dart) (changed): the map label color, `#2A2438`, which is the drawing's own. [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledGalleryRepository`. [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed): the two assets.
-- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available", "no sections", "section could not be loaded" and "no displays" messages; the Entry, Exit and Theater labels; the picture's screen reader label ("Gallery floor plan"); and, if the `DAT` area has not added them yet, the loading indicator's label and the "Not translated" marker.
+- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available", "no sections", "section could not be loaded", "no displays" and "exhibit could not be loaded" messages; a "Meteorites" heading; the Entry, Exit and Theater labels; the picture's screen reader label ("Gallery floor plan"); and, if the `DAT` area has not added them yet, the loading indicator's label and the "Not translated" marker.
 - **Shared pieces from the `DAT` design** (`docs/design/dat.md`, on the `design/dat` branch): `ContentLoadException`, `ContentErrorView` and `NotIndicated`, under `app/lib/shared/`. Whichever area is built first creates them as that design describes; this design does not redefine them.
 
 ## Sequence
@@ -213,6 +241,40 @@ sequenceDiagram
 
 Back pops to the room screen or the map, whichever opened the section (\*a). The section screen stays mounted under the screen it opens, so coming back keeps its place and loads nothing (6a).
 
+### UC-TOUR-view-exhibit: viewing an exhibit
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant E as ExhibitScreen
+    participant M as MeteoriteRepository
+    participant L as ListenButton
+    participant D as MeteoriteDetailScreen
+    V->>E: Select a display on the section screen (step 1)
+    Note over E: The display itself arrived with the map
+    opt the display lists a meteorite with a monnigNumber
+        E->>M: getByMonnigNumber for each one (step 2)
+    end
+    alt the meteorites cannot be loaded (2a)
+        M-->>E: ContentLoadException
+        E-->>V: ContentErrorView with try again (2a1)
+        V->>E: Try again, back to step 2 (2a2)
+    else
+        M-->>E: Each record, or null (step 2)
+        E-->>V: Name, room, section, description (step 3, 3a)
+        E-->>V: Meteorites with name and picture (step 4, 4a to 4c)
+        opt Listen (5a)
+            V->>L: Select Listen
+            L-->>V: Reads the description (5a1)
+        end
+        V->>E: Select a meteorite (step 5)
+        E->>E: Stop reading (FR-TTS-stop-on-leave)
+        E->>D: Open the returned record (step 6)
+    end
+```
+
+The exhibit stays mounted under the meteorite view, so coming back keeps its place and loads nothing (6a). Back pops to the section screen (\*a).
+
 ## API contract
 
 Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only error shape is `ContentLoadException` (§8.2.1).
@@ -222,17 +284,17 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 | `GalleryRepository.getMap()` | `GalleryMapScreen` (any visitor, read only) | None | The picture's asset path, its size in map units, and the landmarks | 3a: `ContentLoadException`. A missing picture is **not** an error here: the map and rooms still return, and the image widget reports it (3b). If the file's map part, picture path or size is missing or malformed, the map returns with no picture, which is also 3b |
 | `GalleryRepository.getRooms()` | Tour screens (any visitor, read only) | None | Every room in walking order, each with its sections in walking order. May be empty (3c) | 3a: `ContentLoadException` |
 | `assets/content/rooms.json` | Edited by the team; read by `BundledGalleryRepository` only | None | See the file rules below | 3a: the file is missing, is not valid JSON, is not an object, has no list of rooms, or has rooms but none is readable. 3c: the list of rooms is there and empty |
-| `MeteoriteRepository.getByMonnigNumber(monnigNumber)` (reused from `DAT`; browse section) | `SectionDetails` (any visitor, read only) | A `monnigNumber` that a display lists | The record. The meteorite view is always opened with this record, as the `DAT` contract asks | Browse section 3a: `ContentLoadException`. Browse section 4d: `null` means the meteorite is hidden |
+| `MeteoriteRepository.getByMonnigNumber(monnigNumber)` (reused from `DAT`; browse section, view exhibit) | `SectionDetails` and `ExhibitScreen`, through `DisplayContents` (any visitor, read only) | A `monnigNumber` that a display lists | The record. The meteorite view is always opened with this record, as the `DAT` contract asks | Browse section 3a, exhibit 2a: `ContentLoadException`. Browse section 4d, exhibit 4c: `null` means the meteorite is hidden |
 
 **File rules for `rooms.json`.** Field names are camelCase (§8.2.3) and follow `sections.json` and the model classes: `name`, not the use case's `roomName`. Text "per language" is an object keyed by language code, as in the `DAT` design.
 
 - **Map:** the picture's asset path, its size (1470 × 830 units), and three landmarks (`entry`, `exit`, `theater`), each with a label box. The theater also has an area. Landmark words come from Localization. A malformed landmark is not drawn.
 - **Room:** `id`, `name` per language, `order`, an optional `description` per language, a button area, and its `sections`.
 - **Section:** `id`, `name`, `order`, an optional `description` per language, its `displays` in walking order, a region, and a label box. The name is one English text in release 1.0.
-- **Display:** `number` (the case number on the floor plan), an optional `name`, and its `meteorites` in order. One with no readable number is left out. A missing or malformed list of displays or meteorites counts as empty (browse section 4b, 4c).
+- **Display:** `number` (the case number on the floor plan), `name`, an optional `description` per language, and its `meteorites` in order. It needs a number **or** a name, because a display such as the theater area has no case number. One with neither is left out. A missing or malformed list of displays or meteorites counts as empty (browse section 4b, 4c).
 - **Meteorite in a display:** `name`, and `monnigNumber` **only if the meteorite is in the database**. An entry with neither is left out. When the record is found, its own name is shown, so the two cannot disagree on screen.
 - A room or section with no `id` is left out. One with no `name` shows the missing-field text. One with a missing or malformed area is not drawn and cannot be tapped on the map, but stays in the lists. Blank text counts as missing.
-- A room name, or a room or section description, is the selected language's text, else the English text, else missing. It is chosen when the screen is drawn, not when the file loads, because the Map tab stays open while the language changes (`FR-PREF-apply-everywhere`).
+- A room name, or a room, section or display description, is the selected language's text, else the English text, else missing. It is chosen when the screen is drawn, not when the file loads, because the Map tab stays open while the language changes (`FR-PREF-apply-everywhere`).
 - The starting ids, names, orders and display numbers are those of [`sections.json`](../data/sections.json). Room names start **in English only**. A Spanish name is added when the gallery supplies one (`OI-61`).
 
 **Areas** are polygons in the picture's own 1470 × 830 units, so one set of numbers holds at every screen size.
@@ -290,9 +352,21 @@ The starting numbers, checked against the SVG. Rectangles are left, top – righ
 
 **The section's content is its own widget.** Rejected: giving `SectionScreen` tour controls that it does not need outside a tour.
 
+**The exhibit looks its meteorites up again.** It is a lookup in the list already in memory. Rejected: passing the section screen's records, which every later caller would then have to load first.
+
+**One shared rule decides which meteorites a display shows (`DisplayContents`).** Rejected: writing it in both screens, which could then disagree about hidden meteorites.
+
+**A meteorite with no picture shows the placeholder in the exhibit.** The row is the `DAT` design's `MeteoriteListItem`, so every list with pictures looks the same. Rejected: a second kind of row. A meteorite that is not in the database (exhibit 4b) is plain text.
+
+**Listen shows only when the description is in the selected language,** as in the `DAT` design. Rejected for now: showing Listen for English fallback text and answering with a message, which is what `UC-TTS-listen-to-content` 2a says. `ListenButton` cannot do that yet, so the TTS design should change both screens together.
+
+**The exhibit stops reading before it opens a meteorite.** Rejected: relying on `ListenButton.dispose`, which does not run while the exhibit stays mounted underneath.
+
+**A display may have a name and no case number.** Rejected: a made-up case number for a display such as the theater area.
+
 ## Data model
 
-This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, and each display's optional name and ordered list of meteorites. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
+This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, and each display's optional name and ordered list of meteorites. `UC-TOUR-view-exhibit` adds a description to each display. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
 
 [`docs/data/sections.json`](../data/sections.json) stays as the record behind `OI-23`. The app never reads it. From now on, gallery content is edited in `rooms.json`.
 
@@ -303,6 +377,7 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 - **Screen reader:** the picture has one label, "Gallery floor plan" (§8.2.4, `USE-screen-reader`). After it, each room button and section area is a labeled button, read in walking order: a room, then its sections, then the next room. Entry, Theater and Exit follow as plain text, not buttons. Each drawn name is read once, not again as text. The room list repeats the rooms, as 4a1 asks. The loading indicator has a label.
 - **Not translated:** marks a description shown in English while another language is selected. The marker is words, above the description, in the selected language, as in the `DAT` design. Names are never marked.
 - **Section screen:** a row that can be selected is a labeled button. A meteorite that cannot be selected (4d) is plain text, not a disabled button. A missing section or meteorite name shows the missing-field text. There is no Listen (the use case's *No Listen* note).
+- **Exhibit screen:** the description follows the same language rule and marker as a room or section description, and is the gallery's text, word for word. Rows follow the section screen's rules above. Listen reads the description only (`UC-TTS-listen-to-content`).
 
 ## Tests
 
@@ -356,6 +431,26 @@ The rows below are for `UC-TOUR-browse-gallery-section`.
 | Bundled content | unit | Every `monnigNumber` in `rooms.json` is in `meteorites.json`. Display numbers are unique across the gallery |
 | `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass over a section screen |
 
+The rows below are for `UC-TOUR-view-exhibit`.
+
+| Use case, flow | Level | Asserts |
+|---|---|---|
+| UC-TOUR-view-exhibit main | widget | The name, room, section, description and meteorites (in order, with pictures) are shown. Selecting a meteorite opens View a Meteorite with the returned record |
+| 2a | widget | A failing load shows the exhibit message and try again. A retry that works shows the details. The other tabs still open. A result that arrives after Back throws nothing |
+| 3a | widget | No description, or a blank one, shows the missing-field text and no Listen. English only, with Spanish selected, shows the English text and the marker, and no Listen |
+| 4a | widget | With no meteorites, the description is shown with no "Meteorites" heading, and the repository is never called |
+| 4b | widget | An entry with no number shows its name and opens nothing |
+| 4c | widget | A listed number that returns `null` is not shown. If every one is hidden, the screen looks like 4a |
+| 5a | widget | Listen asks the fake `SpeechService` to read exactly the description, in the selected language |
+| 5a, leaving | widget | While the fake is reading, each of these stops it: Back, a tab switch, opening a meteorite |
+| 6a | widget | Back from a meteorite keeps the place, and nothing loads again |
+| \*a | widget | Back returns to the section screen at the same place |
+| Displays with no number | unit | A display with a name and no number is kept. One with neither is left out |
+| `DisplayContents` | unit | Order is kept, hidden ones are dropped, ones with no number are kept, and a found record's name is used |
+| Text size, screen reader | widget | With long names and text, nothing overflows at the largest text in both languages. Every control and picture has one label |
+| `ROB-no-crash-on-bad-data` | unit | A missing or wrongly typed display description never throws |
+| `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass over an exhibit screen |
+
 ## Changes to the architecture-of-record
 
 - §8.2.3: rooms, their sections and the displays in them share one content file, `rooms.json`, instead of one file each.
@@ -365,7 +460,8 @@ The rows below are for `UC-TOUR-browse-gallery-section`.
 - **Room descriptions do not exist** (`OI-24`). All three room screens show "[NOT INDICATED]" until the gallery supplies text.
 - **Room names (English and Spanish), the theater's section, and the order in Room 2 are not confirmed** (`OI-61`). Names and order are content edits. A long name shrinks on the Room 2 and Room 3 buttons, which are about 70 logical pixels wide on a 360-wide phone. If the theater becomes a section, it also needs a region.
 - **Small targets.** No accessibility standard is chosen (`OI-3`). Stony Irons is about 33 logical pixels tall on a 360-wide phone, and on a 320-wide phone the room buttons are about 44. The room list and the room screens are the larger way in.
-- **No section descriptions, display names or lists of meteorites in a display exist** (`OI-24`, `OI-56`). Until the gallery supplies them, every section shows "[NOT INDICATED]" and rows such as "Display 13" with no meteorites. They are not guessed from the old data's `ON_DISPLAY` column, which names no case.
+- **No section or display descriptions, display names or lists of meteorites in a display exist** (`OI-24`, `OI-56`). Until the gallery supplies them, every section shows "[NOT INDICATED]" and rows such as "Display 13" with no meteorites. They are not guessed from the old data's `ON_DISPLAY` column, which names no case. Until then, Listen appears on no real exhibit, and Spanish visitors cannot hear an English-only description (`OI-52`).
+- **Only displays can be shown.** The glossary's Exhibit also covers interactive samples and audiovisual learning aids, and no data records any. One can be added as a display with a name and no number.
 - **The admin portal stores the link the other way round** (`OI-62`): `UC-ADM-update-content` puts the display on the meteorite. This has no effect in 1.0 and must be settled before the Spring.
 - **One record per sample.** A display with three samples of Toluca lists "Toluca" three times.
 - **Order of work.** The `DAT` design is not merged yet. If it changes the shared pieces, this design follows it. The bundled content test for sections needs its `meteorites.json`.

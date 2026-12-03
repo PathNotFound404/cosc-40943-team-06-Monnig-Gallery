@@ -39,6 +39,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 11/30/26 | 2.5 | Follow the architecture decisions. Content is bundled with the app in 1.0 and moves to Firestore in the Spring (`KD-bundled-content`, `KD-firestore`): the `DAT` and `TOUR` data-source notes and secondary actors now name the content source, and the network extensions are marked as applying from the Spring. Text-to-speech uses the device's engine through `flutter_tts` (`KD-flutter-tts`): the `TTS` secondary actors, paid-service text, and `OI-55` references are updated, and `OI-60` is added | Cody Pinkston |
 | 12/2/26 | 2.10 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): rooms open from a button beside the map or from the list; 4b removed, because it repeated 3b; 6c cannot happen in 1.0; the map is the new drawing; Back from a section returns to the screen the visitor came from (`UC-TOUR-browse-gallery-section` 3a2 and \*a) | Koen Dolezar |
 | 12/2/26 | 2.11 | From the `UC-TOUR-browse-gallery-section` design ([tour.md](../design/tour.md)): a section description is per language, and English shown in its place is marked as not translated (4a); a display lists each meteorite by name, with its `monnigNumber` if it is in the database (4d); stale notes about Section and `OI-23` fixed | Koen Dolezar |
+| 12/2/26 | 2.12 | From the `UC-TOUR-view-exhibit` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2 after try again; new 3a (no description, or English only), 6a (coming back) and \*a (leaving stops reading); Secondary Actors named | Koen Dolezar |
 
 ---
 
@@ -2402,7 +2403,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** None
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); the device's text-to-speech engine, for Listen (`KD-flutter-tts`)
 
 **Trigger:** The visitor selects a display on a gallery section screen (`UC-TOUR-browse-gallery-section` step 5), including during the self-guided tour.
 
@@ -2429,8 +2430,12 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 **Extensions:**
 
 - **2a. The exhibit's information cannot be loaded.**
-    - 2a1. The system shows a message and offers to try again (`FR-DATA-load-failure`).
-    - 2a2. Use case ends.
+    - 2a1. The system shows a message and offers to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
+    - 2a2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
+- **3a. The exhibit has no description, or no description in the selected language.**
+    - 3a1. With no description at all, the system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`).
+    - 3a2. With an English description only, the system shows the English text, marked as not translated (`FR-LANG-content-fallback`, Proposed).
+    - 3a3. Flow continues at step 4.
 - **4a. The exhibit holds no meteorites (for example, the theater area).**
     - 4a1. The system shows the description only.
     - 4a2. Use case ends.
@@ -2442,6 +2447,12 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 - **5a. The visitor selects Listen to hear the description.**
     - 5a1. The system reads it aloud (`UC-TTS-listen-to-content`).
     - 5a2. Rejoin at step 5.
+- **6a. The visitor comes back from View a Meteorite.**
+    - 6a1. The system shows the exhibit at the same place, without reloading it.
+    - 6a2. Flow rejoins at step 5.
+- **\*a. The visitor leaves the exhibit screen.**
+    - \*a1. If the system is reading aloud, it stops (`FR-TTS-stop-on-leave`). Going back shows the section screen at the same place.
+    - \*a2. Use case ends.
 
 **Priority:** High
 
@@ -2457,7 +2468,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Open Issues:**
 
-- Is the list of meteorites in each exhibit kept anywhere today, or does it need to be built (`OI-56`)?
+- Is the list of meteorites in each exhibit kept anywhere today, or does it need to be built (`OI-24`, `OI-56`)?
 
 
 ### UC-TOUR-view-visitor-info: View Visitor Information
