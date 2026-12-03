@@ -4,6 +4,7 @@ import 'package:monnig_gallery/app/theme.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/l10n/app_localizations.dart';
+import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
@@ -41,6 +42,9 @@ Widget tourApp(
         value: meteorites ?? FakeMeteoriteRepository(),
       ),
       ChangeNotifierProvider<SpeechService>(create: (_) => FakeSpeechService()),
+      ChangeNotifierProvider<Preferences>(
+        create: (_) => Preferences(InMemoryPreferencesStore()),
+      ),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
