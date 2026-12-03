@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/localized_text_view.dart';
 import '../../shared/placeholder_page.dart';
 import '../gallery.dart';
 import 'section_screen.dart';
@@ -16,7 +17,7 @@ class RoomScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PlaceholderPage(
-      title: room.name,
+      title: localizedName(context, room.name),
       useCases: const ['UC-TOUR-view-gallery-map'],
       children: [
         Text(

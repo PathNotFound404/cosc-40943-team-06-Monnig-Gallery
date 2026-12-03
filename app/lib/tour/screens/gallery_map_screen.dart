@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/localized_text_view.dart';
 import '../../shared/placeholder_page.dart';
 import '../gallery.dart';
 import '../gallery_repository.dart';
@@ -58,7 +59,7 @@ class _GalleryMapScreenState extends State<GalleryMapScreen> {
                 for (final room in rooms)
                   NavTile(
                     icon: Icons.meeting_room_outlined,
-                    title: room.name,
+                    title: localizedName(context, room.name),
                     builder: (_) => RoomScreen(room: room),
                   ),
               ],

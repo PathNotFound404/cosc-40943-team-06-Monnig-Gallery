@@ -169,6 +169,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldDateFound => 'Fecha del hallazgo';
 
   @override
+  String get contentLoadFailed => 'No se pudo cargar esta información.';
+
+  @override
+  String get tryAgain => 'Intentar de nuevo';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get notTranslated => 'Sin traducir';
+
+  @override
+  String get galleryMapLoadFailed => 'No se pudo cargar el mapa de la galería.';
+
+  @override
+  String get galleryMapNotShown =>
+      'No se pudo mostrar el mapa. Elija una sala de la lista de abajo.';
+
+  @override
+  String get galleryMapNotAvailable =>
+      'El mapa de la galería no está disponible.';
+
+  @override
+  String get galleryMapPictureLabel => 'Plano de la galería';
+
+  @override
+  String get roomsLabel => 'Salas';
+
+  @override
+  String get roomNoSections => 'No hay secciones registradas para esta sala.';
+
+  @override
+  String get mapEntry => 'Entrada';
+
+  @override
+  String get mapExit => 'Salida';
+
+  @override
+  String get mapTheater => 'Teatro';
+
+  @override
   String get listen => 'Escuchar';
 
   @override
