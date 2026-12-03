@@ -40,6 +40,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.10 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): rooms open from a button beside the map or from the list; 4b removed, because it repeated 3b; 6c cannot happen in 1.0; the map is the new drawing; Back from a section returns to the screen the visitor came from (`UC-TOUR-browse-gallery-section` 3a2 and \*a) | Koen Dolezar |
 | 12/2/26 | 2.11 | From the `UC-TOUR-browse-gallery-section` design ([tour.md](../design/tour.md)): a section description is per language, and English shown in its place is marked as not translated (4a); a display lists each meteorite by name, with its `monnigNumber` if it is in the database (4d); stale notes about Section and `OI-23` fixed | Koen Dolezar |
 | 12/2/26 | 2.12 | From the `UC-TOUR-view-exhibit` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2 after try again; new 3a (no description, or English only), 6a (coming back) and \*a (leaving stops reading); Secondary Actors named | Koen Dolezar |
+| 12/2/26 | 2.13 | From the `UC-TOUR-take-self-guided-tour` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2; new 2b (no sections); Finish on the last section; what leaves the tour and when it offers to resume (\*a); resolved `OI-23` and `OI-47` replaced by `OI-61` | Koen Dolezar |
 
 ---
 
@@ -2330,11 +2331,11 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** Gallery staff
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`)
 
 **Trigger:** The visitor chooses to start the self-guided tour from the Home screen.
 
-**Description:** The system walks the visitor through the gallery one section at a time, room by room, in the order the gallery is laid out, so they can explore at their own pace without a guide. The tour uses the same room, section, and display structure as the gallery map (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`); there are no separate tour "stops" (team decision, 2026-11-20). The client's walking order of the gallery's areas is: asteroid belt, theater, history of meteorites, entry through the atmosphere, types of meteorites, collisions, terrestrial rocks, new acquisitions, and the Texas room (interview, §2). Which of these are rooms and which are sections is `OI-23` and `OI-47`.
+**Description:** The system walks the visitor through the gallery one section at a time, room by room, in the order the gallery is laid out, so they can explore at their own pace without a guide. The tour uses the same room, section, and display structure as the gallery map (`UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`); there are no separate tour "stops" (team decision, 2026-11-20). The client's walking order of the gallery's areas is: asteroid belt, theater, history of meteorites, entry through the atmosphere, types of meteorites, collisions, terrestrial rocks, new acquisitions, and the Texas room (interview, §2). The app follows the order in `docs/data/sections.json`, which does not have all of these areas (`OI-61`).
 
 **Preconditions:**
 
@@ -2352,15 +2353,18 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 4. The visitor reads the section and, if they want, opens a display or meteorite from it.
 5. The visitor selects Next.
 6. The system shows the next section in walking order. When the next section is in a new room, the system says which room the visitor is entering.
-7. Steps 4 to 6 repeat until the last section of the last room.
-8. The system shows that the tour is complete and offers to return Home.
+7. Steps 4 to 6 repeat until the last section of the last room. There, Next is labeled Finish, and the visitor selects it.
+8. The system shows that the tour is complete and offers to return Home. Starting the tour again begins at the first section.
 9. Use case ends.
 
 **Extensions:**
 
 - **2a. The tour content cannot be loaded.**
-    - 2a1. The system shows a message and offers to try again (`FR-DATA-load-failure`).
-    - 2a2. Use case ends.
+    - 2a1. The system shows a message and offers to try again (`FR-DATA-load-failure`). The rest of the app stays usable.
+    - 2a2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
+- **2b. No room has any sections.**
+    - 2b1. The system shows a message saying the tour is not available.
+    - 2b2. Use case ends.
 - **4a. The visitor opens a display or a meteorite in the section.**
     - 4a1. `UC-TOUR-browse-gallery-section` 5 and 5a handle it (`UC-TOUR-view-exhibit`, `UC-DAT-view-meteorite`).
     - 4a2. When the visitor returns, flow rejoins at step 4.
@@ -2370,8 +2374,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 - **5b. The visitor jumps to a different section from the tour's list of rooms and sections.**
     - 5b1. The system shows the chosen section.
     - 5b2. Rejoin at step 4.
-- **\*a. The visitor leaves the tour.**
-    - \*a1. The system remembers the last section viewed during this session and offers to resume from it next time the tour is started.
+- **\*a. The visitor leaves the tour, by going back or by returning to the Map tab's first screen. Looking at another tab does not leave it.**
+    - \*a1. The system remembers the last section viewed during this session and offers to resume from it next time the tour is started. It makes no offer if that was the first section.
     - \*a2. Use case ends.
 
 **Priority:** High (`BO-tour`)
@@ -2384,12 +2388,12 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Related Use Cases:** `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-gallery-map`, `UC-TOUR-view-exhibit`, `UC-DAT-view-meteorite`
 
-**Assumptions:** The gallery provides its rooms, sections, and their text (`OI-23`, `OI-24`).
+**Assumptions:** The gallery provides its rooms, sections, and their text (`OI-24`, `OI-61`).
 
 **Open Issues:**
 
-- `OI-23`, `OI-47`: Which of the gallery's areas are rooms and which are sections, and in what order.
-- Who writes each section's text, and is it the same as the gallery's wall text?
+- `OI-61`: Are the sections and their order right, and where do the theater, the entry-through-the-atmosphere display and the new acquisitions belong?
+- `OI-24`: Who writes each section's text, and is it the same as the gallery's wall text?
 - Should the tour differ by age range (interview, §5)?
 
 
