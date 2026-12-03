@@ -217,6 +217,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay vitrinas registradas para esta sección.';
 
   @override
+  String get exhibitLoadFailed => 'No se pudo cargar esta exhibición.';
+
+  @override
+  String get meteoritesLabel => 'Meteoritos';
+
+  @override
+  String get noPhotoAvailable => 'No hay foto disponible';
+
+  @override
   String get listen => 'Escuchar';
 
   @override

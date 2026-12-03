@@ -74,6 +74,10 @@
   "sectionLoadFailed": "No se pudo cargar esta sección.",
   "sectionNoDisplays": "No hay vitrinas registradas para esta sección.",
 
+  "exhibitLoadFailed": "No se pudo cargar esta exhibición.",
+  "meteoritesLabel": "Meteoritos",
+  "noPhotoAvailable": "No hay foto disponible",
+
   "listen": "Escuchar",
   "pause": "Pausar",
   "resume": "Reanudar",

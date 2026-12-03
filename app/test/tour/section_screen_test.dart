@@ -299,7 +299,9 @@ void main() {
       tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels,
       offset,
     );
-    expect(meteorites.calls, calls);
+    // The only new lookup is the exhibit's own (it looks its one meteorite
+    // up again, by design); the section did not reload.
+    expect(meteorites.calls, calls + 1);
   });
 
   testWidgets('*a: Back goes to the room screen, or to the map', (

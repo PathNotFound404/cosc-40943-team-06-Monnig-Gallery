@@ -215,6 +215,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionNoDisplays => 'No displays are listed for this section.';
 
   @override
+  String get exhibitLoadFailed => 'This exhibit could not be loaded.';
+
+  @override
+  String get meteoritesLabel => 'Meteorites';
+
+  @override
+  String get noPhotoAvailable => 'No photo available';
+
+  @override
   String get listen => 'Listen';
 
   @override
