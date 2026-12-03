@@ -42,6 +42,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.12 | From the `UC-TOUR-view-exhibit` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2 after try again; new 3a (no description, or English only), 6a (coming back) and \*a (leaving stops reading); Secondary Actors named | Koen Dolezar |
 | 12/2/26 | 2.13 | From the `UC-TOUR-take-self-guided-tour` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2; new 2b (no sections); Finish on the last section; what leaves the tour and when it offers to resume (\*a); resolved `OI-23` and `OI-47` replaced by `OI-61` | Koen Dolezar |
 | 12/2/26 | 2.14 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new 2b (cannot be loaded), 2c (missing field), 3b (maps cannot be opened) and \*a; a *Language* note; Secondary Actors named; directions kept and cited as `SI-device-maps`; hours checked against the gallery's website | Koen Dolezar |
+| 12/2/26 | 2.15 | From the questions tests of the `TOUR` designs ([tour.md](../design/tour.md)): `UC-TOUR-view-exhibit` 4a1 says Listen is still offered when an exhibit holds no meteorites | Koen Dolezar |
 
 ---
 
@@ -2442,7 +2443,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
     - 3a2. With an English description only, the system shows the English text, marked as not translated (`FR-LANG-content-fallback`, Proposed).
     - 3a3. Flow continues at step 4.
 - **4a. The exhibit holds no meteorites (for example, the theater area).**
-    - 4a1. The system shows the description only.
+    - 4a1. The system shows the description only. The visitor can still select Listen (5a).
     - 4a2. Use case ends.
 - **4b. A meteorite in the exhibit is not in the database.**
     - 4b1. The system lists it by name but does not offer its details.
