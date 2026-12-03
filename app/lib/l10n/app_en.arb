@@ -63,5 +63,10 @@
   "listen": "Listen",
   "pause": "Pause",
   "resume": "Resume",
-  "replay": "Replay"
+  "replay": "Replay",
+  "listenReading": "Reading aloud…",
+  "listenNotTranslated": "This description is not available in the selected language, so it cannot be read aloud.",
+  "listenNoVoice": "A voice for this language is not available on this device.",
+  "listenCouldNotStart": "Reading could not start.",
+  "listenReadingFailed": "Reading could not continue."
 }

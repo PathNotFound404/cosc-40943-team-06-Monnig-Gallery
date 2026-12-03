@@ -60,5 +60,10 @@
   "listen": "Escuchar",
   "pause": "Pausar",
   "resume": "Reanudar",
-  "replay": "Repetir"
+  "replay": "Repetir",
+  "listenReading": "Leyendo en voz alta…",
+  "listenNotTranslated": "Esta descripción no está disponible en el idioma seleccionado, por lo que no se puede leer en voz alta.",
+  "listenNoVoice": "No hay una voz disponible para este idioma en este dispositivo.",
+  "listenCouldNotStart": "No se pudo iniciar la lectura.",
+  "listenReadingFailed": "No se pudo continuar la lectura."
 }
