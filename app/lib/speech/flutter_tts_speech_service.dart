@@ -16,13 +16,19 @@ double engineRate(
 }) => (0.5 * multiplier).clamp(min, max).toDouble();
 
 /// Reads one entry of the engine's voice list, or null if it has no name or
-/// locale. Only Android says whether a voice is installed or needs the
-/// network (`OI-60`).
+/// locale, or is one of iOS's novelty voices. Only Android says whether a voice
+/// is installed or needs the network; only iOS identifies novelty voices and
+/// names a quality as below (`OI-60`).
 Voice? voiceFromEngine(Object? entry) {
   if (entry is! Map) return null;
   final name = entry['name'];
   final locale = entry['locale'];
   if (name is! String || locale is! String) return null;
+  final identifier = entry['identifier'];
+  if (identifier is String &&
+      identifier.startsWith('com.apple.speech.synthesis.voice.')) {
+    return null;
+  }
   final features = entry['features'];
   final network = entry['network_required'];
   return Voice(
@@ -32,6 +38,11 @@ Voice? voiceFromEngine(Object? entry) {
         ? !features.split('\t').contains('notInstalled')
         : null,
     needsNetwork: network == null ? null : network.toString() == '1',
+    quality: switch (entry['quality']) {
+      'premium' => 2,
+      'enhanced' => 1,
+      _ => 0,
+    },
   );
 }
 
@@ -90,6 +101,18 @@ class FlutterTtsSpeechService implements SpeechService {
     bool left() => utterance.done.isCompleted;
 
     try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        // The playback category is heard with the silent switch on. It leaves
+        // the volume alone.
+        await _tts.setIosAudioCategory(
+          IosTextToSpeechAudioCategory.playback,
+          [],
+          IosTextToSpeechAudioMode.spokenAudio,
+        );
+        await _tts.setSharedInstance(true);
+        if (left()) return await utterance.done.future;
+      }
+
       final selected = await _tts.setVoice({
         'name': voice.name,
         'locale': voice.locale,

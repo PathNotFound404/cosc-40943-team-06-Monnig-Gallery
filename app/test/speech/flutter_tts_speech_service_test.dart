@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/speech/flutter_tts_speech_service.dart';
@@ -94,6 +95,21 @@ void main() {
       expect(parsed.needsNetwork, isNull);
     });
 
+    test('skips iOS novelty voices and reads the quality', () async {
+      voices = [
+        {
+          'name': 'Albert',
+          'locale': 'en-US',
+          'identifier': 'com.apple.speech.synthesis.voice.Albert',
+        },
+        {'name': 'Samantha', 'locale': 'en-US', 'quality': 'default'},
+        {'name': 'Ava', 'locale': 'en-US', 'quality': 'premium'},
+      ];
+      final result = await service.chooseVoice('en');
+      expect((result as ChosenVoice).voice.name, 'Ava');
+      expect(result.voice.quality, 2);
+    });
+
     test('3a: no list, or a failing engine, is an engine error', () async {
       voices = null;
       expect(await service.chooseVoice('en'), isA<VoiceEngineError>());
@@ -124,6 +140,19 @@ void main() {
         expect(await done, SpeechResult.completed);
       },
     );
+
+    // The plugin only sends the audio category from a real iOS host, so a test
+    // sees just the activation. The category itself needs a device run.
+    test('on iOS, sets up the audio session before speaking', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final done = service.speakParagraph('A.', voice: voice, speed: 1);
+      await settle();
+      expect(calls.first.method, 'setSharedInstance');
+      expect(calls.map((c) => c.method), contains('speak'));
+      await service.stop();
+      await done;
+    });
 
     test('reports word progress', () async {
       final offsets = <int>[];

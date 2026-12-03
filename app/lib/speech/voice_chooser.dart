@@ -11,8 +11,9 @@ class VoiceChooser {
   /// Returns the voice to use for [language] (`en`, `es`), or null if there
   /// is none. Voices of another language, voices marked not installed and
   /// voices that need the network are never chosen. Of the rest, the
-  /// preferred locale wins, else the first one the engine returned (so a lone
-  /// regional variant such as `es-ES` is accepted).
+  /// preferred locale wins, else any locale (so a lone regional variant such
+  /// as `es-ES` is accepted). Among those, the best quality wins, and of equal
+  /// ones the first the engine returned.
   Voice? choose(List<Voice> voices, String language) {
     final usable = voices.where(
       (v) =>
@@ -21,10 +22,16 @@ class VoiceChooser {
           v.needsNetwork != true,
     );
     final preferred = preferredLocales[language.toLowerCase()];
-    for (final v in usable) {
-      if (_normalize(v.locale) == preferred) return v;
+    final local = usable.where((v) => _normalize(v.locale) == preferred);
+    return _best(local.isNotEmpty ? local : usable);
+  }
+
+  Voice? _best(Iterable<Voice> voices) {
+    Voice? best;
+    for (final v in voices) {
+      if (best == null || v.quality > best.quality) best = v;
     }
-    return usable.isEmpty ? null : usable.first;
+    return best;
   }
 
   String _normalize(String locale) => locale.replaceAll('_', '-');

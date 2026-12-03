@@ -13,6 +13,7 @@ class Voice {
     required this.locale,
     this.installed,
     this.needsNetwork,
+    this.quality = 0,
   });
 
   final String name;
@@ -21,6 +22,9 @@ class Voice {
   final String locale;
   final bool? installed;
   final bool? needsNetwork;
+
+  /// Higher sounds better. 0 is ordinary, or the engine does not say.
+  final int quality;
 
   /// The language part of [locale], lower case (`en-US` gives `en`).
   String get languageCode => locale.split(RegExp('[-_]')).first.toLowerCase();
@@ -31,10 +35,12 @@ class Voice {
       other.name == name &&
       other.locale == locale &&
       other.installed == installed &&
-      other.needsNetwork == needsNetwork;
+      other.needsNetwork == needsNetwork &&
+      other.quality == quality;
 
   @override
-  int get hashCode => Object.hash(name, locale, installed, needsNetwork);
+  int get hashCode =>
+      Object.hash(name, locale, installed, needsNetwork, quality);
 
   @override
   String toString() => 'Voice($name, $locale)';

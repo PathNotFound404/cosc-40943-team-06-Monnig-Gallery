@@ -17,6 +17,13 @@ void main() {
       );
     });
 
+    test('the best quality wins, but not over the preferred locale', () {
+      const plain = Voice(name: 'a', locale: 'en-US');
+      const better = Voice(name: 'b', locale: 'en-US', quality: 1);
+      const british = Voice(name: 'c', locale: 'en-GB', quality: 2);
+      expect(chooser.choose([plain, british, better], 'en'), better);
+    });
+
     test('accepts an underscore locale', () {
       const us = Voice(name: 'us', locale: 'es_US');
       expect(
