@@ -33,6 +33,12 @@ class _GalleryMapScreenState extends State<GalleryMapScreen> {
   List<Room> _rooms = const [];
   int _attempt = 0;
 
+  /// The last section viewed in the self-guided tour during this session,
+  /// so the next start can offer to resume (`UC-TOUR-take-self-guided-tour`
+  /// *a1). Kept here because this screen stays mounted for the whole
+  /// session; never saved (`DI-no-personal-data`).
+  String? _lastTourSectionId;
+
   @override
   void initState() {
     super.initState();
@@ -93,7 +99,10 @@ class _GalleryMapScreenState extends State<GalleryMapScreen> {
           NavTile(
             icon: Icons.directions_walk,
             title: l10n.startTour,
-            builder: (_) => const SelfGuidedTourScreen(),
+            builder: (_) => SelfGuidedTourScreen(
+              lastSectionId: _lastTourSectionId,
+              onSectionViewed: (id) => _lastTourSectionId = id,
+            ),
           ),
           const Divider(),
           ...switch (_status) {
