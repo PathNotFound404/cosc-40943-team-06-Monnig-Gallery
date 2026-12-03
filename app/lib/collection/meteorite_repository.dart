@@ -1,7 +1,12 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'meteorite.dart';
 
 /// The only way screens get meteorite records (architecture §5.2, Content
-/// Repository). Release 1.0 will read the bundled JSON (`KD-bundled-content`);
+/// Repository). Release 1.0 reads the bundled JSON (`KD-bundled-content`);
 /// Spring will read Firestore (`KD-firestore`). Screens never know which.
 abstract class MeteoriteRepository {
   /// Every meteorite, in alphabetical order by name.
@@ -19,21 +24,19 @@ abstract class MeteoriteRepository {
   Future<List<Meteorite>> getOnDisplay();
 }
 
-/// A handful of hard-coded meteorites, loosely based on docs/data, so screens
-/// can be built before the real content files exist. Also used in tests.
-class FakeMeteoriteRepository implements MeteoriteRepository {
-  FakeMeteoriteRepository([List<Meteorite>? meteorites])
-    : _meteorites = [...(meteorites ?? sampleMeteorites)]
-        ..sort((a, b) => a.meteoriteName.compareTo(b.meteoriteName));
-
-  final List<Meteorite> _meteorites;
+/// The queries, answered from a list of every meteorite in memory. A
+/// repository that can load the whole list (the bundled file now, one
+/// Firestore read per launch in Spring) only has to supply [records].
+mixin ListMeteoriteQueries implements MeteoriteRepository {
+  /// Every meteorite, in alphabetical order by name.
+  Future<List<Meteorite>> records();
 
   @override
-  Future<List<Meteorite>> getAll() async => List.unmodifiable(_meteorites);
+  Future<List<Meteorite>> getAll() async => List.unmodifiable(await records());
 
   @override
   Future<Meteorite?> getByMonnigNumber(String monnigNumber) async {
-    for (final m in _meteorites) {
+    for (final m in await records()) {
       if (m.monnigNumber == monnigNumber) return m;
     }
     return null;
@@ -43,7 +46,7 @@ class FakeMeteoriteRepository implements MeteoriteRepository {
   Future<List<Meteorite>> search(String query) async {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return getAll();
-    return _meteorites
+    return (await records())
         .where(
           (m) =>
               m.meteoriteName.toLowerCase().contains(q) ||
@@ -54,8 +57,59 @@ class FakeMeteoriteRepository implements MeteoriteRepository {
 
   @override
   Future<List<Meteorite>> getOnDisplay() async =>
-      _meteorites.where((m) => m.onDisplay).toList();
+      (await records()).where((m) => m.onDisplay).toList();
 }
+
+/// Reads `assets/content/meteorites.json`, which `tool/build_content.dart`
+/// builds from docs/data (`KD-bundled-content`). The file is read once, on
+/// first use. No other code reads the content files: in Spring a Firestore
+/// repository replaces this class and nothing else (`KD-firestore`).
+class BundledMeteoriteRepository with ListMeteoriteQueries {
+  BundledMeteoriteRepository({AssetBundle? bundle})
+    : _bundle = bundle ?? rootBundle;
+
+  static const assetPath = 'assets/content/meteorites.json';
+
+  final AssetBundle _bundle;
+  Future<List<Meteorite>>? _records;
+
+  @override
+  Future<List<Meteorite>> records() => _records ??= _load();
+
+  Future<List<Meteorite>> _load() async {
+    try {
+      final json = jsonDecode(await _bundle.loadString(assetPath));
+      final meteorites = json is List
+          ? json
+                .whereType<Map<String, dynamic>>()
+                .map(Meteorite.fromJson)
+                .where((m) => m.monnigNumber.isNotEmpty)
+                .toList()
+          : <Meteorite>[];
+      return meteorites..sort(_byName);
+    } catch (error) {
+      // A missing or broken file shows an empty collection, not a crash
+      // (`ROB-no-crash-on-bad-data`).
+      debugPrint('BundledMeteoriteRepository: cannot read $assetPath: $error');
+      return const [];
+    }
+  }
+}
+
+/// A handful of hard-coded meteorites, loosely based on docs/data. Used in
+/// tests.
+class FakeMeteoriteRepository with ListMeteoriteQueries {
+  FakeMeteoriteRepository([List<Meteorite>? meteorites])
+    : _meteorites = [...(meteorites ?? sampleMeteorites)]..sort(_byName);
+
+  final List<Meteorite> _meteorites;
+
+  @override
+  Future<List<Meteorite>> records() async => _meteorites;
+}
+
+int _byName(Meteorite a, Meteorite b) =>
+    a.meteoriteName.toLowerCase().compareTo(b.meteoriteName.toLowerCase());
 
 /// Fake records. Not authoritative: real content comes from docs/data.
 const List<Meteorite> sampleMeteorites = [

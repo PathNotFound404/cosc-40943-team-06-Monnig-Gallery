@@ -1,0 +1,82 @@
+[
+  {
+    "id": "asteroids",
+    "roomId": "room-1",
+    "name": "Asteroids",
+    "order": 1,
+    "displayNumbers": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "history",
+    "roomId": "room-1",
+    "name": "History",
+    "order": 2,
+    "displayNumbers": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "stones",
+    "roomId": "room-1",
+    "name": "Stones",
+    "order": 3,
+    "displayNumbers": [
+      6,
+      7,
+      9
+    ]
+  },
+  {
+    "id": "irons",
+    "roomId": "room-1",
+    "name": "Irons",
+    "order": 4,
+    "displayNumbers": [
+      8,
+      11
+    ]
+  },
+  {
+    "id": "stony-irons",
+    "roomId": "room-1",
+    "name": "Stony Irons",
+    "order": 5,
+    "displayNumbers": [
+      10,
+      12
+    ]
+  },
+  {
+    "id": "impacts",
+    "roomId": "room-2",
+    "name": "Impacts",
+    "order": 1,
+    "displayNumbers": [
+      13
+    ]
+  },
+  {
+    "id": "collisions",
+    "roomId": "room-2",
+    "name": "Collisions",
+    "order": 2,
+    "displayNumbers": [
+      14,
+      15
+    ]
+  },
+  {
+    "id": "texas-meteorites",
+    "roomId": "room-3",
+    "name": "Texas Meteorites",
+    "order": 1,
+    "displayNumbers": [
+      16,
+      17
+    ]
+  }
+]

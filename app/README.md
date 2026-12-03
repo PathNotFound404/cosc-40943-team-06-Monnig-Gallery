@@ -50,7 +50,7 @@ Building for iOS needs a Mac with Xcode. On a Mac, run `open -a Simulator`, then
 
 - **The setup survey opens on every launch.** Preferences are kept in memory only until the real store is built, so they reset when the app restarts. Finish or Skip to reach the tabs.
 - **Map, Database and Settings tabs.** Most screens are placeholders: a title, the `UC-*` ids they will implement, and links to the next screen.
-- **Works with fake data:** browsing and searching the 5 fake meteorites, the on-display list, rooms and sections from `sections.json`, and Settings (language, text size, color mode; press Save to apply).
+- **Works with the real content:** browsing and searching the 2,245 meteorites of the gallery catalog, the on-display list, rooms and sections, and Settings (language, text size, color mode; press Save to apply). Content is bundled in the app; see [Content](#content).
 - **Listen makes no sound.** `FakeSpeechService` prints the text to the debug console instead (look for `FakeSpeechService:`), and the button still steps through Listen, Pause, Resume and Replay.
 - To try Spanish, pick Español in the survey or in Settings, then press Save.
 
@@ -82,15 +82,30 @@ Code is split by use case area (architecture §4, §5.2):
 | `lib/shared/` | — | `PlaceholderPage`, `NavTile` |
 | `lib/l10n/` | — | `app_en.arb`, `app_es.arb` (gen-l10n; regenerate with `flutter gen-l10n`) |
 
-## Everything is fake for now
+## Fakes still in use
 
 Real implementations are swapped in at one place, `lib/main.dart`:
 
 - `InMemoryPreferencesStore` → a `shared_preferences` store (preferences are lost on restart until then, so the setup survey shows on every launch).
 - `FakeSpeechService` → a `flutter_tts` implementation (`KD-flutter-tts`). The fake only prints what it would say.
-- `FakeMeteoriteRepository` / `FakeGalleryRepository` → repositories reading bundled JSON assets (`KD-bundled-content`).
+- Content is real: `BundledMeteoriteRepository` and `BundledGalleryRepository` read the bundled JSON. `FakeMeteoriteRepository` and `FakeGalleryRepository` remain for tests.
 
 Tests build `MonnigApp` with the fakes directly; see `test/app_test.dart`.
+
+## Content
+
+Meteorites, rooms and sections ship inside the app as JSON in `assets/content/` (`KD-bundled-content`). They are **generated** from `docs/data`; don't edit them by hand. After changing anything in `docs/data`, rebuild and commit the output:
+
+```sh
+cd app
+dart run tool/build_content.dart
+```
+
+The script prints what it wrote and a list of warnings about the source data (conflicting names, descriptions that match no meteorite). Field names are the SRS §7.2 data dictionary's, so Firestore documents can use the same names in Spring (`KD-firestore`).
+
+Every column of `docs/data` is kept, renamed to camelCase, with values as written ("Unknown" included). Each meteorite has summary fields taken from the catalog (name, class, `onDisplay`, ...), a `specimens` list holding every catalog row for it, and, if it has one, `description`, `picture` (the photo's file name, as text) and `descriptionRecord` (the descriptions file's other columns, which often disagree with the catalog). `onDisplay` is true only if a specimen says exactly "Yes".
+
+Only `BundledMeteoriteRepository` and `BundledGalleryRepository` read these files. Screens ask the repositories, never the assets, so the Spring move to Firestore replaces those two classes and nothing else.
 
 ## Adding a string
 
