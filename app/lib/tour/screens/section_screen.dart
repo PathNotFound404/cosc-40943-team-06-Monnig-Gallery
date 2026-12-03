@@ -25,10 +25,11 @@ class SectionScreen extends StatelessWidget {
           l10n.displaysLabel,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        for (final number in section.displayNumbers)
+        for (final display in section.displays)
           NavTile(
-            title: l10n.exhibitTitle(number),
-            builder: (_) => ExhibitScreen(displayNumber: number),
+            title: ExhibitScreen.titleOf(context, display),
+            builder: (_) =>
+                ExhibitScreen(room: room, section: section, display: display),
           ),
       ],
     );

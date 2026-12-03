@@ -83,17 +83,23 @@ void main() {
       expect(await repo.getRooms(), isEmpty);
     });
 
-    test('the next call reads again, and a success is read only once', () async {
-      final bundle = _Bundle({_roomsPath: 'oops', _sectionsPath: _sections});
-      final repo = BundledGalleryRepository(bundle: bundle);
-      await expectLater(repo.getRooms(), throwsA(isA<ContentLoadException>()));
+    test(
+      'the next call reads again, and a success is read only once',
+      () async {
+        final bundle = _Bundle({_roomsPath: 'oops', _sectionsPath: _sections});
+        final repo = BundledGalleryRepository(bundle: bundle);
+        await expectLater(
+          repo.getRooms(),
+          throwsA(isA<ContentLoadException>()),
+        );
 
-      bundle.files[_roomsPath] = _rooms;
-      expect((await repo.getRooms()).single.id, 'room-1');
-      await repo.getRooms();
-      await repo.getRoom('room-1');
-      expect(bundle.reads[_roomsPath], 2);
-    });
+        bundle.files[_roomsPath] = _rooms;
+        expect((await repo.getRooms()).single.id, 'room-1');
+        await repo.getRooms();
+        await repo.getRoom('room-1');
+        expect(bundle.reads[_roomsPath], 2);
+      },
+    );
 
     test('calls made during a load share it', () async {
       final bundle = _Bundle({_roomsPath: _rooms, _sectionsPath: _sections});
@@ -212,13 +218,13 @@ void main() {
           [1, 1],
         ],
         'labelBox': [10, 10, 5, 20],
-        'displayNumbers': 'many',
+        'displays': 'many',
       });
       expect(section.id, isEmpty);
       expect(section.name, isEmpty);
       expect(section.region, isNull, reason: 'fewer than three corners');
       expect(section.labelBox, isNull, reason: 'left is right of right');
-      expect(section.displayNumbers, isEmpty);
+      expect(section.displays, isEmpty);
 
       expect(GalleryMap.fromJson('nope').canShow, isFalse);
     });
@@ -245,10 +251,13 @@ void main() {
     });
 
     test('a missing order goes last and ties keep the file order', () {
-      final sorted = sortByOrder(
-        ['c', 'a', 'none', 'b', 'tie'],
-        (s) => const {'a': 1, 'b': 2, 'c': 3, 'tie': 1}[s],
-      );
+      final sorted = sortByOrder([
+        'c',
+        'a',
+        'none',
+        'b',
+        'tie',
+      ], (s) => const {'a': 1, 'b': 2, 'c': 3, 'tie': 1}[s]);
       expect(sorted, ['a', 'tie', 'b', 'c', 'none']);
     });
 

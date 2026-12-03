@@ -31,8 +31,7 @@ class MapArea {
     for (var i = 0, j = points.length - 1; i < points.length; j = i++) {
       final a = points[i], b = points[j];
       if ((a.dy > point.dy) != (b.dy > point.dy) &&
-          point.dx <
-              (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx) {
+          point.dx < (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx) {
         inside = !inside;
       }
     }
@@ -84,6 +83,79 @@ int? _order(Object? json) => json is int ? json : null;
 
 String _id(Object? json) => json is String || json is num ? '$json'.trim() : '';
 
+/// A meteorite listed in a display (`UC-TOUR-browse-gallery-section`). It
+/// has a [monnigNumber] only if it is in the database: a listed number with
+/// no record is hidden and is not shown, and an entry with no number is shown
+/// by name and cannot be selected (4d).
+@immutable
+class DisplayedMeteorite {
+  const DisplayedMeteorite({this.name = '', this.monnigNumber});
+
+  /// The name to show when the meteorite is not in the database.
+  final String name;
+  final String? monnigNumber;
+
+  /// Null when the entry is left out: it has neither a name nor a number, or
+  /// its number is there but cannot be read, so that a hidden meteorite is
+  /// never shown by name. A JSON number is read as its text.
+  static DisplayedMeteorite? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final rawName = json['name'];
+    final name = rawName is String ? rawName.trim() : '';
+    final rawNumber = json['monnigNumber'];
+    String? number;
+    if (rawNumber is String || rawNumber is num) {
+      final s = '$rawNumber'.trim();
+      number = s.isEmpty ? null : s;
+    } else if (rawNumber != null) {
+      return null;
+    }
+    if (number == null && name.isEmpty) return null;
+    return DisplayedMeteorite(name: name, monnigNumber: number);
+  }
+}
+
+/// A case in a section, holding meteorites (glossary: Display). It has a
+/// case [number] from the floor plan, a [name], or both; a display such as
+/// the theater area may have only a name.
+@immutable
+class Display {
+  const Display({
+    this.number,
+    this.name = '',
+    this.description = const LocalizedText(),
+    this.meteorites = const [],
+  });
+
+  final int? number;
+
+  /// One English text in release 1.0; empty when it has none.
+  final String name;
+  final LocalizedText description;
+  final List<DisplayedMeteorite> meteorites;
+
+  /// Whether any meteorite here has to be looked up in the database.
+  bool get listsNumbers => meteorites.any((m) => m.monnigNumber != null);
+
+  /// Null when it has neither a number nor a name, so it is left out.
+  static Display? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final number = json['number'] is int ? json['number'] as int : null;
+    final rawName = json['name'];
+    final name = rawName is String ? rawName.trim() : '';
+    if (number == null && name.isEmpty) return null;
+    final list = json['meteorites'];
+    return Display(
+      number: number,
+      name: name,
+      description: LocalizedText.fromJson(json['description']),
+      meteorites: list is List
+          ? list.map(DisplayedMeteorite.fromJson).nonNulls.toList()
+          : const [],
+    );
+  }
+}
+
 /// A part of a room with its own topic, e.g. "Irons"
 /// (`UC-TOUR-browse-gallery-section`). Shape follows docs/data/sections.json.
 @immutable
@@ -92,7 +164,8 @@ class Section {
     required this.id,
     required this.name,
     this.order,
-    this.displayNumbers = const [],
+    this.description = const LocalizedText(),
+    this.displays = const [],
     this.region,
     this.labelBox,
   });
@@ -105,8 +178,10 @@ class Section {
   /// Walking order within its room; null when missing (goes last).
   final int? order;
 
-  /// The numbered display cases on the floor plan that sit in this section.
-  final List<int> displayNumbers;
+  final LocalizedText description;
+
+  /// Its displays, in walking order. A missing or malformed list is empty.
+  final List<Display> displays;
 
   /// Where the section is on the map, or null if it cannot be tapped there.
   final MapArea? region;
@@ -118,8 +193,9 @@ class Section {
     id: _id(json['id']),
     name: json['name'] is String ? (json['name'] as String).trim() : '',
     order: _order(json['order']),
-    displayNumbers: json['displayNumbers'] is List
-        ? (json['displayNumbers'] as List).whereType<int>().toList()
+    description: LocalizedText.fromJson(json['description']),
+    displays: json['displays'] is List
+        ? (json['displays'] as List).map(Display.fromJson).nonNulls.toList()
         : const [],
     region: MapArea.fromJson(json['region']),
     labelBox: mapRectFromJson(json['labelBox']),
