@@ -4,8 +4,8 @@
 **Team:** Team 06
 **Area:** `TOUR`
 
-> **Realizes:** `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-exhibit`, `UC-TOUR-take-self-guided-tour`, `UI-room-selection`
-> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-PREF-apply-everywhere`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `FR-TTS-read-description`, `FR-TTS-stop-on-leave`, `BO-tour`, `DI-no-personal-data`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
+> **Realizes:** `UC-TOUR-view-gallery-map`, `UC-TOUR-browse-gallery-section`, `UC-TOUR-view-exhibit`, `UC-TOUR-take-self-guided-tour`, `UC-TOUR-view-visitor-info`, `UI-room-selection`, `FR-PLAN-contact-link`, `FR-PLAN-visitor-info`
+> **Depends on:** `BR-permanent-exhibit`, `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-LANG-interface-text`, `FR-PREF-apply-everywhere`, `FR-LANG-content-fallback` (Proposed), `USE-screen-reader`, `USE-text-scaling`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `FR-TTS-read-description`, `FR-TTS-stop-on-leave`, `BO-tour`, `DI-no-personal-data`, `SI-gallery-website`, `SI-device-maps`, `SEC-https-only`, `BR-no-tcu-affiliation`, `OE-remote-use`, `CO-monnig-branding`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`
 > **See:** [use cases](../requirements/use-cases.md#tour-gallery-tour), [specification](../requirements/software-requirements-specification.md), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
 > **Designed against:** `b4d1488`
 
@@ -27,7 +27,9 @@ The **exhibit screen** (`UC-TOUR-view-exhibit`) shows one display: its name, roo
 
 The **self-guided tour** (`UC-TOUR-take-self-guided-tour`) is one screen that shows the same section content, one section at a time, in walking order.
 
-This design changes one line of the architecture-of-record (see the end).
+**Visitor information** (`UC-TOUR-view-visitor-info`) shows where the gallery is, when it is open and what it costs, from its own content file. It opens the gallery's contact page in the browser and the gallery's address in the maps app.
+
+This design changes the architecture-of-record (see the end).
 
 ## Components & classes
 
@@ -68,6 +70,22 @@ classDiagram
     class TourSectionList {
         <<new>>
     }
+    class VisitorInfoScreen {
+        <<changed>>
+        -load()
+    }
+    class VisitorInfo {
+        <<new>>
+        building, address, hours, closures, admission, contactUrl
+    }
+    class LinkOpener {
+        <<new, interface>>
+        +openWebPage(url) bool
+        +openDirections(address) bool
+    }
+    class DeviceLinkOpener {
+        <<new>>
+    }
     class DisplayContents {
         <<new>>
         +resolve(display, repository)$
@@ -93,6 +111,7 @@ classDiagram
         <<changed, interface>>
         +getMap() GalleryMap
         +getRooms() List~Room~
+        +getVisitorInfo() VisitorInfo
     }
     class BundledGalleryRepository {
         <<new>>
@@ -165,6 +184,13 @@ classDiagram
     SelfGuidedTourScreen --> SectionDetails
     SelfGuidedTourScreen --> TourSectionList
     SelfGuidedTourScreen --> ContentErrorView
+    GalleryMapScreen --> VisitorInfoScreen
+    VisitorInfoScreen --> GalleryRepository
+    VisitorInfoScreen --> LinkOpener
+    VisitorInfoScreen --> ContentErrorView
+    VisitorInfoScreen --> NotIndicated
+    GalleryRepository --> VisitorInfo
+    LinkOpener <|.. DeviceLinkOpener
 ```
 
 - [`app/lib/tour/screens/gallery_map_screen.dart`](../../app/lib/tour/screens/gallery_map_screen.dart) (changed): stops using `PlaceholderPage`. It is one scroll view. The self-guided tour tile and the visitor information button stay as they are in **every** state; their own use cases design them. Below them is exactly one of four states: loading, load failed (3a), no rooms (3c), or the map with the room list under it. The state lives in the screen's own `State` (`KD-state-provider`).
@@ -180,13 +206,18 @@ classDiagram
 - `app/lib/tour/walking_order.dart` (new): pure Dart. Turns the rooms into one list of places in walking order. A place holds the room, the section, and its position in the room ("section 2 of 5"). A room with no sections is skipped.
 - `app/lib/tour/screens/tour_section_list.dart` (new): the tour's list of rooms and sections (5b), opened from the app bar. The current section is marked in words, not by color alone.
 - `GalleryMapScreen` (changed, for the tour): keeps the id of the last section viewed in the tour, and gives the tour screen that id and a callback to update it.
+- [`app/lib/tour/screens/visitor_info_screen.dart`](../../app/lib/tour/screens/visitor_info_screen.dart) (changed): stops using `PlaceholderPage`. It is opened from the info button already on the Map tab. One scroll view: building and address, hours, closures, admission, then **Directions** and **Plan a visit**. It shows exactly one of three states: loading, load failed (visitor info 2b), or the details. A result that arrives after the screen closes is dropped.
+- `app/lib/tour/visitor_info.dart` (new): the model. Parsing never throws (§8.2.5).
+- `GalleryRepository` and its two implementations (changed, for visitor information): `getVisitorInfo()`. It follows the same loading rules as the rooms (only a successful load is kept, a running load is shared, `cache: false`), separately from them, so one damaged file does not break the other.
+- `app/lib/shared/link_opener.dart` (new): `LinkOpener`, the only code that opens another app, and `DeviceLinkOpener`, which uses the `url_launcher` package. [`MonnigApp`](../../app/lib/app/app.dart) (changed) provides it, with `DeviceLinkOpener` as the default, so other areas' tests do not change. Tests pass a fake.
+- `app/assets/content/visitor-info.json` (new), with its entry and `url_launcher` in [`app/pubspec.yaml`](../../app/pubspec.yaml).
 - [`app/lib/tour/gallery.dart`](../../app/lib/tour/gallery.dart) (changed): adds `GalleryMap`, the map areas on `Room` and `Section`, and the room's name and description per language. Adds `Display` and `DisplayedMeteorite`. On `Section`, `displays` replaces `displayNumbers`. `Section` and `Display` each get a description per language. Parsing never throws (§8.2.5).
 - [`app/lib/tour/gallery_repository.dart`](../../app/lib/tour/gallery_repository.dart) (changed): adds `getMap()` to the interface and the fake. `getRoom` and `getSection` are reused unchanged, and return null for an unknown id.
 - `app/lib/tour/bundled_gallery_repository.dart` (new): reads `rooms.json` through an injected `AssetBundle`, so tests can feed it bad files. It loads once per launch (§8.2.8), keeps **only a successful load**, and shares a load that is already running. It calls `loadString` with `cache: false`: Flutter's own asset cache keeps a failed load, so try again (3a2) would fail forever.
 - `app/assets/content/rooms.json` (new): the rooms, their sections and the map areas. See the API contract.
 - `app/assets/content/gallery-map.png` (new): [`modern-monning-map.svg`](../data/modern-monning-map.svg) exported at 2940 × 1660 with every `<text>` element removed, on an **opaque white** background. The walls, colors, theater, arrows and other shapes stay. The SVG is transparent outside the walls, where the room buttons, Entry and Exit sit, so a transparent export would hide them in dark mode.
 - [`app/lib/app/theme.dart`](../../app/lib/app/theme.dart) (changed): the map label color, `#2A2438`, which is the drawing's own. [`app/lib/main.dart`](../../app/lib/main.dart) (changed): provides `BundledGalleryRepository`. [`app/pubspec.yaml`](../../app/pubspec.yaml) (changed): the two assets.
-- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available", "no sections", "section could not be loaded", "no displays" and "exhibit could not be loaded" messages; a "Meteorites" heading; for the tour, the place line, "You are entering" and the room, the resume offer and its two choices, "tour is complete", "Return Home", Previous, the list's title, "current section", "tour could not be loaded" and "tour is not available"; the Entry, Exit and Theater labels; the picture's screen reader label ("Gallery floor plan"); and, if the `DAT` area has not added them yet, the loading indicator's label and the "Not translated" marker.
+- `app/lib/l10n/app_en.arb` and `app_es.arb` (changed): the map load failure, "map could not be shown", "map is not available", "no sections", "section could not be loaded", "no displays" and "exhibit could not be loaded" messages; a "Meteorites" heading; for the tour, the place line, "You are entering" and the room, the resume offer and its two choices, "tour is complete", "Return Home", Previous, the list's title, "current section", "tour could not be loaded" and "tour is not available"; for visitor information, the field labels, "Plan a visit", "Directions", Copy, and the messages for 2b, 3b and 4a; the Entry, Exit and Theater labels; the picture's screen reader label ("Gallery floor plan"); and, if the `DAT` area has not added them yet, the loading indicator's label and the "Not translated" marker.
 - **Shared pieces from the `DAT` design** (`docs/design/dat.md`, on the `design/dat` branch): `ContentLoadException`, `ContentErrorView` and `NotIndicated`, under `app/lib/shared/`. Whichever area is built first creates them as that design describes; this design does not redefine them.
 
 ## Sequence
@@ -333,6 +364,41 @@ sequenceDiagram
 
 Opening a display or a meteorite (4a) is the behavior of `SectionDetails`. The tour stays mounted underneath, so coming back finds the same section at the same place.
 
+### UC-TOUR-view-visitor-info: viewing visitor information
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant S as VisitorInfoScreen
+    participant R as GalleryRepository
+    participant L as LinkOpener
+    V->>S: Choose Visitor Info (step 1)
+    S->>R: getVisitorInfo() (step 2)
+    alt cannot be loaded (2b)
+        R-->>S: ContentLoadException
+        S-->>V: ContentErrorView with try again (2b1)
+        V->>S: Try again, back to step 2 (2b2)
+    else
+        R-->>S: The visitor information (step 2)
+        S-->>V: Building, address, hours, closures, admission (step 2, 2c)
+        alt plan a visit
+            V->>S: Plan a visit (step 3)
+            S->>L: openWebPage(contact page) (step 4)
+            opt false (4a)
+                S-->>V: The contact page address, to copy (4a1)
+            end
+        else directions
+            V->>S: Directions (3a)
+            S->>L: openDirections(address) (3a1)
+            opt false (3b)
+                S-->>V: A message, with the address still on screen (3b1)
+            end
+        end
+    end
+```
+
+With no network, the browser opens and shows its own error. That is not 4a.
+
 ## API contract
 
 Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only error shape is `ContentLoadException` (§8.2.1).
@@ -344,6 +410,10 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 | `assets/content/rooms.json` | Edited by the team; read by `BundledGalleryRepository` only | None | See the file rules below | 3a: the file is missing, is not valid JSON, is not an object, has no list of rooms, or has rooms but none is readable. 3c: the list of rooms is there and empty |
 | `GalleryRepository.getRooms()` (reused; tour) | `SelfGuidedTourScreen` (any visitor, read only) | None | Rooms and sections in walking order, from the list already in memory | Tour 2a: `ContentLoadException`, and the next call reads again. Tour 2b: no room has a section |
 | `MeteoriteRepository.getByMonnigNumber(monnigNumber)` (reused from `DAT`; browse section, view exhibit) | `SectionDetails` and `ExhibitScreen`, through `DisplayContents` (any visitor, read only) | A `monnigNumber` that a display lists | The record. The meteorite view is always opened with this record, as the `DAT` contract asks | Browse section 3a, exhibit 2a: `ContentLoadException`. Browse section 4d, exhibit 4c: `null` means the meteorite is hidden |
+| `GalleryRepository.getVisitorInfo()` (visitor info) | `VisitorInfoScreen` (any visitor, read only) | None | The visitor information. Any field may be missing (2c) | 2b: `ContentLoadException`, when the file is missing, is not valid JSON, or is not an object. The next call reads again |
+| `LinkOpener.openWebPage(url)` (visitor info) | `VisitorInfoScreen` | An `https` address | `true`: the device's browser opened | 4a: `false`, also for an error from the device or an address that is not `https` (`SEC-https-only`). Never throws |
+| `LinkOpener.openDirections(address)` (visitor info) | `VisitorInfoScreen` | The gallery's street address | `true`: the maps app opened | 3b: `false`, also for an error from the device. Never throws |
+| `assets/content/visitor-info.json` (visitor info) | Edited by the team; read by `BundledGalleryRepository` only | None | See the visitor information content below | 2b, as above |
 
 **File rules for `rooms.json`.** Field names are camelCase (§8.2.3) and follow `sections.json` and the model classes: `name`, not the use case's `roomName`. Text "per language" is an object keyed by language code, as in the `DAT` design.
 
@@ -380,6 +450,17 @@ The starting numbers, checked against the SVG. Rectangles are left, top – righ
 | Room 1 button | 22, 605 – 530, 830 | Its area |
 | Room 2 button | 783, 30 – 1095, 254 | Its area |
 | Room 3 button | 1115, 30 – 1435, 254 | Its area |
+
+**Visitor information content.** The starting text of `visitor-info.json`, from [monnigmuseum.tcu.edu](https://monnigmuseum.tcu.edu/visitor-info/), read on 2026-12-02. The client has not confirmed it (`OI-51`). The Spanish is the team's draft and goes to the reviewer (`OI-9`).
+
+| Field | English | Spanish draft |
+|---|---|---|
+| `building` | Sid Richardson Science Building, on the TCU campus | Edificio Sid Richardson Science, en el campus de TCU |
+| `address` | 2950 West Bowie Street, Fort Worth, Texas 76109 | One text for both languages |
+| `hours` | Monday to Saturday, 1:00–4:00 p.m. | De lunes a sábado, de 1:00 a 4:00 p. m. |
+| `closures` | Closed on university holidays | Cerrado los días festivos de la universidad |
+| `admission` | Always free | Siempre gratis |
+| `contactUrl` | `https://monnigmuseum.tcu.edu/contact-us/` | One address for both languages |
 
 ## Key decisions
 
@@ -437,9 +518,21 @@ The starting numbers, checked against the SVG. Rectangles are left, top – righ
 
 **The tour and the map share one walking order.** Rejected: a separate tour order, which the 2026-11-20 decision rules out (no "stops"). If the gallery corrects the order (`OI-61`), it is a content edit.
 
+**Other apps are opened only through `LinkOpener`, built on `url_launcher`,** the Flutter team's own package. Rejected: calling the package from the screen, which tests could not fake; and writing platform code, which is more for the maintainer (`CO-maintainer-stack`).
+
+**The contact page opens in the device's browser** (`SI-gallery-website`). Rejected: a browser inside the app.
+
+**The app tries to open the link, and treats `false` or an error as 4a or 3b.** Rejected: asking the device first whether it can. On Android that needs extra manifest entries, and without them it wrongly answers no.
+
+**Directions uses the platform's own maps:** a `maps.apple.com` link on iOS and a `geo:` address on Android. Rejected: one Google Maps link for both, which opens a browser on an iPhone without Google Maps. Only the gallery's address is passed, never the visitor's location (`DI-no-personal-data`).
+
+**Visitor information is its own content file,** as §8.2.3 says. Rejected: the localization files, because in the Spring the hours must be able to change without a release (`KD-firestore`).
+
+**Hours are text and are never calculated** (§8.2.2). Rejected: an "Open now" label, which no requirement asks for.
+
 ## Data model
 
-This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, and each display's optional name and ordered list of meteorites. `UC-TOUR-view-exhibit` adds a description to each display. `UC-TOUR-take-self-guided-tour` changes no data: its progress is held in memory only. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
+This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, and each display's optional name and ordered list of meteorites. `UC-TOUR-view-exhibit` adds a description to each display. `UC-TOUR-take-self-guided-tour` changes no data: its progress is held in memory only. `UC-TOUR-view-visitor-info` adds `visitor-info.json`. The specification's Gallery has `address`, `publicHours` and `contactPage`, and the file adds the building, closures and admission as text. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
 
 [`docs/data/sections.json`](../data/sections.json) stays as the record behind `OI-23`. The app never reads it. From now on, gallery content is edited in `rooms.json`.
 
@@ -452,6 +545,7 @@ This is the first bundled gallery content. It adds **Section** between Room and 
 - **Section screen:** a row that can be selected is a labeled button. A meteorite that cannot be selected (4d) is plain text, not a disabled button. A missing section or meteorite name shows the missing-field text. There is no Listen (the use case's *No Listen* note).
 - **Exhibit screen:** the description follows the same language rule and marker as a room or section description, and is the gallery's text, word for word. Rows follow the section screen's rules above. Listen reads the description only (`UC-TTS-listen-to-content`).
 - **Tour screen:** section content follows the section screen's rules. When the section changes, the screen reader announces the "You are entering" line if there is one, the place line and the section's name. There is no Listen and no location detection.
+- **Visitor information:** text follows the same language rule and marker as a description. The address can be selected, and in 4a the contact page address can be selected and has a Copy control. The labels of Plan a visit and Directions say that another app opens.
 
 ## Tests
 
@@ -545,9 +639,31 @@ The rows below are for `UC-TOUR-take-self-guided-tour`.
 | Text size, screen reader | widget | Previous and Next do not overflow at the largest text in both languages. Each has one label, and a change of section is announced |
 | `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass through a whole tour |
 
+The rows below are for `UC-TOUR-view-visitor-info`, `FR-PLAN-contact-link` and `FR-PLAN-visitor-info`.
+
+| Use case, flow | Level | Asserts |
+|---|---|---|
+| UC-TOUR-view-visitor-info main | widget | The info button opens the screen with the building, address, hours, closures and admission. Plan a visit asks the fake opener for the contact page |
+| 2a | none in 1.0 | Cannot happen until `KD-firestore` |
+| 2b | widget | A failing load shows the message and try again. A retry that works shows the details. The other tabs still open |
+| 2c | widget | A missing field shows the missing-field text, and the others are still shown. With no address there is no Directions. With no contact page address there is no Plan a visit |
+| 3a | widget | Directions asks the fake opener for the gallery's address |
+| 3b | widget | When maps cannot be opened, the message is shown and the address is still there |
+| 4a | widget | When the browser cannot be opened, the contact page address is shown, and Copy puts it on the clipboard |
+| \*a | widget | Back returns to the Map tab at the same place |
+| Language | widget | In Spanish, labels and content are Spanish. A missing Spanish text shows the English text and the marker |
+| Text size, screen reader | widget | Nothing overflows at the largest text in both languages. Every control has one label |
+| Repository | unit | A missing file, invalid JSON, and a top level that is not an object each throw `ContentLoadException`, and the next call reads again. Wrong field types never throw |
+| `LinkOpener` | unit | An error from the device, or a page that is not `https`, gives `false`. The directions link is right on each platform, with the address encoded |
+| Bundled content | unit | The real file has every field, in both languages where the table above has two, and an `https` contact page address |
+| Links | manual | On one iPhone and one Android phone, Plan a visit opens the contact page in the browser, and Directions opens maps at the gallery |
+
 ## Changes to the architecture-of-record
 
 - §8.2.3: rooms, their sections and the displays in them share one content file, `rooms.json`, instead of one file each.
+- §3 and §5.1: the device maps app is a new external system (`SI-device-maps`).
+- §5.2: Tour also depends on the device maps app.
+- §8.1: three things leave the app, not two. The third is the gallery's address, sent to the maps app when the visitor selects Directions.
 
 ## Open questions & risks
 
@@ -557,6 +673,9 @@ The rows below are for `UC-TOUR-take-self-guided-tour`.
 - **No section or display descriptions, display names or lists of meteorites in a display exist** (`OI-24`, `OI-56`). Until the gallery supplies them, every section shows "[NOT INDICATED]" and rows such as "Display 13" with no meteorites. They are not guessed from the old data's `ON_DISPLAY` column, which names no case. Until then, Listen appears on no real exhibit, and Spanish visitors cannot hear an English-only description (`OI-52`).
 - **The tour has almost nothing to say yet.** Without section descriptions (`OI-24`) it is eight names. The client's walk-through also has areas that are not in the data (`OI-61`). The text is needed before `BO-tour` is met.
 - **The tour does not differ by age range.** The use case leaves that open, and nothing here prevents it.
+- **The hours are not confirmed, and nobody is named to say when they change** (`OI-51`). A change needs a new release.
+- **How far "no TCU affiliation" extends is open** (`OI-17`). The building line names TCU only to say where the gallery is.
+- **Booked groups are not mentioned.** The website reserves weekday mornings for them and has a Book a Tour page. The decision of 2026-11-06 is a link to the contact page.
 - **Only displays can be shown.** The glossary's Exhibit also covers interactive samples and audiovisual learning aids, and no data records any. One can be added as a display with a name and no number.
 - **The admin portal stores the link the other way round** (`OI-62`): `UC-ADM-update-content` puts the display on the meteorite. This has no effect in 1.0 and must be settled before the Spring.
 - **One record per sample.** A display with three samples of Toluca lists "Toluca" three times.

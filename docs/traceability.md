@@ -134,12 +134,12 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-browse-gallery-section` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-view-exhibit` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-take-self-guided-tour` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
-| `UC-TOUR-view-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `UC-TOUR-view-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TTS-voice-speed` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `UC-PREF-reset-preferences` | ❌ Not started |  | `v1.0.0` |  |  |  |
 | `FR-DATA-no-results` | ❌ Not started |  | `v1.0.0` |  |  |  |
-| `FR-PLAN-contact-link` | ❌ Not started |  | `v1.0.0` |  |  |  |
-| `FR-PLAN-visitor-info` | ❌ Not started |  | `v1.0.0` |  |  |  |
+| `FR-PLAN-contact-link` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
+| `FR-PLAN-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-PREF-retake-setup-survey` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |

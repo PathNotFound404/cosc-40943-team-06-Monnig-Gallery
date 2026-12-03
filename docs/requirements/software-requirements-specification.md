@@ -44,6 +44,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
 | 2026-12-02 | 0.8 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
+| 2026-12-02 | 0.9 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new `SI-device-maps`; `UI-visitor-views` names Visitor Information | Koen Dolezar |
 
 ---
 
@@ -362,7 +363,7 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 
 _[The user-facing surfaces, at requirement level: which views exist, standards they must conform to, accessibility requirements. Link to wireframes or prototypes rather than describing pixel layouts.]_
 
-- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Plan a Visit (`FR-PLAN-contact-link`).
+- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Visitor Information (`FR-PLAN-visitor-info`), which holds Plan a Visit (`FR-PLAN-contact-link`).
 - `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where choosing a room lists its sections (decisions, minutes 2026-11-04 and 2026-11-20; `OI-31`). It is in release 1.0 (`OI-32`) and is specified by `UC-TOUR-view-gallery-map`.
 - `UI-language-picker`: The language choice shall show each language's name, with or without a flag (`UC-PREF-first-launch-survey` step 2). Flags stand for countries rather than languages, so the name is the label that counts.
 - `UI-branding`: Every view shall follow `CO-monnig-branding`.
@@ -383,6 +384,7 @@ _[Other software systems yours connects to: what crosses the boundary, in which 
 - `SI-monnig-catalog`: The app shall not connect to the catalog at run time. Meteorite records flow one way, from the team's copy of the old app's data and the catalog (`docs/data`) into JSON files that ship inside the app, and the team converts them before each release (`KD-bundled-content`). In the Spring, the same records are planned to move to Cloud Firestore (`KD-firestore`). If the bundled content cannot be loaded, the app behaves per `FR-DATA-load-failure`.
 - `SI-device-speech`: The app shall use the device's built-in text-to-speech engine, through the `flutter_tts` plugin, for `FR-TTS-read-description` (`DE-device-tts`, `KD-flutter-tts`). If no voice is available for the selected language, the app shall say so rather than read in the wrong language.
 - `SI-gallery-website`: The app shall open the gallery's contact page in the device's browser (`FR-PLAN-contact-link`). Nothing else crosses this boundary.
+- `SI-device-maps`: When the visitor asks for directions, the app shall open the gallery's address in the maps app on the device (`UC-TOUR-view-visitor-info` 3a). Only the gallery's address crosses this boundary, never the visitor's location. If no maps app can be opened, the app shall say so and keep the address on screen.
 
 ### 8.4 API document
 

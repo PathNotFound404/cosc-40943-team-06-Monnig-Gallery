@@ -41,6 +41,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.11 | From the `UC-TOUR-browse-gallery-section` design ([tour.md](../design/tour.md)): a section description is per language, and English shown in its place is marked as not translated (4a); a display lists each meteorite by name, with its `monnigNumber` if it is in the database (4d); stale notes about Section and `OI-23` fixed | Koen Dolezar |
 | 12/2/26 | 2.12 | From the `UC-TOUR-view-exhibit` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2 after try again; new 3a (no description, or English only), 6a (coming back) and \*a (leaving stops reading); Secondary Actors named | Koen Dolezar |
 | 12/2/26 | 2.13 | From the `UC-TOUR-take-self-guided-tour` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2; new 2b (no sections); Finish on the last section; what leaves the tour and when it offers to resume (\*a); resolved `OI-23` and `OI-47` replaced by `OI-61` | Koen Dolezar |
+| 12/2/26 | 2.14 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new 2b (cannot be loaded), 2c (missing field), 3b (maps cannot be opened) and \*a; a *Language* note; Secondary Actors named; directions kept and cited as `SI-device-maps`; hours checked against the gallery's website | Koen Dolezar |
 
 ---
 
@@ -2485,7 +2486,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Primary Actor:** Visitor
 
-**Secondary Actors:** None
+**Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); the gallery's website (`SI-gallery-website`); the maps app on the device (`SI-device-maps`)
 
 **Trigger:** The visitor chooses Visitor Info from the Home screen.
 
@@ -2512,12 +2513,24 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 - **2a. (From the Spring, `KD-firestore`.) The device has no network connection.**
     - 2a1. The system shows the visitor information it already has, with a note that it may be out of date. In release 1.0 this cannot happen: the visitor information is bundled with the app (`KD-bundled-content`).
     - 2a2. Rejoin at step 3.
+- **2b. The visitor information cannot be loaded.**
+    - 2b1. The system shows a message and offers to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
+    - 2b2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
+- **2c. A field is missing.**
+    - 2c1. The system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`, applied here to any content). With no address it does not offer directions, and with no contact page address it does not offer to plan a visit.
+    - 2c2. Flow continues at step 3.
 - **3a. The visitor chooses directions instead.**
-    - 3a1. The system opens the gallery's address in the device's maps app.
+    - 3a1. The system opens the gallery's address in the device's maps app (`SI-device-maps`).
     - 3a2. Use case ends.
+- **3b. (After 3a.) The maps app cannot be opened.**
+    - 3b1. The system shows a message saying so, and the address stays on screen so the visitor can copy it.
+    - 3b2. Use case ends.
 - **4a. The browser cannot be opened.**
     - 4a1. The system shows the contact page address so the visitor can copy it.
     - 4a2. Use case ends.
+- **\*a. The visitor goes back.**
+    - \*a1. The system shows the screen the visitor came from, as it was.
+    - \*a2. Use case ends.
 
 **Priority:** High (`FR-PLAN-visitor-info`)
 
@@ -2525,11 +2538,13 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Business Rules:**
 
-**Associated Information:** Booking a visit inside the app is not in release 1.0 (minutes, 2026-11-09). Opening a maps app is a new software interface and should be added to the SRS §8.3 if kept.
+**Associated Information:** Booking a visit inside the app is not in release 1.0 (minutes, 2026-11-09). Opening a maps app is `SI-device-maps` (SRS §8.3).
+
+- **Language.** Interface text follows `FR-LANG-interface-text`. The building, hours, closures and admission are shown in the selected language. The team drafts the Spanish and it is reviewed (`OI-9`). If a text has no Spanish, the English is shown, marked as not translated (`FR-LANG-content-fallback`, Proposed).
 
 **Related Use Cases:** None
 
-**Assumptions:** The gallery's hours are 1:00 to 4:00 p.m., Monday to Saturday, closed on university holidays, per its website; to be confirmed with the client (minutes, 2026-11-09).
+**Assumptions:** The gallery's hours are 1:00 to 4:00 p.m., Monday to Saturday, closed on university holidays, per its website (checked 2026-12-02); to be confirmed with the client (minutes, 2026-11-09; `OI-51`).
 
 **Open Issues:**
 
