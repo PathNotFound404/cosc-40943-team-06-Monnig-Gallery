@@ -47,6 +47,8 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-12-01 | 0.6 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): §7.2 `class` and `group` are text holding the catalog's own terms, because the old data uses neither enum list (`OI-56`) | Cody Pinkston |
 | 2026-12-01 | 0.7 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): `FR-DATA-no-results` covers a search as well as filters, which search 5b already cited; `PER-filter-response` covers a search, as the search use case's *Performance* note says | Cody Pinkston |
 | 2026-12-02 | 0.8 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): §7.2's "Used by" cells name the current filters (class, group, country, year found); `locationFound` is no longer filtered, and the step numbers of the 2022 filter draft are gone | Cody Pinkston |
+| 2026-12-02 | 0.9 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
+| 2026-12-02 | 0.10 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new `SI-device-maps`; `UI-visitor-views` names Visitor Information | Koen Dolezar |
 
 ---
 
@@ -255,7 +257,7 @@ See [business-rules.md](business-rules.md). Rules enforced or constrained by thi
 
 _[The entities in the problem domain and how they relate, as a mermaid class diagram. Model the **business**, not your database schema: this is what the client would recognize, before any decision about tables or persistence.]_
 
-Terms follow the [glossary](project-glossary.md): a **Sample** is an individual meteorite in the collection, on display or not; a **Display** is a case holding one or more samples; a **Room** is one of the gallery's three rooms.
+Terms follow the [glossary](project-glossary.md): a **Sample** is an individual meteorite in the collection, on display or not; a **Display** is a case holding one or more samples; a **Section** is a themed area within a room, holding displays; a **Room** is one of the gallery's three rooms.
 
 ```mermaid
 classDiagram
@@ -265,6 +267,9 @@ classDiagram
     +String contactPage
   }
   class Room {
+    +String name
+  }
+  class Section {
     +String name
   }
   class Display {
@@ -296,7 +301,8 @@ classDiagram
     +String name
   }
   Gallery "1" --> "3" Room : is divided into
-  Room "1" --> "*" Display : contains
+  Room "1" --> "*" Section : is divided into
+  Section "1" --> "*" Display : contains
   Display "1" --> "*" Sample : shows
   Sample "1" --> "*" Image : pictured by
   Administrator "*" --> "*" Sample : maintains
@@ -362,8 +368,8 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 
 _[The user-facing surfaces, at requirement level: which views exist, standards they must conform to, accessibility requirements. Link to wireframes or prototypes rather than describing pixel layouts.]_
 
-- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Plan a Visit (`FR-PLAN-contact-link`).
-- `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where tapping a room lists what is in it (decision, minutes 2026-11-04). The Tour use cases that specify it are not yet written; until they are, this requirement is **Proposed**, and whether it ships in 1.0 depends on `OI-1`.
+- `UI-visitor-views`: Release 1.0 shall provide these views: first-launch setup survey (`UC-PREF-first-launch-survey`); Home; Meteorite Database list (`UC-DAT-browse-database`) with its filter panel (`UC-DAT-filter-database`); meteorite detail (`UC-DAT-view-meteorite`); Settings, holding language, font size, font style, light/dark mode, and, on gallery devices, reset (`UC-PREF-customize-visual-preferences`, `FR-PREF-settings-reachable`); and Visitor Information (`FR-PLAN-visitor-info`), which holds Plan a Visit (`FR-PLAN-contact-link`).
+- `UI-room-selection`: The app shall provide a gallery map divided into its three rooms, where choosing a room lists its sections (decisions, minutes 2026-11-04 and 2026-11-20; `OI-31`). It is in release 1.0 (`OI-32`) and is specified by `UC-TOUR-view-gallery-map`.
 - `UI-language-picker`: The language choice shall show each language's name, with or without a flag (`UC-PREF-first-launch-survey` step 2). Flags stand for countries rather than languages, so the name is the label that counts.
 - `UI-branding`: Every view shall follow `CO-monnig-branding`.
 - `UI-accessibility`: Every view shall meet `USE-accessibility-standard`.
@@ -383,6 +389,7 @@ _[Other software systems yours connects to: what crosses the boundary, in which 
 - `SI-monnig-catalog`: The app shall not connect to the catalog at run time. Meteorite records flow one way, from the team's copy of the old app's data and the catalog (`docs/data`) into JSON files that ship inside the app, and the team converts them before each release (`KD-bundled-content`). In the Spring, the same records are planned to move to Cloud Firestore (`KD-firestore`). If the bundled content cannot be loaded, the app behaves per `FR-DATA-load-failure`.
 - `SI-device-speech`: The app shall use the device's built-in text-to-speech engine, through the `flutter_tts` plugin, for `FR-TTS-read-description` (`DE-device-tts`, `KD-flutter-tts`). If no voice is available for the selected language, the app shall say so rather than read in the wrong language.
 - `SI-gallery-website`: The app shall open the gallery's contact page in the device's browser (`FR-PLAN-contact-link`). Nothing else crosses this boundary.
+- `SI-device-maps`: When the visitor asks for directions, the app shall open the gallery's address in the maps app on the device (`UC-TOUR-view-visitor-info` 3a). Only the gallery's address crosses this boundary, never the visitor's location. If no maps app can be opened, the app shall say so and keep the address on screen.
 
 ### 8.4 API document
 

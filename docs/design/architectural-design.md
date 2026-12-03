@@ -35,6 +35,8 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
+| 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their sections, and the gallery map has its own file, from the `UC-TOUR-view-gallery-map` and `UC-TOUR-browse-gallery-section` designs ([tour.md](tour.md)) |
+| 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §3, §5.1, §5.2 and §8.1: the device maps app, opened by Directions, from the `UC-TOUR-view-visitor-info` design ([tour.md](tour.md)) |
 
 ---
 
@@ -114,6 +116,7 @@ C4Context
 
     System_Ext(speech, "Device speech engine", "The text-to-speech built into iOS and Android")
     System_Ext(website, "Gallery website", "monnigmuseum.tcu.edu")
+    System_Ext(maps, "Device maps app", "The maps app on the visitor's device")
     System_Ext(stores, "App Store and Google Play", "Distribute the app")
     System_Ext(source, "Old app data and Monnig catalog", "Copy in docs/data; used only before release, never at run time")
 
@@ -121,12 +124,13 @@ C4Context
     Rel(visitor, stores, "Installs the app from")
     Rel(app, speech, "Reads text aloud with")
     Rel(app, website, "Opens the contact page on")
+    Rel(app, maps, "Opens the gallery's address in")
     Rel(maintainer, source, "Imports and reworks records from")
     Rel(maintainer, app, "Updates bundled content in")
     Rel(maintainer, stores, "Publishes releases to")
 ```
 
-Each external system is backed by the specification: the device speech engine by `SI-device-speech` and `DE-device-tts`, the gallery website by `SI-gallery-website`, the stores by `CO-store-distribution` and `DE-app-store-accounts`, and the old data and catalog by `SI-monnig-catalog` and `DE-monnig-catalog`. Gallery administrators do not appear in this diagram, because release 1.0 gives them no tool. The admin portal is out of scope (`OI-11`), so a content change goes through the maintainer and a new release.
+Each external system is backed by the specification: the device speech engine by `SI-device-speech` and `DE-device-tts`, the gallery website by `SI-gallery-website`, the device maps app by `SI-device-maps`, the stores by `CO-store-distribution` and `DE-app-store-accounts`, and the old data and catalog by `SI-monnig-catalog` and `DE-monnig-catalog`. Gallery administrators do not appear in this diagram, because release 1.0 gives them no tool. The admin portal is out of scope (`OI-11`), so a content change goes through the maintainer and a new release.
 
 ## 4. Solution Strategy
 
@@ -175,6 +179,7 @@ C4Container
 
     System_Ext(speech, "Device speech engine", "iOS and Android built-in text-to-speech")
     System_Ext(website, "Gallery website", "monnigmuseum.tcu.edu")
+    System_Ext(maps, "Device maps app", "The maps app on the visitor's device")
     System_Ext(stores, "App Store and Google Play", "Distribute the app")
     System_Ext(source, "Old app data and Monnig catalog", "docs/data; before release only")
 
@@ -184,6 +189,7 @@ C4Container
     Rel(app, prefs, "Reads and saves preferences", "shared_preferences, on device")
     Rel(app, speech, "Speaks text", "flutter_tts platform channel, on device")
     Rel(app, website, "Opens the contact page", "HTTPS in the device browser")
+    Rel(app, maps, "Opens the gallery's address", "maps link, on device")
     Rel(maintainer, source, "Imports records from", "JSON export, before release")
     Rel(maintainer, content, "Edits and commits", "git")
     Rel(maintainer, stores, "Publishes builds", "App Store Connect, Play Console")
@@ -206,7 +212,7 @@ _Example:]_
 | `PREF` | Preferences | Owns the visitor's language, text size, font style, color mode, voice speed and captions setting: their defaults, the first-launch setup, saving, and reset | Preferences Store | provisional |
 | `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine, the `audio_session` plugin (call, audio-focus and headphone events) | provisional |
 | `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list | Content Repository, Speech, Preferences, Localization | provisional |
-| `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website | provisional |
+| `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website, Device maps app | provisional |
 | `ADM` | _(none in release 1.0)_ | The admin portal is out of scope, and when it is built it will be a separate system (`OI-11`). Until then, content changes go through the maintainer (section 3). | n/a | n/a |
 | (cross-cutting) | Content Repository | The only component that reads meteorite and gallery content. In release 1.0 it reads the Bundled Content, and in Spring it will read Firestore (`KD-firestore`). | Bundled Content | provisional |
 | (cross-cutting) | Localization | Holds every interface string in English and Spanish (`FR-LANG-*`, SRS §10), so no screen contains literal text | Preferences | provisional |
@@ -248,7 +254,7 @@ _[Four short paragraphs. The last three each cite the `SEC-*` requirement they a
 
 _Secrets (passwords, API keys, connection strings) never appear in this document or in the repository. Say where they will live, not what they are.]_
 
-**Trust boundary.** The boundary is the Visitor App itself, on the visitor's own device. Nothing outside the app can send it anything: release 1.0 has no server, no API, and no incoming network traffic. Only two things leave it, both on the visitor's request. Text goes to the device speech engine, which is on the device. The gallery's contact page opens in the device browser over HTTPS (`SEC-https-only`). Everything the app displays comes from its own package, which the stores sign. That makes the release pipeline (the repository and the store accounts) the real boundary to protect, because anyone who can publish a build controls what visitors see (`DE-app-store-accounts`, `MNT-handoff`).
+**Trust boundary.** The boundary is the Visitor App itself, on the visitor's own device. Nothing outside the app can send it anything: release 1.0 has no server, no API, and no incoming network traffic. Only three things leave it, each on the visitor's request. Text goes to the device speech engine, which is on the device. The gallery's contact page opens in the device browser over HTTPS (`SEC-https-only`). The gallery's address, never the visitor's location, goes to the device maps app (`SI-device-maps`). Everything the app displays comes from its own package, which the stores sign. That makes the release pipeline (the repository and the store accounts) the real boundary to protect, because anyone who can publish a build controls what visitors see (`DE-app-store-accounts`, `MNT-handoff`).
 
 **Authentication.** None in release 1.0. Visitors do not sign in (`FR-CONTENT-no-visitor-account`), and there is no administrator tool, so `SEC-admin-authenticated` has nothing to apply to yet. The maintainer's identity is checked by GitHub and the two store consoles, not by this system.
 
@@ -287,7 +293,7 @@ The app has no deadlines and no clock-based logic. A date of find is stored as t
 
 #### 8.2.3 API conventions (Draft)
 
-Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections, displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** `app/tool/build_content.dart` (the import), `app/assets/content/` (the files), `BundledMeteoriteRepository` and `BundledGalleryRepository` (the only readers).
+Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections with their displays, the gallery map, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** `app/tool/build_content.dart` (the import), `app/assets/content/` (the files), `BundledMeteoriteRepository` and `BundledGalleryRepository` (the only readers).
 
 #### 8.2.4 Code conventions (Draft)
 

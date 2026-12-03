@@ -120,6 +120,10 @@ Whether or not a fall was observed
 
 The whole Monnig Meteorite Gallery. It is made up of three rooms (`OI-47`).
 
+### Gallery map
+
+The floor plan of the gallery shown in the app, with its three rooms and their sections. It is a fixed picture (`OI-30`).
+
 ### Group
 
 The finer classification within a class, as the Monnig catalog records it: a scientific code (H, L, LL, IAB, CV, ...) or a named group (Eucrite, Pallasite, Mesosiderite, ...) (SRS §7.2).
