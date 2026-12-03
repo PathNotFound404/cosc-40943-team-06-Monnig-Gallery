@@ -62,6 +62,11 @@ flutter:
   generate: true
   uses-material-design: true
 
+  # Bundled content (KD-bundled-content). Generated from docs/data by
+  # `dart run tool/build_content.dart`; don't edit by hand.
+  assets:
+    - assets/content/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

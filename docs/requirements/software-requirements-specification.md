@@ -43,8 +43,12 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-11-30 | 0.2 | Replace use case identifiers retired in use cases v2.1 to v2.4 with their successors, and correct the step and extension numbers cited with them; mark the `FR-PREF-persist` conflict settled (`OI-8`) | Cody Pinkston |
 | 2026-11-30 | 0.3 | Follow the architecture decisions: no back end in 1.0 and content bundled in the app (§2.1, `SI-monnig-catalog`, `DE-monnig-catalog`, §8.4); text-to-speech uses the device's engine through `flutter_tts` (`SI-device-speech`, `DE-device-tts`); context diagram now in architectural-design.md §3 | Cody Pinkston |
 | 2026-11-30 | 0.4 | Follow `KD-bundled-content` and `KD-firestore` through the quality attributes: `AS-cellular-in-gallery`, the `FR-DATA-load-failure` oracle, §7.4 retention, the `PER-*` note, `AVL-gallery-hours`, `ROB-offline`, `SCA-group-concurrency` | Cody Pinkston |
-| 2026-12-02 | 0.8 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
-| 2026-12-02 | 0.9 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new `SI-device-maps`; `UI-visitor-views` names Visitor Information | Koen Dolezar |
+| 2026-12-01 | 0.5 | From the `UC-DAT-browse-database` design ([dat.md](../design/dat.md)): `FR-DATA-load-failure` no longer cites the removed browse 6a; `FR-DATA-missing-field` text follows the selected language; image ownership cites `OI-54`, not `OI-15` | Cody Pinkston |
+| 2026-12-01 | 0.6 | From the `UC-DAT-view-meteorite` design ([dat.md](../design/dat.md)): §7.2 `class` and `group` are text holding the catalog's own terms, because the old data uses neither enum list (`OI-56`) | Cody Pinkston |
+| 2026-12-01 | 0.7 | From the `UC-DAT-search-database` design ([dat.md](../design/dat.md)): `FR-DATA-no-results` covers a search as well as filters, which search 5b already cited; `PER-filter-response` covers a search, as the search use case's *Performance* note says | Cody Pinkston |
+| 2026-12-02 | 0.8 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): §7.2's "Used by" cells name the current filters (class, group, country, year found); `locationFound` is no longer filtered, and the step numbers of the 2022 filter draft are gone | Cody Pinkston |
+| 2026-12-02 | 0.9 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
+| 2026-12-02 | 0.10 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new `SI-device-maps`; `UI-visitor-views` names Visitor Information | Koen Dolezar |
 
 ---
 
@@ -194,12 +198,13 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
 #### Meteorite data (lifted from the `UC-DAT-*` use cases)
 
 - `FR-DATA-load-failure`: If the app cannot retrieve meteorite data, or retrieves only part of what it requested, then the app shall show a message saying the information could not be loaded, offer a way to try again, and keep the rest of the app usable.
-  _Applies to:_ `UC-DAT-browse-database` 3a and 6a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
+  _Applies to:_ `UC-DAT-browse-database` 3a, `UC-DAT-search-database` 5a, `UC-DAT-filter-database` 6a, `UC-DAT-view-meteorite` 3a.
   _Oracle:_ with the content source failing (a test double for the Content Repository that fails or returns a partial result; in release 1.0 also a damaged bundled file, and from the Spring also airplane mode against Firestore), open each of the three screens. Each shows the message and a retry control, the app does not crash, and Settings still opens.
 - `FR-DATA-missing-field`: If a meteorite record has no value for a field the app displays, then the app shall show "[NOT INDICATED]" in place of that value and show every field that does have a value.
+  _Language:_ "[NOT INDICATED]" is interface text, so it is shown in the selected language like every other string (§10); in Spanish it reads "[NO INDICADO]".
   _Lifted from_ `UC-DAT-view-meteorite` 3c, because a card or filter can hit the same gap. The use case's "bold red text" is a design detail and, if red is the only signal, conflicts with common accessibility guidance on not using color alone; leave the styling to the design document.
   _Oracle:_ load a test record with each displayed field empty in turn.
-- `FR-DATA-no-results`: If no meteorite matches the active filters, then the app shall show "No meteorites match current filters." in place of the list (`UC-DAT-filter-database` 6b).
+- `FR-DATA-no-results`: If no meteorite matches the search text or the active filters, then the app shall show a message saying so in place of the list: "No meteorites match your search." for a search (`UC-DAT-search-database` 5b), and "No meteorites match current filters." when filters are active (`UC-DAT-filter-database` 6b).
 
 #### Content ownership
 
@@ -315,12 +320,12 @@ _[Each entity's fields, with data type, allowed values, defaults, and validation
 |---|---|---|---|---|---|
 | `monnigNumber` | text | Yes | The gallery's catalog number; unique | identity | Monnig # |
 | `meteoriteName` | text | Yes | — | `UC-DAT-browse-database` (list item), `UC-DAT-view-meteorite` | Meteorite Name |
-| `class` | enum | No | Iron, Stone, Stony-iron | type filter | Class |
-| `group` | enum | No | Chondrite, Primitive achondrite, Achondrite (per glossary; confirm list) | type filter | Group |
+| `class` | text | No | One of the catalog's classes, stored as one canonical English term (Ordinary Chondrite, Carbonaceous Chondrite, Enstatite Chondrite, Chondrite, Achondrite, Primitive Achondrite, Differentiated Achondrite, Enstatite Achondrite, Iron); shown in the selected language where the app knows the term, otherwise as stored. The old data does not use Iron/Stone/Stony-iron (`OI-56`) | class filter, detail | Class |
+| `group` | text | No | The catalog's group, a scientific code (H, L, IAB, CV, ...) or a named group (Eucrite, Pallasite, ...); named groups shown in the selected language where the app knows the term, codes as stored (`OI-56`) | group filter, detail | Group |
 | `composition` | text | No | Allowed values TBD (`OI-4`) | composition filter | — |
-| `country` | text | No | — | location filter | Country |
-| `locationFound` | text | No | Text-matched by the location filter (`UC-DAT-filter-database` step 5) | location filter, detail | — |
-| `dateFound` | date or year | No | Not in the future; precision TBD (`OI-4`) | time-range filter (step 6), detail | — |
+| `country` | text | No | Stored spellings vary (`OI-62`) | country filter | Country |
+| `locationFound` | text | No | Free text; not filtered (`UC-DAT-filter-database`, *Changes from the 2022 draft*) | detail | — |
+| `dateFound` | date or year | No | Not in the future; precision TBD (`OI-4`) | year-found filter, detail | — |
 | `fall` | boolean | No | Whether the fall was observed | detail | Fall |
 | `onDisplay` | boolean | Yes | Default `false` | on-display filter | — |
 | `description` | long text, per language | No | — | detail, `FR-TTS-read-description` | — |
@@ -337,7 +342,7 @@ Any field with no value is displayed per `FR-DATA-missing-field`.
 | `fontStyle` | enum | One of four styles | TBD (`OI-8`) | `UC-PREF-customize-visual-preferences` step 3 |
 | `colorMode` | enum | Light, Dark | TBD; dark was suggested, not decided (minutes, 2026-11-06) | `UC-PREF-customize-visual-preferences` step 6 |
 
-**Image**: a picture and an optional caption. Who owns the photographs, and what credit they need, is open (`OI-15`).
+**Image**: a picture and an optional caption. Who owns the photographs, and what credit they need, is open (`OI-54`).
 
 ### 7.3 Reports
 
@@ -421,7 +426,7 @@ _Write one subsection per attribute your project actually has, and say "not appl
 
 - `PER-database-list`: The Meteorite Database list shall show its first screen of results within **TBD** seconds of opening it, at the 95th percentile, on a mid-range phone over cellular data inside the gallery.
 - `PER-detail-load`: A meteorite's detail view shall be complete within **TBD** seconds at the 95th percentile, under the same conditions.
-- `PER-filter-response`: Applying filters shall show the filtered list within **TBD** seconds over the full collection (`SCA-full-collection`).
+- `PER-filter-response`: Applying filters or a search shall show the resulting list within **TBD** seconds over the full collection (`SCA-full-collection`).
 
 All three thresholds are TBD (`OI-13`). Set them from a measurement taken in the gallery once a first build exists, and have the client agree to them; in release 1.0 the content is bundled with the app (`KD-bundled-content`), so they measure the device alone, not the network. Measure them again when content moves to Firestore (`KD-firestore`), because network reads will change them by a lot.
 

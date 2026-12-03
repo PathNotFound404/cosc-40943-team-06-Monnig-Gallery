@@ -83,6 +83,7 @@ _The Source column is the defense. Every rule traces to a document or a person, 
 | Date | Version | Description | Author |
 |---|---|---|---|
 | 2026-11-03 | 0.1 | Initial rules from the 10/15 kickoff brief, the 2026-10-30 client interview, and the 2026-10-21 and 2026-11-02 team meetings | Turner DeMott |
+| 2026-12-01 | 0.2 | Remove the stale note that no use case cites these rules; the use cases now do (traceability.md §2) | Cody Pinkston |
 
 ---
 
@@ -155,5 +156,3 @@ _Format each rule as a bold identifier, the rule in one sentence, then its sourc
   **Source:** Heather Stepp, interview, §2, 2026-10-30 ("no set standard right now," she will look into it); ADA was relayed as Dr. Mayne's priority (interview, §3); listed as a rule to add in minutes, 2026-11-02. **Placeholder:** once the client names a standard, replace "a standard the gallery has not yet chosen" with that standard and its version. Until then, no requirement should claim compliance with a specific standard.
 
 _**Checklist:** Does every rule have a source? Could your client change it without asking you? Is it stated as one sentence about the business, rather than as a sentence about your software? Does any use case cite it, and if none does, is that correct?_
-
-_No use case cites these rules yet. The use case list is being rewritten after the 2026-11-04 brainstorm; when it is, add each rule's identifier to the Business Rules field of the use cases it governs._

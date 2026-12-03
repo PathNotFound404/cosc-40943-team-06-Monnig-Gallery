@@ -1,7 +1,13 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'gallery.dart';
 
 /// The only way screens get the gallery's rooms and sections (architecture
-/// §5.2, Content Repository). Will read the bundled sections.json.
+/// §5.2, Content Repository). Release 1.0 reads the bundled JSON
+/// (`KD-bundled-content`); Spring will read Firestore (`KD-firestore`).
 abstract class GalleryRepository {
   /// Every room, in walking order.
   Future<List<Room>> getRooms();
@@ -12,20 +18,18 @@ abstract class GalleryRepository {
   Future<Section?> getSection(String sectionId);
 }
 
-/// The gallery layout from docs/data/sections.json, hard-coded.
-class FakeGalleryRepository implements GalleryRepository {
-  FakeGalleryRepository([List<Room>? rooms])
-    : _rooms = [...(rooms ?? sampleRooms)]
-        ..sort((a, b) => a.order.compareTo(b.order));
-
-  final List<Room> _rooms;
+/// The queries, answered from every room (with its sections) in memory. A
+/// repository that can load all rooms only has to supply [rooms].
+mixin ListGalleryQueries implements GalleryRepository {
+  /// Every room, in walking order, each with its sections in walking order.
+  Future<List<Room>> rooms();
 
   @override
-  Future<List<Room>> getRooms() async => List.unmodifiable(_rooms);
+  Future<List<Room>> getRooms() async => List.unmodifiable(await rooms());
 
   @override
   Future<Room?> getRoom(String roomId) async {
-    for (final r in _rooms) {
+    for (final r in await rooms()) {
       if (r.id == roomId) return r;
     }
     return null;
@@ -33,13 +37,83 @@ class FakeGalleryRepository implements GalleryRepository {
 
   @override
   Future<Section?> getSection(String sectionId) async {
-    for (final r in _rooms) {
+    for (final r in await rooms()) {
       for (final s in r.sections) {
         if (s.id == sectionId) return s;
       }
     }
     return null;
   }
+}
+
+/// Reads `assets/content/rooms.json` and `assets/content/sections.json`,
+/// which `tool/build_content.dart` builds from docs/data/sections.json
+/// (`KD-bundled-content`). Each section names its room by `roomId`, as a
+/// Firestore document will. The files are read once, on first use. No other
+/// code reads them: in Spring a Firestore repository replaces this class and
+/// nothing else (`KD-firestore`).
+class BundledGalleryRepository with ListGalleryQueries {
+  BundledGalleryRepository({AssetBundle? bundle})
+    : _bundle = bundle ?? rootBundle;
+
+  static const roomsPath = 'assets/content/rooms.json';
+  static const sectionsPath = 'assets/content/sections.json';
+
+  final AssetBundle _bundle;
+  Future<List<Room>>? _rooms;
+
+  @override
+  Future<List<Room>> rooms() => _rooms ??= _load();
+
+  Future<List<Room>> _load() async {
+    try {
+      final roomsJson = await _readList(roomsPath);
+      final sectionsJson = await _readList(sectionsPath);
+
+      final sectionsByRoom = <String, List<Section>>{};
+      for (final json in sectionsJson) {
+        final roomId = json['roomId']?.toString();
+        if (roomId == null) continue;
+        sectionsByRoom
+            .putIfAbsent(roomId, () => [])
+            .add(Section.fromJson(json));
+      }
+
+      return roomsJson.map((json) {
+        final room = Room.fromJson(json);
+        return Room(
+          id: room.id,
+          name: room.name,
+          order: room.order,
+          sections: (sectionsByRoom[room.id] ?? [])
+            ..sort((a, b) => a.order.compareTo(b.order)),
+        );
+      }).toList()..sort((a, b) => a.order.compareTo(b.order));
+    } catch (error) {
+      // A missing or broken file shows no rooms, not a crash
+      // (`ROB-no-crash-on-bad-data`).
+      debugPrint('BundledGalleryRepository: cannot read content: $error');
+      return const [];
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _readList(String path) async {
+    final json = jsonDecode(await _bundle.loadString(path));
+    return json is List ? json.whereType<Map<String, dynamic>>().toList() : [];
+  }
+}
+
+/// The gallery layout from docs/data/sections.json, hard-coded. Used in
+/// tests.
+class FakeGalleryRepository with ListGalleryQueries {
+  FakeGalleryRepository([List<Room>? rooms])
+    : _rooms = [...(rooms ?? sampleRooms)]
+        ..sort((a, b) => a.order.compareTo(b.order));
+
+  final List<Room> _rooms;
+
+  @override
+  Future<List<Room>> rooms() async => _rooms;
 }
 
 const List<Room> sampleRooms = [

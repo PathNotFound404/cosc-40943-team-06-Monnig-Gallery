@@ -9,8 +9,9 @@ import 'tour/gallery_repository.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Everything is fake for now: swap each for its real implementation as the
-  // use cases are built (shared_preferences, flutter_tts, bundled JSON).
+  // Preferences and speech are still fakes: swap each for its real
+  // implementation as the use cases are built (shared_preferences,
+  // flutter_tts). Content comes from the bundled JSON (KD-bundled-content).
   final preferences = Preferences(InMemoryPreferencesStore());
   await preferences.load();
 
@@ -18,8 +19,8 @@ Future<void> main() async {
     MonnigApp(
       preferences: preferences,
       speech: FakeSpeechService(),
-      meteorites: FakeMeteoriteRepository(),
-      gallery: FakeGalleryRepository(),
+      meteorites: BundledMeteoriteRepository(),
+      gallery: BundledGalleryRepository(),
     ),
   );
 }

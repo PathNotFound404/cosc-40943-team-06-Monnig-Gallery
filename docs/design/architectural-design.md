@@ -35,9 +35,8 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
-| 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: rooms and their sections share one content file, from the `UC-TOUR-view-gallery-map` design ([tour.md](tour.md)) |
-| 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their rooms and sections, from the `UC-TOUR-browse-gallery-section` design ([tour.md](tour.md)) |
-| 0.4 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §3, §5.1, §5.2 and §8.1: the device maps app, opened by Directions, from the `UC-TOUR-view-visitor-info` design ([tour.md](tour.md)) |
+| 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their sections, and the gallery map has its own file, from the `UC-TOUR-view-gallery-map` and `UC-TOUR-browse-gallery-section` designs ([tour.md](tour.md)) |
+| 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §3, §5.1, §5.2 and §8.1: the device maps app, opened by Directions, from the `UC-TOUR-view-visitor-info` design ([tour.md](tour.md)) |
 
 ---
 
@@ -211,7 +210,7 @@ _Example:]_
 | Use case area | Component | Responsibility | Depends on | Status |
 |---|---|---|---|---|
 | `PREF` | Preferences | Owns the visitor's language, text size, font style, color mode, voice speed and captions setting: their defaults, the first-launch setup, saving, and reset | Preferences Store | provisional |
-| `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine | provisional |
+| `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine, the `audio_session` plugin (call, audio-focus and headphone events) | provisional |
 | `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list | Content Repository, Speech, Preferences, Localization | provisional |
 | `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website, Device maps app | provisional |
 | `ADM` | _(none in release 1.0)_ | The admin portal is out of scope, and when it is built it will be a separate system (`OI-11`). Until then, content changes go through the maintainer (section 3). | n/a | n/a |
@@ -286,7 +285,7 @@ Every subsection below is marked **Draft**: it was proposed on 2026-11-30 and th
 
 #### 8.2.1 Error handling (Draft)
 
-The Content Repository is the only place that catches a failure to load content. It turns that failure into one typed result. Screens show it with one shared error view that has a retry control (`FR-DATA-load-failure`). A missing field goes through one shared formatter that shows "[NOT INDICATED]" (`FR-DATA-missing-field`). No screen shows an exception's own message. **Why:** with content bundled, a load failure means a broken asset, which is rare, but the same path has to work unchanged when content moves to Firestore and the network can fail. **Shown in:** not yet.
+The Content Repository is the only place that catches a failure to load content. It turns that failure into one typed result. Screens show it with one shared error view that has a retry control (`FR-DATA-load-failure`). A missing field goes through one shared formatter that shows "[NOT INDICATED]" (`FR-DATA-missing-field`). No screen shows an exception's own message. The Speech component does the same for speech: it returns a typed result (`noVoice` or `engineError`) and the screen shows a message in the selected language (`UC-TTS-listen-to-content` 4a, 5a). **Why:** with content bundled, a load failure means a broken asset, which is rare, but the same path has to work unchanged when content moves to Firestore and the network can fail. **Shown in:** not yet.
 
 #### 8.2.2 Time and time zones (Draft)
 
@@ -294,7 +293,7 @@ The app has no deadlines and no clock-based logic. A date of find is stored as t
 
 #### 8.2.3 API conventions (Draft)
 
-Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms with their sections and displays, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** not yet.
+Release 1.0 calls no API. The content files are its interface. There is one JSON file per kind of record (meteorites, rooms, sections with their displays, the gallery map, visitor information), with field names in camelCase as in SRS §7.2. The Content Repository returns typed model objects, never raw maps. The import that converts the old data's field names (`METEORITE_`, `SPECIMEN__`, `ON_DISPLAY`, ...) into these names runs before release, never in the app. **Why:** when Firestore replaces the files, its documents use the same field names, so no screen changes. **Shown in:** `app/tool/build_content.dart` (the import), `app/assets/content/` (the files), `BundledMeteoriteRepository` and `BundledGalleryRepository` (the only readers).
 
 #### 8.2.4 Code conventions (Draft)
 
