@@ -117,17 +117,17 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
-| `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `UC-TTS-play-in-selected-language` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-persist` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-TTS-read-description` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `FR-TTS-stop-on-leave` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `FR-TTS-read-description` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`. Gaps: the visitor can stop only by leaving the screen until Pause (`UC-TTS-control-playback`); no real-engine run |
+| `FR-TTS-stop-on-leave` | ✅ Built | ✅ Verified | `v0.2.0` | `design/tts.md` | `speech/listen_button.dart` | `test/speech/listen_button_test.dart`: Back, pushed screen, tab switch, after finish |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
 | `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |
 | `UC-TOUR-view-gallery-map` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
