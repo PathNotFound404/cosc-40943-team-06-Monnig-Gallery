@@ -6,12 +6,13 @@
 // Reads (never changes):
 //   docs/data/meteoriteCollection.json                  the gallery catalog, one row per specimen
 //   docs/data/meteoriteCollectionWithDiscription.json   descriptions and photo names
-//   docs/data/sections.json                             rooms and sections (OI-23)
+//   docs/data/sections.json                             rooms, sections and the map (OI-23)
 //
 // Writes (overwriting what is there):
 //   app/assets/content/meteorites.json
 //   app/assets/content/rooms.json
 //   app/assets/content/sections.json
+//   app/assets/content/gallery-map.json
 //
 // Every column of the source data is kept, renamed to camelCase (SRS §7.2,
 // architecture §8.2.3), so Firestore documents can use the same names in
@@ -92,11 +93,13 @@ void main() {
 
   final meteorites = _buildMeteorites(catalog, described);
   final (rooms, sections) = _buildRoomsAndSections(layout);
+  final map = _buildMap(layout);
 
   contentDir.createSync(recursive: true);
   _writeJson('${contentDir.path}/meteorites.json', meteorites);
   _writeJson('${contentDir.path}/rooms.json', rooms);
   _writeJson('${contentDir.path}/sections.json', sections);
+  _writeJson('${contentDir.path}/gallery-map.json', map);
 
   final specimens = meteorites.fold<int>(
     0,
@@ -279,7 +282,13 @@ String _name(String number, List<Map<String, dynamic>> rows) {
   final rooms = <Map<String, Object?>>[];
   final sections = <Map<String, Object?>>[];
   for (final room in (layout['rooms'] as List).cast<Map<String, dynamic>>()) {
-    rooms.add({'id': room['id'], 'name': room['name'], 'order': room['order']});
+    rooms.add({
+      'id': room['id'],
+      'name': room['name'],
+      'order': room['order'],
+      if (room['description'] != null) 'description': room['description'],
+      if (room['buttonArea'] != null) 'buttonArea': room['buttonArea'],
+    });
     for (final section
         in (room['sections'] as List? ?? []).cast<Map<String, dynamic>>()) {
       sections.add({
@@ -287,7 +296,11 @@ String _name(String number, List<Map<String, dynamic>> rows) {
         'roomId': room['id'],
         'name': section['name'],
         'order': section['order'],
-        'displayNumbers': section['displayNumbers'] ?? [],
+        if (section['description'] != null)
+          'description': section['description'],
+        'displays': _displays(section),
+        if (section['region'] != null) 'region': section['region'],
+        if (section['labelBox'] != null) 'labelBox': section['labelBox'],
       });
     }
   }
@@ -305,6 +318,33 @@ String _name(String number, List<Map<String, dynamic>> rows) {
     );
   }
   return (rooms, sections);
+}
+
+/// A section's displays, in walking order (docs/design/tour.md, Content
+/// rules). docs/data/sections.json may list them in full, as `displays`, or
+/// only by case number, as `displayNumbers`, which become displays with no
+/// name and no meteorites.
+List<Object?> _displays(Map<String, dynamic> section) {
+  final displays = section['displays'];
+  if (displays is List) return displays;
+  final numbers = section['displayNumbers'];
+  if (numbers is! List) return [];
+  return [
+    for (final n in numbers) {'number': n, 'meteorites': <Object?>[]},
+  ];
+}
+
+/// The gallery map: its picture, size and landmarks (docs/design/tour.md,
+/// Content rules). Copied as written; the app checks each field when it
+/// reads it, and the bundled content test checks the real file.
+Map<String, Object?> _buildMap(Object? layout) {
+  final map = layout is Map ? layout['map'] : null;
+  if (map is! Map) {
+    _warn('docs/data/sections.json has no "map"; the app will list the rooms '
+        'without a map.');
+    return {};
+  }
+  return Map<String, Object?>.from(map);
 }
 
 // ---------------------------------------------------------------------------

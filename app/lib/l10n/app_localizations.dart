@@ -434,6 +434,84 @@ abstract class AppLocalizations {
   /// **'Date found'**
   String get fieldDateFound;
 
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @notTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not translated'**
+  String get notTranslated;
+
+  /// No description provided for @galleryMapLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery map could not be loaded.'**
+  String get galleryMapLoadFailed;
+
+  /// No description provided for @galleryMapNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be shown. Choose a room from the list below.'**
+  String get galleryMapNotShown;
+
+  /// No description provided for @galleryMapNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery map is not available.'**
+  String get galleryMapNotAvailable;
+
+  /// No description provided for @galleryMapPictureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery floor plan'**
+  String get galleryMapPictureLabel;
+
+  /// No description provided for @roomsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get roomsLabel;
+
+  /// No description provided for @roomNoSections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections are listed for this room.'**
+  String get roomNoSections;
+
+  /// No description provided for @mapEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get mapEntry;
+
+  /// No description provided for @mapExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get mapExit;
+
+  /// No description provided for @mapTheater.
+  ///
+  /// In en, this message translates to:
+  /// **'Theater'**
+  String get mapTheater;
+
+  /// No description provided for @sectionLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This section could not be loaded.'**
+  String get sectionLoadFailed;
+
+  /// No description provided for @sectionNoDisplays.
+  ///
+  /// In en, this message translates to:
+  /// **'No displays are listed for this section.'**
+  String get sectionNoDisplays;
+
   /// No description provided for @listen.
   ///
   /// In en, this message translates to:

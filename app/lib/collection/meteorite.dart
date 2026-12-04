@@ -17,6 +17,8 @@ class Meteorite {
     this.dateFound,
     this.fall,
     this.onDisplay = false,
+    this.section,
+    this.displayNumber,
     this.descriptions = const {},
     this.images = const [],
   });
@@ -37,6 +39,12 @@ class Meteorite {
   /// Whether the fall was observed.
   final bool? fall;
   final bool onDisplay;
+
+  /// Where an on-display meteorite is: the id of its gallery section (as in
+  /// `sections.json`) and its display case number. The tour lists a
+  /// display's meteorites from these (docs/design/tour.md, Key decisions).
+  final String? section;
+  final int? displayNumber;
 
   /// Description by language code ("en", "es").
   final Map<String, String> descriptions;
@@ -88,6 +96,14 @@ class Meteorite {
       dateFound: text('dateFound'),
       fall: json['fall'] is bool ? json['fall'] as bool : null,
       onDisplay: json['onDisplay'] == true,
+      section: text('section'),
+      // A whole number, also when the file gives it as text ("6").
+      displayNumber: switch (json['displayNumber']) {
+        final int n => n,
+        final double n when n.isFinite && n == n.roundToDouble() => n.toInt(),
+        final String s => int.tryParse(s.trim()),
+        _ => null,
+      },
       descriptions: rawDescriptions is Map
           ? {
               for (final e in rawDescriptions.entries)

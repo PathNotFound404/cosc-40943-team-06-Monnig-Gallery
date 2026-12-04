@@ -64,6 +64,21 @@
   "fieldLocation": "Location found",
   "fieldDateFound": "Date found",
 
+  "loading": "Loading",
+  "notTranslated": "Not translated",
+  "galleryMapLoadFailed": "The gallery map could not be loaded.",
+  "galleryMapNotShown": "The map could not be shown. Choose a room from the list below.",
+  "galleryMapNotAvailable": "The gallery map is not available.",
+  "galleryMapPictureLabel": "Gallery floor plan",
+  "roomsLabel": "Rooms",
+  "roomNoSections": "No sections are listed for this room.",
+  "mapEntry": "Entry",
+  "mapExit": "Exit",
+  "mapTheater": "Theater",
+
+  "sectionLoadFailed": "This section could not be loaded.",
+  "sectionNoDisplays": "No displays are listed for this section.",
+
   "listen": "Listen",
   "pause": "Pause",
   "resume": "Resume",
