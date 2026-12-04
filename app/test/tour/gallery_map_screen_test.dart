@@ -342,7 +342,7 @@ void main() {
       find.text('No se pudo cargar el mapa de la galería.'),
       findsOneWidget,
     );
-    expect(find.text('Intentar de nuevo'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
   });
 
   for (final locale in const [Locale('en'), Locale('es')]) {
