@@ -30,6 +30,8 @@ Future<void> pumpWholeApp(
   WidgetTester tester,
   GalleryRepository gallery,
 ) async {
+  // A phone, so the Database list's rows fit under its title.
+  await usePhone(tester);
   final preferences = Preferences(
     InMemoryPreferencesStore(
       const VisitorPreferences(setupSurveyCompleted: true),
