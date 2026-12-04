@@ -3,6 +3,7 @@ import 'dart:ui' show Offset, Rect, Size;
 import 'package:flutter/foundation.dart';
 
 import '../shared/localized_text.dart';
+import '../shared/whole_number.dart';
 
 /// A shape on the gallery map, in the picture's own units (1470 × 830 for
 /// the current drawing), so one set of numbers holds at every screen size.
@@ -222,10 +223,14 @@ class Room {
   final MapArea? buttonArea;
   final List<Section> sections;
 
+  /// The id [Room.fromJson] would read, without reading the rest, so the
+  /// room's sections can be found before it is built.
+  static String idOf(Map<String, dynamic> json) => _id(json['id']);
+
   /// [sections] are given separately, because they come from their own file.
   factory Room.fromJson(Map<String, dynamic> json, {List<Section>? sections}) =>
       Room(
-        id: _id(json['id']),
+        id: idOf(json),
         name: LocalizedText.fromJson(json['name']),
         order: _order(json['order']),
         description: LocalizedText.fromJson(json['description']),

@@ -245,6 +245,7 @@ void main() {
       expect(section.region, isNull, reason: 'fewer than three corners');
       expect(section.labelBox, isNull, reason: 'left is right of right');
       expect(section.displays, isEmpty);
+      expect(Room.idOf({'id': 12}), room.id, reason: 'the same id rule');
 
       expect(GalleryMap.fromJson('nope').canShow, isFalse);
     });
