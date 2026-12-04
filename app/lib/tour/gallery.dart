@@ -135,7 +135,7 @@ class Display {
   /// Null when it has neither a number nor a name, so it is left out.
   static Display? fromJson(Object? json) {
     if (json is! Map) return null;
-    final number = json['number'] is int ? json['number'] as int : null;
+    final number = wholeNumberFromJson(json['number']);
     final rawName = json['name'];
     final name = rawName is String ? rawName.trim() : '';
     if (number == null && name.isEmpty) return null;
