@@ -83,35 +83,29 @@ int? _order(Object? json) => json is int ? json : null;
 
 String _id(Object? json) => json is String || json is num ? '$json'.trim() : '';
 
-/// A meteorite listed in a display (`UC-TOUR-browse-gallery-section`). It
-/// has a [monnigNumber] only if it is in the database: a listed number with
-/// no record is hidden and is not shown, and an entry with no number is shown
-/// by name and cannot be selected (4d).
+/// A meteorite in a display that is **not in the database**, listed in
+/// `sections.json` by name only. It is shown by name and cannot be selected
+/// (`UC-TOUR-browse-gallery-section` 4d, `UC-TOUR-view-exhibit` 4b).
+///
+/// Meteorites that are in the database are not listed here: each record in
+/// `meteorites.json` names its own section and display, and the tour reads
+/// them from there (`DisplayContents`), so the two files cannot disagree.
 @immutable
 class DisplayedMeteorite {
-  const DisplayedMeteorite({this.name = '', this.monnigNumber});
+  const DisplayedMeteorite({required this.name});
 
-  /// The name to show when the meteorite is not in the database.
   final String name;
-  final String? monnigNumber;
 
-  /// Null when the entry is left out: it has neither a name nor a number, or
-  /// its number is there but cannot be read, so that a hidden meteorite is
-  /// never shown by name. A JSON number is read as its text.
+  /// Null when the entry is left out: it has no name, or it has a
+  /// `monnigNumber`. A numbered meteorite is placed by its own record, and
+  /// reading it here too would list it twice or show a hidden one by name.
   static DisplayedMeteorite? fromJson(Object? json) {
     if (json is! Map) return null;
+    if (json['monnigNumber'] != null) return null;
     final rawName = json['name'];
     final name = rawName is String ? rawName.trim() : '';
-    final rawNumber = json['monnigNumber'];
-    String? number;
-    if (rawNumber is String || rawNumber is num) {
-      final s = '$rawNumber'.trim();
-      number = s.isEmpty ? null : s;
-    } else if (rawNumber != null) {
-      return null;
-    }
-    if (number == null && name.isEmpty) return null;
-    return DisplayedMeteorite(name: name, monnigNumber: number);
+    if (name.isEmpty) return null;
+    return DisplayedMeteorite(name: name);
   }
 }
 
@@ -132,10 +126,10 @@ class Display {
   /// One English text in release 1.0; empty when it has none.
   final String name;
   final LocalizedText description;
-  final List<DisplayedMeteorite> meteorites;
 
-  /// Whether any meteorite here has to be looked up in the database.
-  bool get listsNumbers => meteorites.any((m) => m.monnigNumber != null);
+  /// Meteorites here that are not in the database, by name. The ones in the
+  /// database are found by [number] (`DisplayContents`).
+  final List<DisplayedMeteorite> meteorites;
 
   /// Null when it has neither a number nor a name, so it is left out.
   static Display? fromJson(Object? json) {

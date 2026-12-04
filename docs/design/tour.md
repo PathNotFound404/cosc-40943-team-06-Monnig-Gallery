@@ -88,7 +88,8 @@ classDiagram
     }
     class DisplayContents {
         <<new>>
-        +resolve(display, repository)$
+        +resolveSection(section, repository)$
+        +resolve(section, display, repository)$
     }
     class MeteoriteListItem {
         <<reused, DAT>>
@@ -98,7 +99,7 @@ classDiagram
     }
     class MeteoriteRepository {
         <<reused, DAT>>
-        +getByMonnigNumber(n) Meteorite?
+        +getOnDisplay() List~Meteorite~
     }
     class MeteoriteDetailScreen {
         <<reused, DAT>>
@@ -134,7 +135,7 @@ classDiagram
     }
     class DisplayedMeteorite {
         <<new>>
-        name, monnigNumber
+        name
     }
     class ContentLoadException {
         <<shared, DAT design>>
@@ -194,7 +195,8 @@ classDiagram
 - [`app/lib/tour/screens/section_screen.dart`](../../app/lib/tour/screens/section_screen.dart) (changed): stops using `PlaceholderPage`. It is given the **room and the section**, so the map and the room screen pass both. It holds only the scaffold, the Back button and `SectionDetails`.
 - `app/lib/tour/screens/section_details.dart` (new): the section's content. In order: the section's name as a wrapping heading, its room's name, its description, then its displays, each with its meteorites under it. The self-guided tour shows the same widget with its own controls (`UC-TOUR-take-self-guided-tour` step 3). The section's name and its room's name are always shown. Below them is exactly one of three states: loading, load failed (3a), or the details. With no listed numbers, the details show at once. It does not scroll itself: the screen that holds it owns one scroll view. The state lives in the widget's own `State` (`KD-state-provider`), and a result that arrives after the screen closes is dropped.
 - [`app/lib/tour/screens/exhibit_screen.dart`](../../app/lib/tour/screens/exhibit_screen.dart) (changed): stops using `PlaceholderPage`. It is given the room, section and display. It shows, in order: the display's name as a wrapping heading, its room and section names, its description, Listen, and its meteorites. The part below the names is exactly one of three states: loading, load failed (exhibit 2a), or the details. The state lives in the screen's own `State` (`KD-state-provider`), and a result that arrives after the screen closes is dropped.
-- `app/lib/tour/display_contents.dart` (new): turns a display's list of meteorites into what may be shown, in order. As built, `build_content.dart` writes `displays` from `docs/data/sections.json`, which may list a section's displays in full or, as today, only as `displayNumbers`, which become displays with no name and no meteorites. Hidden ones are dropped, entries with no `monnigNumber` are kept by name, and a found record's own name is used. If every one is hidden, the display looks like one with no meteorites. The section and exhibit screens both use it. It asks the repository for nothing when no entry has a number.
+- `app/lib/tour/display_contents.dart` (new): decides which meteorites a display shows, in order. First come the meteorites in the database: every on-display record whose `section` is the section's id and whose `displayNumber` is the display's number, in the order of every meteorite list. Then come the display's meteorites that are not in the database, by name, as `sections.json` lists them. As built, `build_content.dart` writes `displays` from `docs/data/sections.json`, which may list a section's displays in full or, as today, only as `displayNumbers`, which become displays with no name. The section and exhibit screens both use it. A section is resolved from one request, and a display with no number asks the repository for nothing.
+- [`app/lib/collection/meteorite.dart`](../../app/lib/collection/meteorite.dart) (changed, `DAT` model): reads `section` and `displayNumber` from each record, the place `meteorites.json` gives an on-display meteorite. A number given as text is read as a whole number, and anything else is missing. No `DAT` screen uses them.
 - `MeteoriteListItem` (reused, `DAT` design): the exhibit's row for a meteorite in the database. It opens the meteorite itself. **As built:** it did not exist yet, so the exhibit added `app/lib/collection/screens/meteorite_list_item.dart`, taking the `DAT` area's version of it from `UC-DAT-browse-database` so the two areas share one row.
 - [`app/lib/speech/listen_button.dart`](../../app/lib/speech/listen_button.dart) (reused from the `TTS` design, [tts.md](tts.md)): Listen. It is shown whenever the description is in the selected language, with or without meteorites (exhibit 4a). In that design it stops reading by itself when its screen is covered or hidden, so the exhibit has no code for that: Back, opening a meteorite and a tab switch all stop it. Interruptions are also its job (`UC-TTS-control-playback` \*b). Build the exhibit after `UC-TTS-listen-to-content`.
 - [`app/lib/tour/screens/self_guided_tour_screen.dart`](../../app/lib/tour/screens/self_guided_tour_screen.dart) (changed): stops using `PlaceholderPage`. One screen for the whole tour. It shows exactly one of six states: loading, load failed (tour 2a), no sections (2b), the resume offer (\*a), a section, or the end (step 8). A section is the place line, the "You are entering" line when there is one, `SectionDetails`, then Previous and Next. Everything scrolls together except Previous and Next, which stay on screen, stay enabled while a section loads, and stack if they do not fit side by side. If they would take more than a third of the screen's height, they go at the end of the scrolled content instead. A result that arrives after the tour closes is dropped. Each section gets a fresh `SectionDetails`, so it loads its own meteorites and starts at the top. If that load fails, the error shows inside the section, and Previous and Next still work.
@@ -272,8 +274,8 @@ sequenceDiagram
     participant D as MeteoriteDetailScreen
     V->>S: Select a section on a room screen or the map (step 1)
     Note over S: The section itself arrived with the map
-    opt a display lists a meteorite with a monnigNumber
-        S->>M: getByMonnigNumber for each one (step 2)
+    opt a display has a case number
+        S->>M: getOnDisplay, once for the section (step 2)
     end
     alt the meteorites cannot be loaded (3a)
         M-->>S: ContentLoadException
@@ -305,8 +307,8 @@ sequenceDiagram
     participant D as MeteoriteDetailScreen
     V->>E: Select a display on the section screen (step 1)
     Note over E: The display itself arrived with the map
-    opt the display lists a meteorite with a monnigNumber
-        E->>M: getByMonnigNumber for each one (step 2)
+    opt the display has a case number
+        E->>M: getOnDisplay (step 2)
     end
     alt the meteorites cannot be loaded (2a)
         M-->>E: ContentLoadException
@@ -408,7 +410,7 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 | `assets/content/rooms.json` and `sections.json` | Written by `build_content.dart`; read by `BundledGalleryRepository` only | None | See the content rules below | 3a: either file is missing, is not valid JSON or is not a list, or there are rooms but none is readable. 3c: the list of rooms is there and empty |
 | `assets/content/gallery-map.json` | Written by `build_content.dart`; read by `BundledGalleryRepository` only | None | See the content rules below | 3b: the file is missing or damaged. The rooms still return |
 | `GalleryRepository.getRooms()` (reused; tour) | `SelfGuidedTourScreen` (any visitor, read only) | None | Rooms and sections in walking order, from the list already in memory | Tour 2a: `ContentLoadException`, and the next call reads again. Tour 2b: no room has a section |
-| `MeteoriteRepository.getByMonnigNumber(monnigNumber)` (reused from `DAT`; browse section, view exhibit) | `SectionDetails` and `ExhibitScreen`, through `DisplayContents` (any visitor, read only) | A `monnigNumber` that a display lists | The record. The meteorite view is always opened with this record, as the `DAT` contract asks | Browse section 3a, exhibit 2a: `ContentLoadException`. Browse section 4d, exhibit 4c: `null` means the meteorite is hidden |
+| `MeteoriteRepository.getOnDisplay()` (reused from `DAT`; browse section, view exhibit) | `SectionDetails` and `ExhibitScreen`, through `DisplayContents` (any visitor, read only) | Nothing | Every on-display record. `DisplayContents` keeps the ones whose `section` and `displayNumber` are the display's, and the meteorite view is opened with that record, as the `DAT` contract asks | Browse section 3a, exhibit 2a: `ContentLoadException`. Browse section 4d, exhibit 4c: a hidden record is never returned, so it is never listed |
 | `GalleryRepository.getVisitorInfo()` (visitor info) | `VisitorInfoScreen` (any visitor, read only) | None | The visitor information. Any field may be missing (2c) | 2b: `ContentLoadException`, when the file is missing, is not valid JSON, or is not an object. The next call reads again |
 | `LinkOpener.openWebPage(url)` (visitor info) | `VisitorInfoScreen` | An `https` address | `true`: the device's browser opened | 4a: `false`, also for an error from the device or an address that is not `https` (`SEC-https-only`). Never throws |
 | `LinkOpener.openDirections(address)` (visitor info) | `VisitorInfoScreen` | The gallery's street address | `true`: the maps app opened | 3b: `false`, also for an error from the device. Never throws |
@@ -420,7 +422,7 @@ Release 1.0 calls no API (§8.2.3). These are the on-device contracts. The only 
 - **Room** (`rooms.json`)**:** `id`, `name` per language, `order`, an optional `description` per language, and a button area.
 - **Section** (`sections.json`)**:** `id`, `roomId`, `name`, `order`, an optional `description` per language, its `displays` in walking order, a region, and a label box. The name is one English text in release 1.0. A section whose `roomId` is not a room is left out, as today.
 - **Display:** `number` (the case number on the floor plan), `name`, an optional `description` per language, and its `meteorites` in order. `number` is an integer, and `name` is one English text in release 1.0, like a section's. It needs a number **or** a name, because a display such as the theater area has no case number. One with neither is left out. A missing or malformed list of displays or meteorites counts as empty (browse section 4b, 4c).
-- **Meteorite in a display:** `name`, and `monnigNumber` **only if the meteorite is in the database**. An entry with neither is left out. `monnigNumber` is text and is matched exactly. A JSON number is read as its text, and one that is there but cannot be read leaves the entry out, so that a hidden meteorite is never shown by name. When the record is found, its own name is shown, so the two cannot disagree on screen.
+- **Meteorite in a display:** a meteorite **in the database** is placed by its own record in `meteorites.json`: `section` (the section's `id`) and `displayNumber`. A meteorite **not in the database** is listed in its display in `sections.json` by `name` only. An entry there with no name, or with a `monnigNumber` of any type, is left out, so a meteorite is never listed twice and a hidden one is never shown by name.
 - A room or section with no `id` is left out. One with no `name` shows the missing-field text. One with a missing or malformed area is not drawn and cannot be tapped on the map, but stays in the lists. Blank text counts as missing, in `visitor-info.json` too.
 - A missing or malformed `order` goes last, and equal orders keep the order of the file.
 - A room name, or a room, section or display description, is the selected language's text, else the English text, else missing. It is chosen when the screen is drawn, not when the file loads, because the Map tab stays open while the language changes (`FR-PREF-apply-everywhere`).
@@ -484,11 +486,13 @@ The starting numbers, checked against the SVG. Rectangles are left, top – righ
 
 **Displays are nested in their section, in `sections.json`.** Each display is in exactly one section, and one file cannot disagree with itself. `displays` replaces `displayNumbers` in the generated file, the model and the tool. Rejected: a separate `displays.json`, which adds another join and another file that can fail.
 
-**A meteorite in a display has a `monnigNumber` only when it is in the database.** A listed number that returns `null` is therefore hidden, and is not shown. An entry with no number shows its name and cannot be selected (4d). Rejected: a list of numbers only. A hidden record is never sent to visitors (`UC-ADM-update-content`), so the app could not tell a hidden meteorite from a missing one, and would have no name for the missing one. The bundled content test keeps a wrong number out of release 1.0.
+**A meteorite's display comes from its own record.** Each record in `meteorites.json` names its `section` and `displayNumber`, and a display lists every on-display record placed in it. There is one source, so the database's On Display list and the tour cannot disagree, and the admin portal already stores the link this way (`OI-64`). Rejected: listing each display's `monnigNumber`s in `sections.json`, which had to be kept in step with the catalog by hand and was still empty after the catalog placed 26 meteorites. `sections.json` lists only the meteorites that are not in the database, by name (4d). An entry there with a `monnigNumber` is left out, and the bundled content test fails on it. A hidden record is never sent to visitors (`UC-ADM-update-content`), so it cannot be listed.
+
+**In a display, the meteorites in the database come first, A to Z, then the others by name.** The order a visitor sees them in a case is not recorded. Rejected: an order of their own in `sections.json`, which would bring back the second source.
 
 **If the meteorites cannot be loaded, the whole section shows 3a.** The section itself arrived with the map, so this is the only way 3a can happen. Rejected: showing the names without links, which looks like 4d and hides the failure (`FR-DATA-load-failure` covers a partial load).
 
-**A section whose displays list no numbers never asks for meteorites.** That is every section until the gallery supplies the lists (`OI-24`). Rejected: always loading them, because a damaged meteorite file would then break sections that do not need it.
+**A section whose displays have no case number never asks for meteorites.** Only a display with a number can be named by a record, so such a section shows at once. Rejected: always loading them, because a damaged meteorite file would then break sections that do not need it.
 
 **A display with no name is called "Display 13", from Localization** (the existing `exhibitTitle`). Rejected: the missing-field text, which would make every row the same.
 
@@ -533,7 +537,7 @@ The starting numbers, checked against the SVG. Rectangles are left, top – righ
 
 ## Data model
 
-This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, and each display's optional name and ordered list of meteorites. `UC-TOUR-view-exhibit` adds a description to each display. `UC-TOUR-take-self-guided-tour` changes no data: its progress is held in memory only. `UC-TOUR-view-visitor-info` adds `visitor-info.json`. The specification's Gallery has `address`, `publicHours` and `contactPage`, and the file adds the building, closures and admission as text. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
+This is the first bundled gallery content. It adds **Section** between Room and Display, a room description, and the map picture and areas. `UC-TOUR-browse-gallery-section` adds a section description, each display's optional name and the meteorites in it that are not in the database, and, on each meteorite record, the `section` and `displayNumber` that place it. `UC-TOUR-view-exhibit` adds a description to each display. `UC-TOUR-take-self-guided-tour` changes no data: its progress is held in memory only. `UC-TOUR-view-visitor-info` adds `visitor-info.json`. The specification's Gallery has `address`, `publicHours` and `contactPage`, and the file adds the building, closures and admission as text. The starting displays are the `displayNumbers` in `sections.json`. The domain model in the [specification](../requirements/software-requirements-specification.md) §7.1 now shows Section; the areas are drawing data and stay out of it. Nothing is stored on the device.
 
 [`docs/data/sections.json`](../data/sections.json) stays the record behind `OI-23` and the source of the generated files. The app never reads it.
 
@@ -589,15 +593,15 @@ The rows below are for `UC-TOUR-browse-gallery-section`.
 | 4a, language | widget | No description, or a blank one, shows the missing-field text. English only, with Spanish selected, shows the English text and the "Not translated" marker. There is no Listen |
 | 4b | widget | With no displays, the name, room, description and message are shown |
 | 4c | widget | A display with no meteorites is listed and opens |
-| 4d | widget | A listed number that returns `null` is not shown. An entry with no number shows its name and opens nothing |
+| 4d | widget | A record placed in the display but not on display is not shown. A meteorite not in the database shows its name and opens nothing |
 | 5a | widget | Selecting a meteorite opens View a Meteorite with the returned record |
 | 6a | widget | Back from a display or a meteorite keeps the place, and nothing loads again |
 | \*a | widget | Back goes to the room screen, or to the map if the section was opened there |
 | \*b | widget | Switching tabs and back keeps the section screen's place |
 | Display names | widget | A display with no name shows "Display" and its number, in both languages. One with a name shows it |
 | Text size, screen reader | widget | With long names, nothing overflows at the largest text in both languages. Each row that can be selected has one label |
-| `ROB-no-crash-on-bad-data` | unit | Missing and wrongly typed displays, meteorites and descriptions never throw. A `monnigNumber` given as a JSON number is read as text, and an unreadable one leaves the entry out. A missing `order` goes last, and ties keep the file's order |
-| Bundled content | unit | Every `monnigNumber` in `sections.json` is in `meteorites.json`. Display numbers and section ids are unique across the gallery |
+| `ROB-no-crash-on-bad-data` | unit | Missing and wrongly typed displays, meteorites and descriptions never throw. An entry in `sections.json` with a `monnigNumber`, of any type, is left out. A record's `displayNumber` given as text is read as a whole number. A missing `order` goes last, and ties keep the file's order |
+| Bundled content | unit | Every on-display meteorite's section and display are in `sections.json`, and `sections.json` has no `monnigNumber`. Display numbers and section ids are unique across the gallery |
 | `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass over a section screen |
 
 The rows below are for `UC-TOUR-view-exhibit`.
@@ -607,15 +611,15 @@ The rows below are for `UC-TOUR-view-exhibit`.
 | UC-TOUR-view-exhibit main | widget | The name, room, section, description and meteorites (in order, with pictures) are shown. Selecting a meteorite opens View a Meteorite with the returned record |
 | 2a | widget | A failing load shows the exhibit message and try again. A retry that works shows the details. The other tabs still open. A result that arrives after Back throws nothing |
 | 3a | widget | No description, or a blank one, shows the missing-field text and no Listen. English only, with Spanish selected, shows the English text and the marker, and no Listen |
-| 4a | widget | With no meteorites, the description and Listen are shown with no "Meteorites" heading, and the repository is never called |
-| 4b | widget | An entry with no number shows its name and opens nothing |
-| 4c | widget | A listed number that returns `null` is not shown. If every one is hidden, the screen looks like 4a |
+| 4a | widget | With no meteorites, the description and Listen are shown with no "Meteorites" heading. A display with no number never calls the repository |
+| 4b | widget | A meteorite not in the database shows its name and opens nothing |
+| 4c | widget | A record placed in the display but not on display is not shown. If none is left, the screen looks like 4a |
 | 5a | widget | Listen asks the fake `SpeechService` to read exactly the description, in the selected language |
 | 5a, leaving | widget | While the fake is reading, each of these stops it: Back, a tab switch, opening a meteorite. The exhibit relies on `ListenButton` for all three |
 | 6a | widget | Back from a meteorite keeps the place, and nothing loads again |
 | \*a | widget | Back returns to the section screen, or to the tour if it was opened there, at the same place |
 | Displays with no number | unit | A display with a name and no number is kept. One with neither is left out |
-| `DisplayContents` | unit | Order is kept, hidden ones are dropped, ones with no number are kept, and a found record's name is used |
+| `DisplayContents` | unit | The on-display records placed in the display come first, A to Z, then the ones not in the database, by name. A record in another section, or not on display, is not shown. A section is resolved from one request, and a display with no number asks for nothing |
 | Text size, screen reader | widget | With long names and text, nothing overflows at the largest text in both languages. Every control and picture has one label |
 | `ROB-no-crash-on-bad-data` | unit | A missing or wrongly typed display description never throws |
 | `USE-screen-reader` | manual | A VoiceOver and a TalkBack pass over an exhibit screen |
@@ -672,16 +676,16 @@ The rows below are for `UC-TOUR-view-visitor-info`, `FR-PLAN-contact-link` and `
 - **Room descriptions do not exist** (`OI-24`). All three room screens show "[NOT INDICATED]" until the gallery supplies text.
 - **Room names (English and Spanish), the theater's section, and the order in Room 2 are not confirmed** (`OI-61`). Names and order are content edits. A long name shrinks on the Room 2 and Room 3 buttons, which are about 70 logical pixels wide on a 360-wide phone. If the theater becomes a section, it also needs a region.
 - **Small targets.** No accessibility standard is chosen (`OI-3`). Stony Irons is about 33 logical pixels tall on a 360-wide phone, and on a 320-wide phone the room buttons are about 44. The room list and the room screens are the larger way in.
-- **No section or display descriptions, display names or lists of meteorites in a display exist** (`OI-24`, `OI-56`). Until the gallery supplies them, every section shows "[NOT INDICATED]" and rows such as "Display 13" with no meteorites. They are not guessed from the old data's `ON_DISPLAY` column, which names no case. Until then, Listen appears on no real exhibit, and Spanish visitors cannot hear an English-only description (`OI-52`).
+- **No section or display descriptions or display names exist** (`OI-24`). Until the gallery supplies them, every section shows "[NOT INDICATED]" and rows such as "Display 13". **Only four displays hold meteorites** (`OI-56`): the catalog places 26 meteorites, in displays 6, 7, 8 and 10. Every other display shows none until the catalog places its meteorites. Until then, Listen appears on no real exhibit, and Spanish visitors cannot hear an English-only description (`OI-52`).
 - **The tour has almost nothing to say yet.** Without section descriptions (`OI-24`) it is eight names. The client's walk-through also has areas that are not in the data (`OI-61`). The text is needed before `BO-tour` is met.
 - **The tour does not differ by age range.** The use case leaves that open, and nothing here prevents it.
 - **The hours are not confirmed, and nobody is named to say when they change** (`OI-51`). A change needs a new release.
 - **How far "no TCU affiliation" extends is open** (`OI-17`). The building line names TCU only to say where the gallery is.
 - **Booked groups are not mentioned.** The website reserves weekday mornings for them and has a Book a Tour page. The decision of 2026-11-06 is a link to the contact page.
 - **Only displays can be shown.** The glossary's Exhibit also covers interactive samples and audiovisual learning aids, and no data records any. One can be added as a display with a name and no number.
-- **The admin portal stores the link the other way round** (`OI-64`): `UC-ADM-update-content` puts the display on the meteorite. This has no effect in 1.0 and must be settled before the Spring. So must the check for wrong numbers: once Firestore replaces the files, no test stops a mistyped `monnigNumber`, and that meteorite would silently disappear as if hidden.
+- **The admin portal and the app store the link the same way** (`OI-64`): `UC-ADM-update-content` puts the display on the meteorite, and so does `meteorites.json`. Once Firestore replaces the files in the Spring, no test stops a meteorite placed in a display that does not exist: it would be in On Display but in no display on the tour. The portal has to offer only real displays.
 - **One record per sample.** A display with three samples of Toluca lists "Toluca" three times.
 - **Order of work.** If the `DAT` design changes the shared pieces, this design follows it. The exhibit needs `UC-TTS-listen-to-content`. Within `TOUR`, the map comes first, because it changes how `BundledGalleryRepository` loads.
-- **`dat.md` and `main` disagree about the meteorites file.** `main` builds it with `build_content.dart`, and its `onDisplay` and `fall` are text ("Yes"). The model reads only true or false. `TOUR` uses only `monnigNumber` and the name, so this does not block it, but the `DAT` area has to settle it.
+- **`dat.md` and `main` disagree about the meteorites file.** `main` builds it with `build_content.dart`, and its `onDisplay` and `fall` are text ("Yes"). The model reads only true or false. `TOUR` reads `onDisplay`, `section`, `displayNumber` and the name. In today's file `onDisplay` is true or false, so this does not block it, but the `DAT` area has to settle it.
 - **The new Spanish strings need review** (`OI-9`).
 - **The picture is exported by hand.** If the SVG changes, the PNG, the areas and the label boxes must be updated together.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
@@ -25,15 +26,35 @@ const _display = Display(
     'en': 'Stones from space.',
     'es': 'Piedras del espacio.',
   }),
-  meteorites: [
-    DisplayedMeteorite(monnigNumber: 'M8'),
-    DisplayedMeteorite(monnigNumber: 'M9999', name: 'Hidden'),
-    DisplayedMeteorite(name: 'On loan from a museum'),
-    DisplayedMeteorite(monnigNumber: 'M350'),
-  ],
+  meteorites: [DisplayedMeteorite(name: 'On loan from a museum')],
 );
 
 const _section = Section(id: 'stones', name: 'Stones', displays: [_display]);
+
+/// Toluca and Sikhote-Alin are placed in Stones, display 6, by their
+/// records. "In storage" is placed there too but is not on display.
+const _placed = [
+  Meteorite(
+    monnigNumber: 'M8',
+    meteoriteName: 'Toluca',
+    onDisplay: true,
+    section: 'stones',
+    displayNumber: 6,
+  ),
+  Meteorite(
+    monnigNumber: 'M2',
+    meteoriteName: 'In storage',
+    section: 'stones',
+    displayNumber: 6,
+  ),
+  Meteorite(
+    monnigNumber: 'M350',
+    meteoriteName: 'Sikhote-Alin',
+    onDisplay: true,
+    section: 'stones',
+    displayNumber: 6,
+  ),
+];
 
 Widget _exhibit(
   Display display, {
@@ -42,7 +63,7 @@ Widget _exhibit(
   double textScale = 1,
 }) => tourApp(
   ExhibitScreen(room: _room, section: _section, display: display),
-  meteorites: meteorites,
+  meteorites: meteorites ?? FakeMeteoriteRepository(_placed),
   locale: locale,
   textScale: textScale,
 );
@@ -65,9 +86,9 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     final rows = [
+      find.text('Sikhote-Alin'),
       find.text('Toluca'),
       find.text('On loan from a museum'),
-      find.text('Sikhote-Alin'),
     ];
     final tops = rows.map((f) => tester.getTopLeft(f).dy).toList();
     expect(tops, orderedEquals([...tops]..sort()));
@@ -92,7 +113,7 @@ void main() {
       'that works shows the details; a late result is dropped', (
     tester,
   ) async {
-    final meteorites = CountingMeteorites()
+    final meteorites = CountingMeteorites(_placed)
       ..error = const ContentLoadException('broken');
     await tester.pumpWidget(_exhibit(_display, meteorites: meteorites));
     await tester.pumpAndSettle();
@@ -120,6 +141,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
       expect(find.text('[NOT INDICATED]'), findsOneWidget);
       expect(find.byType(ListenButton), findsNothing);
     });
@@ -135,6 +157,7 @@ void main() {
           locale: const Locale('es'),
         ),
       );
+      await tester.pumpAndSettle();
       expect(find.text('Impacts.'), findsOneWidget);
       expect(find.text('Sin traducir'), findsOneWidget);
       expect(find.byType(ListenButton), findsNothing);
@@ -143,7 +166,7 @@ void main() {
 
   testWidgets('4a: with no meteorites, the description and Listen, no '
       'heading, and no lookup', (tester) async {
-    final meteorites = CountingMeteorites();
+    final meteorites = CountingMeteorites(_placed);
     await tester.pumpWidget(
       _exhibit(
         const Display(
@@ -169,20 +192,24 @@ void main() {
     expect(find.byType(MeteoriteDetailScreen), findsNothing);
   });
 
-  testWidgets('4c: a hidden one is not shown; all hidden looks like 4a', (
-    tester,
-  ) async {
+  testWidgets('4c: one that is not on display is not shown; none left '
+      'looks like 4a', (tester) async {
     await tester.pumpWidget(_exhibit(_display));
     await tester.pumpAndSettle();
-    expect(find.text('Hidden'), findsNothing);
+    expect(find.text('In storage'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       _exhibit(
-        const Display(
-          number: 2,
-          meteorites: [DisplayedMeteorite(monnigNumber: 'M9999')],
-        ),
+        const Display(number: 6),
+        meteorites: FakeMeteoriteRepository(const [
+          Meteorite(
+            monnigNumber: 'M2',
+            meteoriteName: 'In storage',
+            section: 'stones',
+            displayNumber: 6,
+          ),
+        ]),
       ),
     );
     await tester.pumpAndSettle();
@@ -242,7 +269,7 @@ void main() {
   testWidgets('6a, *a: Back from a meteorite keeps the place without a '
       'reload; Back from the exhibit returns to the section', (tester) async {
     await usePhone(tester, size: const Size(360, 520));
-    final meteorites = CountingMeteorites();
+    final meteorites = CountingMeteorites(_placed);
     await tester.pumpWidget(
       tourApp(
         const SectionScreen(room: _room, section: _section),
@@ -287,7 +314,8 @@ void main() {
               'en': 'A long description, word for word, from the wall text.',
               'es': 'Una descripción larga, palabra por palabra.',
             }),
-            meteorites: [DisplayedMeteorite(monnigNumber: 'M350')],
+            // Sikhote-Alin is placed here by its record (`_placed`).
+            number: 6,
           ),
           locale: locale,
           textScale: largestTextScale,

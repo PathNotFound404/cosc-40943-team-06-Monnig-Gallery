@@ -26,8 +26,10 @@ const _room = Room(
   order: 1,
 );
 
-/// Stones, with three displays: two meteorites in the database, one hidden
-/// one, one that is not in the database, and an empty named display.
+/// Stones, with three displays. Display 6 holds Abbott (placed by its
+/// record) and a meteorite that is not in the database; "In storage" is
+/// placed there too but is not on display. Display 7 holds NWA 5000, and the
+/// theater area has no number and no meteorites (`tourMeteorites`).
 const _stones = Section(
   id: 'stones',
   name: 'Stones',
@@ -36,16 +38,9 @@ const _stones = Section(
   displays: [
     Display(
       number: 6,
-      meteorites: [
-        DisplayedMeteorite(monnigNumber: 'M398'),
-        DisplayedMeteorite(monnigNumber: 'M9999', name: 'Hidden'),
-        DisplayedMeteorite(name: 'On loan from a museum'),
-      ],
+      meteorites: [DisplayedMeteorite(name: 'On loan from a museum')],
     ),
-    Display(
-      number: 7,
-      meteorites: [DisplayedMeteorite(monnigNumber: 'M1431')],
-    ),
+    Display(number: 7),
     Display(name: 'Theater area'),
   ],
 );
@@ -163,17 +158,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('No listed numbers: the repository is never called, and the '
-      'section shows even if a call would fail', (tester) async {
+  testWidgets('No numbered displays: the repository is never called, and '
+      'the section shows even if a call would fail', (tester) async {
     final meteorites = CountingMeteorites()
       ..error = const ContentLoadException('broken');
     const plain = Section(
       id: 'impacts',
       name: 'Impacts',
       displays: [
-        Display(number: 13),
+        Display(name: 'Display 13'),
         Display(
-          number: 14,
+          name: 'Cast corner',
           meteorites: [DisplayedMeteorite(name: 'A cast')],
         ),
       ],
@@ -250,11 +245,11 @@ void main() {
     );
   });
 
-  testWidgets('4d: a hidden one is not shown; one not in the database is '
-      'shown and opens nothing', (tester) async {
+  testWidgets('4d: one that is not on display is not shown; one not in the '
+      'database is shown and opens nothing', (tester) async {
     await tester.pumpWidget(_screen(_stones));
     await tester.pumpAndSettle();
-    expect(find.text('Hidden'), findsNothing);
+    expect(find.text('In storage'), findsNothing);
     expect(find.text('On loan from a museum'), findsOneWidget);
     expect(
       find.ancestor(
@@ -387,10 +382,8 @@ void main() {
         }),
         displays: [
           Display(name: 'The Very Long Named Display Case Of The Gallery'),
-          Display(
-            number: 7,
-            meteorites: [DisplayedMeteorite(monnigNumber: 'M350')],
-          ),
+          // Sikhote-Alin is placed in section "long", display 7.
+          Display(number: 7),
         ],
       );
       await tester.pumpWidget(
@@ -427,6 +420,6 @@ class _SlowMeteorites with ListMeteoriteQueries {
   @override
   Future<List<Meteorite>> records() async {
     await gate;
-    return sampleMeteorites;
+    return tourMeteorites;
   }
 }
