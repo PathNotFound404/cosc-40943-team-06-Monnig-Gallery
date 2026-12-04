@@ -5,9 +5,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monnig_gallery/app/theme.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
+
+import '../tool/build_dark_map.dart' as dark_map;
 
 /// An asset bundle holding the given files as text; any other key is missing.
 class _MemoryBundle extends CachingAssetBundle {
@@ -212,6 +215,28 @@ void main() {
           reason: 'pixel $x, $y',
         );
       }
+    });
+
+    test('the dark map picture is the light one as tool/build_dark_map.dart '
+        'turns it, on the dark theme background', () async {
+      final map = await BundledGalleryRepository().getMap();
+      final light = dark_map.decodePng(File(map.picture!).readAsBytesSync());
+      final dark = dark_map.decodePng(File(map.darkPicture!).readAsBytesSync());
+      expect(
+        listEquals(dark.pixels, dark_map.darkenPicture(light).pixels),
+        isTrue,
+        reason: 'run `dart run tool/build_dark_map.dart` and commit the output',
+      );
+      // The dark theme and the tool still agree, so the picture shows no box
+      // and the names match its walls.
+      final surface = AppTheme.dark.colorScheme.surface.toARGB32();
+      expect(dark.pixels.first, surface);
+      expect(dark_map.darkMapBackground, surface);
+      expect(GalleryMapColors.dark.buttonFill.toARGB32(), surface);
+      expect(
+        GalleryMapColors.dark.label.toARGB32(),
+        dark_map.darkMapColor(GalleryMapColors.standard.label.toARGB32()),
+      );
     });
   });
 }

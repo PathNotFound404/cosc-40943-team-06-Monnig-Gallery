@@ -136,6 +136,7 @@ void main() {
         bundle: _Bundle({
           _mapPath: jsonEncode({
             'picture': 'assets/content/gallery-map.png',
+            'darkPicture': 'assets/content/gallery-map-dark.png',
             'width': 1470,
             'height': 830,
             'landmarks': {
@@ -161,6 +162,25 @@ void main() {
       expect(map.entry!.labelBox, const Rect.fromLTRB(700, 760, 1020, 830));
       expect(map.exit, isNull, reason: 'a malformed landmark is not drawn');
       expect(map.theater!.area!.contains(const Offset(400, 300)), isTrue);
+      expect(
+        map.pictureFor(Brightness.dark),
+        'assets/content/gallery-map-dark.png',
+      );
+      expect(
+        map.pictureFor(Brightness.light),
+        'assets/content/gallery-map.png',
+      );
+    });
+
+    test('with no dark picture, dark mode shows the light one', () {
+      final map = GalleryMap.fromJson({
+        'picture': 'assets/content/gallery-map.png',
+        'darkPicture': '  ',
+        'width': 1470,
+        'height': 830,
+      });
+      expect(map.darkPicture, isNull);
+      expect(map.pictureFor(Brightness.dark), 'assets/content/gallery-map.png');
     });
   });
 
