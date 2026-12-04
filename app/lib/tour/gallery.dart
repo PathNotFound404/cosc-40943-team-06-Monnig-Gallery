@@ -253,12 +253,14 @@ class Landmark {
   }
 }
 
-/// The gallery floor plan: its picture, the picture's size in map units, and
-/// its landmarks. With no [picture] or [size], the map cannot be shown (3b).
+/// The gallery floor plan: its picture (and the dark mode one), the
+/// picture's size in map units, and its landmarks. With no [picture] or
+/// [size], the map cannot be shown (3b).
 @immutable
 class GalleryMap {
   const GalleryMap({
     this.picture,
+    this.darkPicture,
     this.size,
     this.entry,
     this.exit,
@@ -269,6 +271,11 @@ class GalleryMap {
   static const none = GalleryMap();
 
   final String? picture;
+
+  /// The same floor plan in dark mode's colors, the same size as [picture].
+  /// Without one, dark mode shows [picture].
+  final String? darkPicture;
+
   final Size? size;
   final Landmark? entry;
   final Landmark? exit;
@@ -276,16 +283,20 @@ class GalleryMap {
 
   bool get canShow => picture != null && size != null;
 
+  /// The picture for the screen's [brightness].
+  String? pictureFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkPicture ?? picture : picture;
+
   factory GalleryMap.fromJson(Object? json) {
     if (json is! Map) return none;
-    final picture = json['picture'];
+    String? path(Object? value) =>
+        value is String && value.trim().isNotEmpty ? value.trim() : null;
     final w = json['width'], h = json['height'];
     final hasSize = w is num && h is num && w > 0 && h > 0;
     final landmarks = json['landmarks'] is Map ? json['landmarks'] as Map : {};
     return GalleryMap(
-      picture: picture is String && picture.trim().isNotEmpty
-          ? picture.trim()
-          : null,
+      picture: path(json['picture']),
+      darkPicture: path(json['darkPicture']),
       size: hasSize ? Size(w.toDouble(), h.toDouble()) : null,
       entry: Landmark.fromJson(landmarks['entry']),
       exit: Landmark.fromJson(landmarks['exit']),
