@@ -91,18 +91,14 @@ class GalleryMapView extends StatefulWidget {
 }
 
 class _GalleryMapViewState extends State<GalleryMapView> {
-  bool _pictureFailed = false;
+  /// The picture that could not be loaded, if any. Another picture (a new
+  /// map, or the other mode's) is tried afresh.
+  String? _failedPicture;
 
-  @override
-  void didUpdateWidget(GalleryMapView old) {
-    super.didUpdateWidget(old);
-    if (old.map.picture != widget.map.picture) _pictureFailed = false;
-  }
-
-  void _onPictureError() {
-    if (_pictureFailed) return;
+  void _onPictureError(String picture) {
+    if (_failedPicture == picture) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _pictureFailed = true);
+      if (mounted) setState(() => _failedPicture = picture);
     });
   }
 
@@ -122,7 +118,8 @@ class _GalleryMapViewState extends State<GalleryMapView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final map = widget.map;
-    if (!map.canShow || _pictureFailed) {
+    final picture = map.pictureFor(Theme.of(context).brightness);
+    if (!map.canShow || picture == _failedPicture) {
       return Semantics(
         liveRegion: true,
         child: Text(
@@ -241,11 +238,11 @@ class _GalleryMapViewState extends State<GalleryMapView> {
                     image: true,
                     label: l10n.galleryMapPictureLabel,
                     child: Image.asset(
-                      map.picture!,
+                      picture!,
                       fit: BoxFit.fill,
                       excludeFromSemantics: true,
                       errorBuilder: (context, error, stack) {
-                        _onPictureError();
+                        _onPictureError(picture);
                         return const SizedBox.shrink();
                       },
                     ),

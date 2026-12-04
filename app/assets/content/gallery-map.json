@@ -1,5 +1,6 @@
 {
   "picture": "assets/content/gallery-map.png",
+  "darkPicture": "assets/content/gallery-map-dark.png",
   "width": 1470,
   "height": 830,
   "landmarks": {
