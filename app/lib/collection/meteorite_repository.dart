@@ -3,13 +3,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../shared/content_load_exception.dart';
 import 'meteorite.dart';
 
 /// The only way screens get meteorite records (architecture §5.2, Content
 /// Repository). Release 1.0 reads the bundled JSON (`KD-bundled-content`);
 /// Spring will read Firestore (`KD-firestore`). Screens never know which.
 abstract class MeteoriteRepository {
-  /// Every meteorite, in alphabetical order by name.
+  /// Every readable meteorite, in [Meteorite.compareForList] order
+  /// (`UC-DAT-browse-database`). Throws `ContentLoadException` when the
+  /// content cannot be loaded (3a).
   Future<List<Meteorite>> getAll();
 
   /// The meteorite with this Monnig number, or null if there is none.
@@ -28,11 +31,11 @@ abstract class MeteoriteRepository {
 /// repository that can load the whole list (the bundled file now, one
 /// Firestore read per launch in Spring) only has to supply [records].
 mixin ListMeteoriteQueries implements MeteoriteRepository {
-  /// Every meteorite, in alphabetical order by name.
+  /// Every meteorite, unmodifiable, in [Meteorite.compareForList] order.
   Future<List<Meteorite>> records();
 
   @override
-  Future<List<Meteorite>> getAll() async => List.unmodifiable(await records());
+  Future<List<Meteorite>> getAll() => records();
 
   @override
   Future<Meteorite?> getByMonnigNumber(String monnigNumber) async {
@@ -60,10 +63,14 @@ mixin ListMeteoriteQueries implements MeteoriteRepository {
       (await records()).where((m) => m.onDisplay).toList();
 }
 
-/// Reads `assets/content/meteorites.json`, which `tool/build_content.dart`
-/// builds from docs/data (`KD-bundled-content`). The file is read once, on
-/// first use. No other code reads the content files: in Spring a Firestore
-/// repository replaces this class and nothing else (`KD-firestore`).
+/// Reads `assets/content/meteorites.json` (`KD-bundled-content`). No other
+/// code reads the content files: in Spring a Firestore repository replaces
+/// this class and nothing else (`KD-firestore`).
+///
+/// The file is parsed once per launch and the sorted list kept in memory
+/// (architecture §8.2.8). Only a successful load is kept: a call made while
+/// a load is running shares that load, and after a failed load the next call
+/// reads the file again (`UC-DAT-browse-database` 3a2).
 class BundledMeteoriteRepository with ListMeteoriteQueries {
   BundledMeteoriteRepository({AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
@@ -71,45 +78,71 @@ class BundledMeteoriteRepository with ListMeteoriteQueries {
   static const assetPath = 'assets/content/meteorites.json';
 
   final AssetBundle _bundle;
-  Future<List<Meteorite>>? _records;
+  List<Meteorite>? _cache;
+  Future<List<Meteorite>>? _loading;
 
   @override
-  Future<List<Meteorite>> records() => _records ??= _load();
+  Future<List<Meteorite>> records() {
+    final cached = _cache;
+    if (cached != null) return Future.value(cached);
+    return _loading ??= _load()
+        .then((list) => _cache = list)
+        .whenComplete(() => _loading = null);
+  }
 
+  /// Throws [ContentLoadException] if the file is missing, is not valid JSON
+  /// (a truncated file is not), is not a list, or has entries but none that
+  /// can be read (3a). An empty list is 3b, not a failure. Entries that are
+  /// not objects, or have no `monnigNumber`, are left out (3c2).
   Future<List<Meteorite>> _load() async {
+    Object? json;
     try {
-      final json = jsonDecode(await _bundle.loadString(assetPath));
-      final meteorites = json is List
-          ? json
-                .whereType<Map<String, dynamic>>()
-                .map(Meteorite.fromJson)
-                .where((m) => m.monnigNumber.isNotEmpty)
-                .toList()
-          : <Meteorite>[];
-      return meteorites..sort(_byName);
+      // cache: false, so a failed read is never replayed by the bundle and
+      // the 1.5 MB text is not kept beside the parsed list.
+      json = jsonDecode(await _bundle.loadString(assetPath, cache: false));
     } catch (error) {
-      // A missing or broken file shows an empty collection, not a crash
-      // (`ROB-no-crash-on-bad-data`).
-      debugPrint('BundledMeteoriteRepository: cannot read $assetPath: $error');
-      return const [];
+      return _fail('cannot read $assetPath: $error');
     }
+    if (json is! List) return _fail('$assetPath is not a JSON array');
+
+    final meteorites = <Meteorite>[];
+    for (final entry in json) {
+      if (entry is! Map<String, dynamic>) continue;
+      try {
+        final meteorite = Meteorite.fromJson(entry);
+        if (meteorite.monnigNumber.isNotEmpty) meteorites.add(meteorite);
+      } catch (error) {
+        // fromJson should never throw (ROB-no-crash-on-bad-data); if it
+        // does, that one record is left out like any unreadable one.
+        debugPrint('BundledMeteoriteRepository: skipped a record: $error');
+      }
+    }
+    if (json.isNotEmpty && meteorites.isEmpty) {
+      return _fail('$assetPath has no readable record');
+    }
+    meteorites.sort(Meteorite.compareForList);
+    return List.unmodifiable(meteorites);
+  }
+
+  Never _fail(String cause) {
+    debugPrint('BundledMeteoriteRepository: $cause');
+    throw ContentLoadException(cause);
   }
 }
 
 /// A handful of hard-coded meteorites, loosely based on docs/data. Used in
-/// tests.
+/// tests. Sorted like the real repository.
 class FakeMeteoriteRepository with ListMeteoriteQueries {
   FakeMeteoriteRepository([List<Meteorite>? meteorites])
-    : _meteorites = [...(meteorites ?? sampleMeteorites)]..sort(_byName);
+    : _meteorites = List.unmodifiable(
+        [...(meteorites ?? sampleMeteorites)]..sort(Meteorite.compareForList),
+      );
 
   final List<Meteorite> _meteorites;
 
   @override
   Future<List<Meteorite>> records() async => _meteorites;
 }
-
-int _byName(Meteorite a, Meteorite b) =>
-    a.meteoriteName.toLowerCase().compareTo(b.meteoriteName.toLowerCase());
 
 /// Fake records. Not authoritative: real content comes from docs/data.
 const List<Meteorite> sampleMeteorites = [

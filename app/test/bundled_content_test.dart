@@ -63,12 +63,8 @@ void main() {
       expect((await r.search('tol')).single.monnigNumber, 'M8');
     });
 
-    test('a missing or broken file gives an empty collection', () async {
-      expect(await repo('not json').getAll(), isEmpty);
-      expect(await repo('{"not": "a list"}').getAll(), isEmpty);
-      final missing = BundledMeteoriteRepository(bundle: _MemoryBundle({}));
-      expect(await missing.getAll(), isEmpty);
-    });
+    // A missing or broken file is UC-DAT-browse-database 3a: see
+    // test/collection/bundled_meteorite_repository_test.dart.
   });
 
   group('BundledGalleryRepository', () {
@@ -114,21 +110,9 @@ void main() {
 
   // The files tool/build_content.dart generated, as the app bundles them.
   group('generated content', () {
-    test('meteorites.json holds the catalog with its descriptions', () async {
-      final r = BundledMeteoriteRepository();
-      final all = await r.getAll();
-      expect(all.length, greaterThan(2000));
-
-      final toluca = (await r.getByMonnigNumber('M8'))!;
-      expect(toluca.meteoriteName, 'Toluca');
-      expect(toluca.descriptionFor('en'), startsWith('The Toluca meteorite'));
-
-      // Filed under M12031 in the descriptions file; corrected by the script.
-      final benguerir = (await r.getByMonnigNumber('M1203'))!;
-      expect(benguerir.descriptionFor('en'), isNotNull);
-
-      expect(await r.getOnDisplay(), isNotEmpty);
-    });
+    // meteorites.json: the full-collection test is in
+    // test/collection/bundled_meteorite_repository_test.dart. Descriptions
+    // are tested with UC-DAT-view-meteorite (dat.md, Open questions).
 
     test('rooms.json and sections.json hold the gallery layout', () async {
       final rooms = await BundledGalleryRepository().getRooms();

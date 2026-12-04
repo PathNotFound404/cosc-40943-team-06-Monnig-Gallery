@@ -154,6 +154,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notIndicated => '[NO INDICADO]';
 
   @override
+  String get contentLoadFailed => 'No se pudo cargar este contenido.';
+
+  @override
+  String get tryAgain => 'Reintentar';
+
+  @override
   String get fieldMonnigNumber => 'N.º Monnig';
 
   @override

@@ -51,6 +51,8 @@
   "model3dTitle": "Modelo 3D",
   "noResults": "No se encontraron meteoritos",
   "notIndicated": "[NO INDICADO]",
+  "contentLoadFailed": "No se pudo cargar este contenido.",
+  "tryAgain": "Reintentar",
   "fieldMonnigNumber": "N.º Monnig",
   "fieldClass": "Clase",
   "fieldGroup": "Grupo",

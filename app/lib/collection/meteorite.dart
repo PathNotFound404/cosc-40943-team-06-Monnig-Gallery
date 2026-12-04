@@ -48,12 +48,29 @@ class Meteorite {
   /// (`FR-LANG-content-fallback` decides what the screen shows then).
   String? descriptionFor(String languageCode) => descriptions[languageCode];
 
+  /// The order of every meteorite list (`UC-DAT-browse-database`, *Sort
+  /// order*): A to Z by name ignoring case, equal names by [monnigNumber],
+  /// and records with no name last. Names are not translated, so the order
+  /// is the same in every language.
+  static int compareForList(Meteorite a, Meteorite b) {
+    final aNoName = a.meteoriteName.isEmpty;
+    final bNoName = b.meteoriteName.isEmpty;
+    if (aNoName != bNoName) return aNoName ? 1 : -1;
+    final byName = a.meteoriteName.toLowerCase().compareTo(
+      b.meteoriteName.toLowerCase(),
+    );
+    if (byName != 0) return byName;
+    return a.monnigNumber.compareTo(b.monnigNumber);
+  }
+
   /// Builds a meteorite from a content-file record. Never throws on a
   /// missing or wrongly typed field (`ROB-no-crash-on-bad-data`).
   factory Meteorite.fromJson(Map<String, dynamic> json) {
+    // A scalar is kept as its text (398 becomes "398"); a list, an object
+    // or a blank value counts as missing (dat.md, Components).
     String? text(String key) {
       final value = json[key];
-      if (value == null) return null;
+      if (value is! String && value is! num && value is! bool) return null;
       final s = value.toString().trim();
       return s.isEmpty ? null : s;
     }

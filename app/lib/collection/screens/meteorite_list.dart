@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../meteorite.dart';
-import 'meteorite_detail_screen.dart';
+import 'meteorite_list_item.dart';
 
-/// A list of meteorites, each opening its detail screen. Shared by browse,
-/// search, on display, favorites and similar meteorites.
+/// A short list of meteorites, each a [MeteoriteListItem] that opens its
+/// detail screen. Used by the On Display placeholder until
+/// `UC-DAT-view-on-display-items` removes it. The Database screen builds its
+/// own lazy list.
 class MeteoriteList extends StatelessWidget {
   const MeteoriteList({super.key, required this.meteorites});
 
@@ -35,18 +37,7 @@ class MeteoriteList extends StatelessWidget {
         }
         return Column(
           children: [
-            for (final m in list)
-              ListTile(
-                leading: const Icon(Icons.public),
-                title: Text(m.meteoriteName),
-                subtitle: Text(m.monnigNumber),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => MeteoriteDetailScreen(meteorite: m),
-                  ),
-                ),
-              ),
+            for (final m in list) MeteoriteListItem(meteorite: m),
           ],
         );
       },
