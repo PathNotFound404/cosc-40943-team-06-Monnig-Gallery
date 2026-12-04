@@ -246,4 +246,31 @@ void main() {
     expect(all, hasLength(3074));
     expect(all.first.meteoriteName, 'Abbott');
   });
+
+  // Every picture the committed file names is bundled under its asset path
+  // (pubspec.yaml lists assets/images/). NWA 5000's picture is knowingly
+  // missing and shows the placeholder (4a); drop it here once it is added.
+  test('full collection: every named image is a bundled asset', () async {
+    final all = await BundledMeteoriteRepository().getAll();
+    final paths = {for (final m in all) ...m.images};
+    expect(paths, isNotEmpty);
+    final missing = <String>{};
+    for (final path in paths) {
+      try {
+        await rootBundle.load(path);
+      } catch (_) {
+        missing.add(path);
+      }
+    }
+    expect(missing, {'assets/images/nwa_5000.png'});
+  });
+
+  test('an images entry that is a filename becomes an asset path', () {
+    final m = Meteorite.fromJson({
+      'monnigNumber': 'M8.29',
+      'meteoriteName': 'Toluca',
+      'images': ['Toluca.png', 'assets/images/Other.png', '  ', 7],
+    });
+    expect(m.images, ['assets/images/Toluca.png', 'assets/images/Other.png']);
+  });
 }

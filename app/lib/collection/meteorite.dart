@@ -41,7 +41,8 @@ class Meteorite {
   /// Description by language code ("en", "es").
   final Map<String, String> descriptions;
 
-  /// Asset paths of the meteorite's pictures; the first is the list image.
+  /// Asset paths of the meteorite's pictures ([assetPathFor]); the first is
+  /// the list image.
   final List<String> images;
 
   /// The description in [languageCode], or null if it has no translation
@@ -94,8 +95,20 @@ class Meteorite {
             }
           : const {},
       images: rawImages is List
-          ? rawImages.whereType<String>().toList()
+          ? [
+              for (final image in rawImages.whereType<String>())
+                if (image.trim().isNotEmpty) assetPathFor(image.trim()),
+            ]
           : const [],
     );
   }
+
+  /// Where bundled meteorite pictures live (pubspec.yaml `assets`).
+  static const imageDirectory = 'assets/images/';
+
+  /// The asset path for an `images` entry. Content files name a picture by
+  /// its filename ("Toluca.png"), which is looked up in [imageDirectory]; an
+  /// entry that already has a folder is kept as written.
+  static String assetPathFor(String image) =>
+      image.contains('/') ? image : '$imageDirectory$image';
 }
