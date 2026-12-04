@@ -69,9 +69,11 @@ class _PreferencesApp extends StatelessWidget {
 }
 
 /// Scales all text by the visitor's text size, on top of the device setting.
+/// The device scale is read from the view, so nesting never scales twice.
 Widget applyTextSize(BuildContext context, TextSize size, Widget child) {
   final media = MediaQuery.of(context);
-  final deviceScale = media.textScaler.scale(1);
+  final deviceScale = MediaQueryData.fromView(View.of(context)).textScaler
+      .scale(1);
   return MediaQuery(
     data: media.copyWith(
       textScaler: TextScaler.linear(deviceScale * size.scale),
