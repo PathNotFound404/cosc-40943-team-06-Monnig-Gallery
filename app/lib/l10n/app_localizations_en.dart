@@ -221,9 +221,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meteoritesLabel => 'Meteorites';
 
   @override
-  String get noPhotoAvailable => 'No photo available';
-
-  @override
   String get listen => 'Listen';
 
   @override

@@ -223,9 +223,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get meteoritesLabel => 'Meteoritos';
 
   @override
-  String get noPhotoAvailable => 'No hay foto disponible';
-
-  @override
   String get listen => 'Escuchar';
 
   @override
