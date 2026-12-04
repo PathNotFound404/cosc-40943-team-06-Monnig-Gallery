@@ -181,7 +181,13 @@ class ReadingSession extends ChangeNotifier {
           _failReading(ReadingFailure.engineError, false);
           return;
         case SpeechResult.noVoice:
-          _failReading(ReadingFailure.noVoice, startingNow && i == 0);
+          // A chosen voice that cannot start is "could not start"
+          // (`UC-TTS-play-in-selected-language` 5a1), not 4a's "no voice".
+          final neverStarted = startingNow && i == 0;
+          _failReading(
+            neverStarted ? ReadingFailure.engineError : ReadingFailure.noVoice,
+            neverStarted,
+          );
           return;
         case SpeechResult.engineError:
           _failReading(ReadingFailure.engineError, startingNow && i == 0);

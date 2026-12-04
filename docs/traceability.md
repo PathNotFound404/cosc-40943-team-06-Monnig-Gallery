@@ -119,7 +119,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
+| `UC-TTS-play-in-selected-language` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart`, `speech/listen_button.dart`, `speech/flutter_tts_speech_service.dart` | `app/test/speech/`: `listen_button_test.dart` (main, 3a, 4a, 5a, \*a), `reading_session_test.dart` (main, 3a, 4a, 5a, \*a, POST-2), `voice_chooser_test.dart` (4b, 4c), `flutter_tts_speech_service_test.dart` (3a, 4a, 5a at the plugin). Gap: the manual real-engine run on iOS and Android has not been done (`OI-60`) |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-persist` | ❌ Not started |  | `v0.2.0` |  |  |  |

@@ -172,6 +172,78 @@ void main() {
     expect(speech.chooseVoiceCalls, ['en']);
   });
 
+  testWidgets(
+    'play-in-language main: asks for and reads with the selected language voice',
+    (tester) async {
+      const voice = Voice(name: 'mx', locale: 'es-MX');
+      final speech = FakeSpeechService()
+        ..voiceResults.add(const ChosenVoice(voice));
+      await _pumpButtons(
+        tester,
+        speech,
+        texts: ['Uno.'],
+        language: AppLanguage.spanish,
+      );
+      await tester.tap(find.text('Escuchar'));
+      await tester.pumpAndSettle();
+
+      expect(speech.chooseVoiceCalls, ['es']);
+      expect(speech.spoken.single.text, 'Uno.');
+      expect(speech.spoken.single.voice, voice);
+    },
+  );
+
+  testWidgets(
+    '4a (play-in-language): the message is in Spanish and retry asks again',
+    (tester) async {
+      final speech = FakeSpeechService()
+        ..voiceResults.addAll([const NoVoice(), const NoVoice()]);
+      await _pumpButtons(tester, speech, language: AppLanguage.spanish);
+
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        await tester.tap(find.text('Escuchar'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'No hay una voz disponible para este idioma en este dispositivo.',
+          ),
+          findsOneWidget,
+        );
+        expect(speech.chooseVoiceCalls, List.filled(attempt, 'es'));
+        expect(speech.spoken, isEmpty);
+      }
+    },
+  );
+
+  testWidgets(
+    '*a (play-in-language): after a language change, the next reading chooses '
+    'a voice for the new language',
+    (tester) async {
+      final speech = FakeSpeechService()..holdOpen = true;
+      await _pumpButtons(tester, speech);
+      await _listen(tester);
+      final context = tester.element(find.byType(ListenButton));
+      final preferences = context.read<Preferences>();
+
+      // Another screen covers this one, as Settings does, and changes the
+      // language there.
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+      await tester.pumpAndSettle();
+      expect(speech.stopCount, greaterThan(0));
+      await preferences.update(
+        preferences.current.copyWith(language: AppLanguage.spanish),
+      );
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+
+      expect(speech.spoken.length, 1, reason: 'reading is not restarted');
+      await _listen(tester);
+      expect(speech.chooseVoiceCalls, ['en', 'es']);
+      expect(speech.spoken.last.voice.languageCode, 'es');
+    },
+  );
+
   testWidgets('5a: engine fails to start: message, no controls, Listen again', (
     tester,
   ) async {
@@ -188,6 +260,24 @@ void main() {
     expect(speech.chooseVoiceCalls.length, 2);
     expect(find.text('Replay'), findsOneWidget);
   });
+
+  testWidgets(
+    '5a (play-in-language): a vanished voice: "could not start", retry at 2',
+    (tester) async {
+      final speech = FakeSpeechService()
+        ..speakResults.add(SpeechResult.noVoice);
+      await _pumpButtons(tester, speech);
+      await _listen(tester);
+
+      expect(find.text('Reading could not start.'), findsOneWidget);
+      expect(find.textContaining('voice for this language'), findsNothing);
+      expect(find.text('Replay'), findsNothing);
+
+      await _listen(tester);
+      expect(speech.chooseVoiceCalls, ['en', 'en']);
+      expect(find.text('Reading could not start.'), findsNothing);
+    },
+  );
 
   testWidgets('*d: Listen has a semantics label in both languages', (
     tester,
