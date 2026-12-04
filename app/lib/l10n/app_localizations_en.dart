@@ -44,7 +44,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get settingsSaved => 'Settings saved';
+  String get settingsSaved => 'Settings Applied';
+
+  @override
+  String get settingsSaveFailed =>
+      'Your changes could not be saved. They will be lost when the app closes.';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardMessage => 'Your changes have not been saved.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
 
   @override
   String get surveyLanguageTitle => 'Choose your language';

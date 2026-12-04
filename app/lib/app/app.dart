@@ -5,6 +5,7 @@ import '../collection/meteorite_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../preferences/preferences.dart';
 import '../preferences/screens/setup_survey_screen.dart';
+import '../preferences/settings_draft.dart';
 import '../speech/speech_service.dart';
 import '../tour/gallery_repository.dart';
 import 'home_shell.dart';
@@ -62,7 +63,10 @@ class _PreferencesApp extends StatelessWidget {
       builder: (context, child) =>
           applyTextSize(context, prefs.textSize, child!),
       home: prefs.setupSurveyCompleted
-          ? const HomeShell()
+          ? ChangeNotifierProvider(
+              create: (context) => SettingsDraft(context.read<Preferences>()),
+              child: const HomeShell(),
+            )
           : const SetupSurveyScreen(mode: SurveyMode.firstLaunch),
     );
   }
