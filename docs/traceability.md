@@ -116,7 +116,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
-| `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
+| `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
 | `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-play-in-selected-language` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
