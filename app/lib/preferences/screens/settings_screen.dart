@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Choices<AppLanguage>(
+                _Dropdown<AppLanguage>(
                   label: l10n.language,
                   selected: values.language,
                   options: AppLanguage.values,
@@ -52,7 +52,7 @@ class SettingsScreen extends StatelessWidget {
                   flag: l10n.languageFlag,
                   onChanged: (v) => draft.change(values.copyWith(language: v)),
                 ),
-                _Choices<TextSize>(
+                _Dropdown<TextSize>(
                   label: l10n.textSize,
                   selected: values.textSize,
                   options: TextSize.values,
@@ -67,9 +67,10 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => draft.change(values.copyWith(colorMode: v)),
                 ),
                 const Divider(),
+                // Mocks: they move, but nothing reads or saves their value.
+                const _MockVoiceSpeed(),
+                const _MockCaptions(),
                 // Blank placeholders: their own use cases will build them.
-                ListTile(title: Text(l10n.voiceSpeed)),
-                ListTile(title: Text(l10n.captions)),
                 ListTile(title: Text(l10n.retakeSurvey)),
                 ListTile(title: Text(l10n.resetPreferences)),
               ],
@@ -96,14 +97,12 @@ class _Choices<T> extends StatelessWidget {
     required this.options,
     required this.name,
     required this.onChanged,
-    this.flag,
   });
 
   final String label;
   final T selected;
   final List<T> options;
   final String Function(T) name;
-  final String Function(T)? flag;
   final ValueChanged<T> onChanged;
 
   @override
@@ -129,16 +128,142 @@ class _Choices<T> extends StatelessWidget {
               ),
             ),
             for (final option in options)
-              RadioListTile<T>(
-                value: option,
-                title: Text(name(option)),
-                secondary: flag == null
-                    ? null
-                    : ExcludeSemantics(child: Text(flag!(option))),
-              ),
+              RadioListTile<T>(value: option, title: Text(name(option))),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One preference as a titled dropdown.
+class _Dropdown<T> extends StatelessWidget {
+  const _Dropdown({
+    required this.label,
+    required this.selected,
+    required this.options,
+    required this.name,
+    required this.onChanged,
+    this.flag,
+  });
+
+  final String label;
+  final T selected;
+  final List<T> options;
+  final String Function(T) name;
+  final String Function(T)? flag;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // The menu opens outside the preview, so each item carries the previewed
+    // text size with it.
+    final media = MediaQuery.of(context);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: '$label, ${name(selected)}',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ExcludeSemantics(
+              child: Text(label, style: theme.textTheme.titleMedium),
+            ),
+            DropdownButton<T>(
+              value: selected,
+              isExpanded: true,
+              // Rows grow with the text instead of clipping it.
+              itemHeight: null,
+              dropdownColor: theme.colorScheme.surfaceContainer,
+              style: theme.textTheme.bodyLarge,
+              onChanged: (v) => v == null ? null : onChanged(v),
+              items: [
+                for (final option in options)
+                  DropdownMenuItem<T>(
+                    value: option,
+                    child: MediaQuery(
+                      data: media,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          children: [
+                            if (flag != null) ...[
+                              ExcludeSemantics(child: Text(flag!(option))),
+                              const SizedBox(width: 12),
+                            ],
+                            Flexible(child: Text(name(option))),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A stand-in for `UC-TTS-voice-speed`. Its value is neither saved nor used.
+class _MockVoiceSpeed extends StatefulWidget {
+  const _MockVoiceSpeed();
+
+  @override
+  State<_MockVoiceSpeed> createState() => _MockVoiceSpeedState();
+}
+
+class _MockVoiceSpeedState extends State<_MockVoiceSpeed> {
+  double _speed = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).voiceSpeed;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            '$label: ${_speed}x',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Slider(
+          value: _speed,
+          min: 0.75,
+          max: 1.5,
+          divisions: 3,
+          label: '${_speed}x',
+          semanticFormatterCallback: (v) => '$label, ${v}x',
+          onChanged: (v) => setState(() => _speed = v),
+        ),
+      ],
+    );
+  }
+}
+
+/// A stand-in for the captions toggle. Its value is neither saved nor used.
+class _MockCaptions extends StatefulWidget {
+  const _MockCaptions();
+
+  @override
+  State<_MockCaptions> createState() => _MockCaptionsState();
+}
+
+class _MockCaptionsState extends State<_MockCaptions> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      title: Text(AppLocalizations.of(context).captions),
+      value: _on,
+      onChanged: (v) => setState(() => _on = v),
     );
   }
 }

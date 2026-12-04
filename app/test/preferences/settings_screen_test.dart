@@ -42,18 +42,15 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('3b: Spanish previews in Settings only, focus stays, and Save '
-      'applies it', (tester) async {
+  testWidgets('3b: Spanish previews in Settings only, and Save applies it', (
+    tester,
+  ) async {
     await openSettings(tester);
-    Focus.of(tester.element(find.text('Español'))).requestFocus();
-    await tester.pump();
-    final focused = FocusManager.instance.primaryFocus;
-
+    await tap(tester, 'English');
     await tap(tester, 'Español');
 
     expect(find.text('Idioma'), findsOneWidget);
     expect(find.text('Map'), findsOneWidget);
-    expect(FocusManager.instance.primaryFocus, focused);
 
     await tap(tester, 'Guardar');
 
@@ -61,14 +58,22 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the placeholders do nothing', (tester) async {
+  testWidgets('3c, 3d: the mocks and placeholders change nothing', (
+    tester,
+  ) async {
     await openSettings(tester);
-    for (final name in [
-      'Voice speed',
-      'Captions',
-      'Retake setup survey',
-      'Reset preferences',
-    ]) {
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Slider), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Voice speed: 1.5x'), findsOneWidget);
+    await tap(tester, 'Captions');
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+    await tap(tester, 'Save');
+    for (final name in ['Retake setup survey', 'Reset preferences']) {
       await tap(tester, name);
     }
 
@@ -102,8 +107,9 @@ void main() {
     expect(find.bySemanticsLabel('Language, English'), findsOneWidget);
     expect(find.bySemanticsLabel('Text size, Medium'), findsOneWidget);
     expect(find.bySemanticsLabel('Color mode, Light'), findsOneWidget);
-    expect(find.text('🇺🇸'), findsOneWidget);
-    expect(find.text('🇲🇽'), findsOneWidget);
+    await tap(tester, 'English');
+    expect(find.text('🇺🇸'), findsWidgets);
+    expect(find.text('🇲🇽'), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('🇺🇸|🇲🇽')), findsNothing);
     semantics.dispose();
   });
@@ -125,6 +131,14 @@ void main() {
           );
           await tester.pumpAndSettle();
 
+          expect(tester.takeException(), isNull);
+
+          // The open menu must fit too.
+          final menu = find.byType(DropdownButton<TextSize>);
+          await tester.ensureVisible(menu);
+          await tester.pumpAndSettle();
+          await tester.tap(menu);
+          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         },
       );

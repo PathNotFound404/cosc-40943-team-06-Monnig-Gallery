@@ -155,7 +155,7 @@ No change to the domain model ([specification](../requirements/software-requirem
 
 Decisions for this use case (2026-12-01):
 
-- Voice speed, captions, retake setup survey, and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold.
+- Voice speed (a slider) and captions (a switch) are mocks that move but are neither saved nor used. Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold.
 - A successful save shows "Settings Applied".
 - After a failed save the visitor can leave Settings without a prompt.
 
@@ -220,7 +220,7 @@ The success message is shown only after a successful write, in the newly saved l
 
 **The preview is a local override.** Only the Settings title and body redraw; the tab bar changes at Save. Rejected: applying to the whole app and reverting on discard, which breaks step 4.
 
-**Controls are inline radio lists,** as in the survey. Rejected: dropdowns, whose menu opens outside the preview in the old theme and size; and segmented buttons, which cut off text at large sizes (`USE-text-scaling`).
+**Language and text size are dropdowns; color mode is a radio list.** Radio lists for all three took too much space. The dropdown menu opens outside the preview, so its items are given the previewed text size and color. Rejected: segmented buttons, which cut off text at large sizes (`USE-text-scaling`).
 
 **The draft lives in a notifier.** Rejected: widget state, which the shell cannot ask before switching tabs.
 
@@ -238,7 +238,7 @@ The success message is shown only after a successful write, in the newly saved l
 | 2a | unit | A bad field takes its default; nothing is written |
 | 3a | widget | Selecting the current value leaves the draft clean |
 | 3b | widget | Spanish previews in Settings while other tabs stay English; focus stays on the language control; after Save the interface is Spanish |
-| 3c | widget | The voice speed and captions placeholders change nothing (behavior deferred) |
+| 3c | widget | The voice speed and captions mocks change nothing (behavior deferred) |
 | 3d | widget | The retake and reset placeholders do nothing (behavior deferred). Once [reset](#uc-pref-reset-preferences) is built, its tests replace the reset half |
 | 6a | widget | No write and no message |
 | 7a | widget | Values applied; failure message and no success message; old record intact; leaving does not prompt |
@@ -257,7 +257,7 @@ The success message is shown only after a successful write, in the newly saved l
 - The use case lists three text sizes (minutes 2026-11-09). The specification (`USE-text-scaling`, data model), the code, and this design use four.
 - `FR-PREF-apply-everywhere`, the specification's data model, and the architecture-of-record section 5.2 still mention font style, which is not offered. The data model's use case step numbers are also out of date.
 - The use case assumes a Home screen. The app has a tab bar. `FR-PREF-settings-reachable` (one tap from every main screen) matches the app; the use case's note that it should be reworded does not.
-- The use case describes working voice speed, captions, retake, and reset controls. They are placeholders here, so 3c and 3d are not yet met. The reset half of 3d is designed under [reset](#uc-pref-reset-preferences).
+- The use case describes working voice speed, captions, retake, and reset controls. They are mocks or placeholders here, so 3c and 3d are not yet met. The reset half of 3d is designed under [reset](#uc-pref-reset-preferences).
 - POST-1 of the use case does not hold after 7a: the values in effect differ from the values on the device.
 
 ---
