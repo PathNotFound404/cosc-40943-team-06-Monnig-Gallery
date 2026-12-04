@@ -121,7 +121,7 @@ class BundledMeteoriteRepository with ListMeteoriteQueries {
       return _fail('$assetPath has no readable record');
     }
     meteorites.sort(Meteorite.compareForList);
-    return List.unmodifiable(meteorites);
+    return List<Meteorite>.unmodifiable(meteorites);
   }
 
   Never _fail(String cause) {
@@ -134,8 +134,8 @@ class BundledMeteoriteRepository with ListMeteoriteQueries {
 /// tests. Sorted like the real repository.
 class FakeMeteoriteRepository with ListMeteoriteQueries {
   FakeMeteoriteRepository([List<Meteorite>? meteorites])
-    : _meteorites = List.unmodifiable(
-        [...(meteorites ?? sampleMeteorites)]..sort(Meteorite.compareForList),
+    : _meteorites = List<Meteorite>.unmodifiable(
+        <Meteorite>[...(meteorites ?? sampleMeteorites)]..sort(Meteorite.compareForList),
       );
 
   final List<Meteorite> _meteorites;

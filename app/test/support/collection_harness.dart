@@ -19,8 +19,8 @@ import 'package:monnig_gallery/tour/gallery_repository.dart';
 /// - [getAllCalls]: how many times a screen asked for the list.
 class ControllableMeteoriteRepository with ListMeteoriteQueries {
   ControllableMeteoriteRepository(List<Meteorite> meteorites)
-    : _meteorites = List.unmodifiable(
-        [...meteorites]..sort(Meteorite.compareForList),
+    : _meteorites = List<Meteorite>.unmodifiable(
+        <Meteorite>[...meteorites]..sort(Meteorite.compareForList),
       );
 
   final List<Meteorite> _meteorites;
