@@ -380,6 +380,30 @@ abstract class AppLocalizations {
   /// **'[NOT INDICATED]'**
   String get notIndicated;
 
+  /// No description provided for @meteoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The meteorites could not be loaded.'**
+  String get meteoritesLoadFailed;
+
+  /// No description provided for @noMeteorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No meteorites to show.'**
+  String get noMeteorites;
+
+  /// No description provided for @contentLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This content could not be loaded.'**
+  String get contentLoadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
   /// No description provided for @fieldMonnigNumber.
   ///
   /// In en, this message translates to:

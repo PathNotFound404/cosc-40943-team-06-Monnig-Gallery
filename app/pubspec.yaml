@@ -68,6 +68,8 @@ flutter:
   # `dart run tool/build_content.dart`; don't edit by hand.
   assets:
     - assets/content/
+    # Meteorite pictures; content files name them by filename only.
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
