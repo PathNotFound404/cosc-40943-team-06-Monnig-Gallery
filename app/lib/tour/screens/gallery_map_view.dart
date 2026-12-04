@@ -284,7 +284,10 @@ class _MapLabel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final box = constraints.biggest;
-        final fontSize = fitLabelFontSize(text, style, box);
+        // Measured in the style the label is drawn in: the screen's font and
+        // letter spacing, which Text adds to [style].
+        final drawn = DefaultTextStyle.of(context).style.merge(style);
+        final fontSize = fitLabelFontSize(text, drawn, box);
         return Align(
           alignment: alignment,
           child: Text(
@@ -295,7 +298,7 @@ class _MapLabel extends StatelessWidget {
               _ => TextAlign.center,
             },
             textScaler: TextScaler.noScaling,
-            style: style.copyWith(fontSize: fontSize),
+            style: drawn.copyWith(fontSize: fontSize),
           ),
         );
       },
