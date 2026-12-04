@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
+import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
@@ -204,17 +205,28 @@ void main() {
               name: 'History',
               order: 2,
               displays: [
-                Display(
-                  number: 4,
-                  meteorites: [DisplayedMeteorite(monnigNumber: 'M8')],
-                ),
+                // Toluca is placed here by its record (below).
+                Display(number: 4),
               ],
             ),
           ],
         ),
       ],
     );
-    await tester.pumpWidget(_Session().tour(gallery: gallery));
+    await tester.pumpWidget(
+      _Session().tour(
+        gallery: gallery,
+        meteorites: FakeMeteoriteRepository(const [
+          Meteorite(
+            monnigNumber: 'M8',
+            meteoriteName: 'Toluca',
+            onDisplay: true,
+            section: 'b',
+            displayNumber: 4,
+          ),
+        ]),
+      ),
+    );
     await tester.pumpAndSettle();
     await _tapControl(tester, 'Next');
     await _tapControl(tester, 'Display 4');
@@ -368,10 +380,8 @@ void main() {
               name: 'Asteroids',
               order: 1,
               displays: [
-                Display(
-                  number: 2,
-                  meteorites: [DisplayedMeteorite(monnigNumber: 'M8')],
-                ),
+                // A numbered display looks its meteorites up.
+                Display(number: 2),
               ],
             ),
             Section(id: 'b', name: 'History', order: 2),
