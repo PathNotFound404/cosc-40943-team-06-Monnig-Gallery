@@ -54,14 +54,16 @@
   "model3dTitle": "3D Model",
   "noResults": "No meteorites found",
   "notIndicated": "[NOT INDICATED]",
+  "meteoritesLoadFailed": "The meteorites could not be loaded.",
+  "noMeteorites": "No meteorites to show.",
+  "contentLoadFailed": "This content could not be loaded.",
+  "tryAgain": "Try again",
   "fieldMonnigNumber": "Monnig #",
   "fieldClass": "Class",
   "fieldGroup": "Group",
   "fieldLocation": "Location found",
   "fieldDateFound": "Date found",
 
-  "contentLoadFailed": "This information could not be loaded.",
-  "tryAgain": "Try again",
   "loading": "Loading",
   "notTranslated": "Not translated",
   "galleryMapLoadFailed": "The gallery map could not be loaded.",
@@ -100,5 +102,10 @@
   "listen": "Listen",
   "pause": "Pause",
   "resume": "Resume",
-  "replay": "Replay"
+  "replay": "Replay",
+  "listenReading": "Reading aloud…",
+  "listenNotTranslated": "This description is not available in the selected language, so it cannot be read aloud.",
+  "listenNoVoice": "A voice for this language is not available on this device.",
+  "listenCouldNotStart": "Reading could not start.",
+  "listenReadingFailed": "Reading could not continue."
 }

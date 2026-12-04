@@ -3,73 +3,101 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../preferences/preferences.dart';
+import 'playback_controls.dart';
+import 'reading_session.dart';
 import 'speech_service.dart';
 
 /// The Listen control on meteorite and exhibit screens
 /// (`UC-TTS-listen-to-content`). Once reading starts it becomes the playback
-/// controls (`UC-TTS-control-playback`). Skip by paragraph is not built yet.
+/// controls (`UC-TTS-control-playback`).
 ///
-/// Reading stops when this button leaves the screen (`FR-TTS-stop-on-leave`).
+/// It owns this screen's [ReadingSession], so a reading on one screen never
+/// shows on another. Reading stops when the screen is left
+/// (`FR-TTS-stop-on-leave`): popped, covered by another screen, or hidden by
+/// switching tab.
 class ListenButton extends StatefulWidget {
   const ListenButton({super.key, required this.text});
 
-  /// The text to read, already in the selected language.
-  final String text;
+  /// The description in the selected language, or null if it has no
+  /// translation (2a).
+  final String? text;
 
   @override
   State<ListenButton> createState() => _ListenButtonState();
 }
 
-class _ListenButtonState extends State<ListenButton> {
-  late SpeechService _speech;
+class _ListenButtonState extends State<ListenButton>
+    with AutomaticKeepAliveClientMixin {
+  late final ReadingSession _session;
+
+  /// Scrolling the button out of a lazy list is not leaving the screen, so
+  /// the list must not dispose it and cut the reading off.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _speech = context.read<SpeechService>();
-  }
-
-  @override
-  void dispose() {
-    _speech.stop();
-    super.dispose();
-  }
-
-  void _start() {
-    final prefs = context.read<Preferences>().current;
-    _speech.speak(
-      widget.text,
-      languageCode: prefs.language.code,
-      speed: prefs.voiceSpeed,
+  void initState() {
+    super.initState();
+    _session = ReadingSession(
+      context.read<SpeechService>(),
+      preferences: () => context.read<Preferences>().current,
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final state = context.watch<SpeechService>().state;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A screen pushed over this one makes its route not current, and a tab
+    // that is not showing is reported hidden. Neither disposes this widget.
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    final showing = Visibility.of(context);
+    if (!onTop || !showing) _session.stop();
+  }
 
-    return switch (state) {
-      PlaybackState.idle => FilledButton.icon(
-        onPressed: _start,
-        icon: const Icon(Icons.volume_up),
-        label: Text(l10n.listen),
-      ),
-      PlaybackState.reading => OutlinedButton.icon(
-        onPressed: _speech.pause,
-        icon: const Icon(Icons.pause),
-        label: Text(l10n.pause),
-      ),
-      PlaybackState.paused => FilledButton.icon(
-        onPressed: _speech.resume,
-        icon: const Icon(Icons.play_arrow),
-        label: Text(l10n.resume),
-      ),
-      PlaybackState.finished => OutlinedButton.icon(
-        onPressed: _start,
-        icon: const Icon(Icons.replay),
-        label: Text(l10n.replay),
-      ),
-    };
+  @override
+  void dispose() {
+    _session.stop();
+    _session.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l10n = AppLocalizations.of(context);
+
+    return ListenableBuilder(
+      listenable: _session,
+      builder: (context, _) {
+        if (_session.playbackState != PlaybackState.idle) {
+          return PlaybackControls(session: _session);
+        }
+        final message = switch (_session.failure) {
+          ReadingFailure.notTranslated => l10n.listenNotTranslated,
+          ReadingFailure.noVoice => l10n.listenNoVoice,
+          ReadingFailure.engineError => l10n.listenCouldNotStart,
+          null => null,
+        };
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (message != null)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(message),
+                ),
+              ),
+            FilledButton.icon(
+              onPressed: () => _session.start(widget.text),
+              icon: const Icon(Icons.volume_up),
+              label: Text(l10n.listen),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

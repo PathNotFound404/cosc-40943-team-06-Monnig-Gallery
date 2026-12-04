@@ -41,7 +41,7 @@ Widget tourApp(
       Provider<MeteoriteRepository>.value(
         value: meteorites ?? FakeMeteoriteRepository(),
       ),
-      ChangeNotifierProvider<SpeechService>(create: (_) => FakeSpeechService()),
+      Provider<SpeechService>(create: (_) => FakeSpeechService()),
       // Loaded in the screen's language, as the app's own Preferences are.
       ChangeNotifierProvider<Preferences>(
         lazy: false,

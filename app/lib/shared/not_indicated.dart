@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 /// The shared missing-field formatter (`FR-DATA-missing-field`, architecture
-/// §8.2.1): a value, or "[NOT INDICATED]" in the selected language when the
-/// value is missing or blank.
+/// §8.2.1): a missing or blank value is shown as "[NOT INDICATED]" in the
+/// selected language.
 abstract final class NotIndicated {
-  static String text(BuildContext context, String? value) {
-    final trimmed = value?.trim();
-    return (trimmed == null || trimmed.isEmpty)
-        ? AppLocalizations.of(context).notIndicated
-        : value!;
+  static String format(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) return l10n.notIndicated;
+    return value;
   }
+
+  /// [format], with the strings looked up from [context].
+  static String text(BuildContext context, String? value) =>
+      format(value, AppLocalizations.of(context));
 }
 
 /// Marks text shown in English because it has no translation in the selected

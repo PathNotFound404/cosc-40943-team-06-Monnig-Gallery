@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../shared/not_indicated.dart';
 import '../meteorite.dart';
 import 'meteorite_detail_screen.dart';
@@ -18,7 +19,8 @@ class MeteoriteListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = NotIndicated.text(context, meteorite.meteoriteName);
+    final l10n = AppLocalizations.of(context);
+    final name = NotIndicated.format(meteorite.meteoriteName, l10n);
     void open() => Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => MeteoriteDetailScreen(meteorite: meteorite),

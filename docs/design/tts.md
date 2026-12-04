@@ -39,7 +39,7 @@ classDiagram
         +playbackState
         +pausedAt
         +failure
-        +start(text, language, speed)
+        +start(text)
         +pause()
         +resume()
         +skipForward()
@@ -85,12 +85,12 @@ classDiagram
     ListenButton ..> Meteorite : text from the screen
 ```
 
-- `speech/speech_service.dart` (reused, changed): the interface. It drops the single-string `speak` and the shared `PlaybackState`, and gains `chooseVoice` (returns a typed `VoiceResult`: `chosen(voice)`, `noVoice` or `engineError`), `speakParagraph`, and a typed `SpeechResult` (`completed`, `cancelled`, `noVoice`, `engineError`). `stop()` makes a pending `speakParagraph` complete with `cancelled`. `speakParagraph` takes an `onProgress` callback fed by the engine's word-progress events, so the session knows how far into the paragraph reading is. It keeps `FakeSpeechService`, updated to the new interface, so tests never call the engine (8.2.10). The fake lets a test script each result and fire a completion or progress event by hand.
-- `speech/flutter_tts_speech_service.dart` (new): wraps the plugin. The only file that imports `flutter_tts`. Converts the speed multiplier to the engine rate (clamped to the engine's valid range, `UC-TTS-voice-speed` 6b), lists voices with `getVoices`, and sets the chosen one with `setVoice`.
-- `speech/voice_chooser.dart` (new, pure Dart): from the engine's voice list and a language, returns the voice to use or none (4b, 4c). It ignores voices of other languages, voices marked not installed or needing the network, then prefers the preferred locale (`en-US`, `es-US`), or else the first one returned. No plugin import, so it is unit-tested without an engine.
-- `speech/reading_session.dart` (new): one per screen. Holds `paragraphs`, `chosenVoice`, `currentParagraph` and `playbackState`, and before each paragraph re-chooses the voice if its language is not the selected one (POST-2), splits the text, and moves from paragraph to paragraph. Control playback adds the methods above, `pausedAt` (a character offset in the current paragraph) and `failure` (none, `noVoice` or `engineError`, shown with Replay after `*d`).
-- `speech/listen_button.dart` (reused, changed): creates the session, shows Listen or `PlaybackControls`, and stops it when the screen is left.
-- `speech/playback_controls.dart` (new): Pause and Resume in one place (only one shows), Skip back, Skip forward and Replay, laid out so they wrap rather than overflow at every text size. While reading or paused all show; when finished only Replay shows (11a); after a failure the message and Replay show.
+- `speech/speech_service.dart` (reused, changed): the interface. It drops the single-string `speak` and the shared `PlaybackState`, and gains `chooseVoice` (returns a typed `VoiceResult`: `chosen(voice)`, `noVoice` or `engineError`), `speakParagraph`, and a typed `SpeechResult` (`completed`, `cancelled`, `noVoice`, `engineError`). `stop()` makes a pending `speakParagraph` complete with `cancelled`. `speakParagraph` takes an `onProgress` callback fed by the engine's word-progress events, so the session knows how far into the paragraph reading is. It holds no state and is no longer a `ChangeNotifier`, so the app provides it with a plain `Provider`. It keeps `FakeSpeechService`, updated to the new interface, so tests never call the engine (8.2.10). The fake lets a test script each result and fire a completion or progress event by hand.
+- `speech/flutter_tts_speech_service.dart` (new): wraps the plugin. The only file that imports `flutter_tts`. Converts the speed multiplier to the engine rate (clamped to the engine's valid range, `UC-TTS-voice-speed` 6b), lists voices with `getVoices`, and sets the chosen one with `setVoice`; a voice the engine no longer has is `noVoice`. A paragraph ends on the plugin's completion, cancel or error callbacks; a completion or cancel that arrives before the paragraph has started belongs to an earlier one and is ignored. `stop()` ends the pending paragraph itself. On iOS it sets the `playback` audio category before speaking, so reading is heard with the silent switch on. It drops iOS novelty voices and reads each voice's quality. Android 11+ needs the `TTS_SERVICE` entry in the manifest's `queries`.
+- `speech/voice_chooser.dart` (new, pure Dart): from the engine's voice list and a language, returns the voice to use or none (4b, 4c). It ignores voices of other languages, voices marked not installed or needing the network, then prefers the preferred locale (`en-US`, `es-US`), or else any locale, taking the best quality and, among equals, the first one returned. No plugin import, so it is unit-tested without an engine.
+- `speech/reading_session.dart` (new): one per screen. It is given a reader for the current preferences, and `start` takes only the text. It silences the shared engine only while it is itself starting or reading, so an idle session being stopped or disposed cannot cut off another. Holds `paragraphs`, `chosenVoice`, `currentParagraph` and `playbackState`, and before each paragraph re-chooses the voice if its language is not the selected one (POST-2), splits the text, and moves from paragraph to paragraph. A `cancelled` result for a paragraph it has not itself left ends reading as a failure (`*d`), and any failure drops the chosen voice so Replay chooses again. Control playback adds the methods above, `pausedAt` (a character offset in the current paragraph) and `failure` (none, `noVoice` or `engineError`, shown with Replay after `*d`).
+- `speech/listen_button.dart` (reused, changed): creates the session, shows Listen (with any failure message) or `PlaybackControls`, and stops it when the screen is left: when its route is no longer current (`ModalRoute`), when its tab is hidden (`Visibility.of`, which `IndexedStack` reports) and on `dispose`. It keeps itself alive in a lazy list, so scrolling it out of view does not stop reading.
+- `speech/playback_controls.dart` (new). Built so far for `UC-TTS-listen-to-content`: a "Reading aloud" status while reading, then Replay, with the "reading could not continue" message after a failure. `UC-TTS-control-playback` completes it: Pause and Resume in one place (only one shows), Skip back, Skip forward and Replay, laid out so they wrap rather than overflow at every text size. While reading or paused all show; when finished only Replay shows (11a); after a failure the message and Replay show.
 - `speech/interruption_listener.dart` (new): the only file that imports `audio_session` and observes the app lifecycle. It calls `session.interrupt()`.
 - `collection/meteorite.dart` (reused, `DAT`): `descriptionFor` must tell "no translation" apart from "no description". That change is made when `FR-LANG-content-fallback` is built; this design only needs the distinction to exist.
 - `speech/voice_speed_selector.dart` (new, `UC-TTS-voice-speed`): the radio list of `voiceSpeeds` for Settings. It shows the speed in `draft` as selected and calls `SettingsDraft.change` (PREF) on selection. Labels are formatted for the selected language (`1.25x`, `1,25x`), each option's semantics label includes the speed and whether it is selected, and it wraps rather than overflows at every text size. `preferences/screens/settings_screen.dart` (PREF, changed) replaces its voice-speed placeholder with this widget. The scaffold's dropdown and `'${v}x'` label are removed.
@@ -108,7 +108,8 @@ sequenceDiagram
     participant SS as SpeechService
     participant E as Device speech engine
     V->>LB: Select Listen (step 1)
-    LB->>RS: start(text, language, speed)
+    LB->>RS: start(text)
+    RS->>RS: read language and speed from Preferences
     alt no translation in the selected language (2a)
         RS-->>LB: notTranslated
         LB-->>V: message; Listen stays (2a1, 2a2)
@@ -233,7 +234,7 @@ This area has no network API (architecture 8.2.3). The contract is the Dart inte
 
 | Call | Caller | Input | Success | Failures, by extension |
 |---|---|---|---|---|
-| `ReadingSession.start` | `ListenButton`, only for the screen it is on | the description text in the selected language (or none), language code, speed multiplier | state `reading`, `currentParagraph` = 0 | 2a: `notTranslated`. 3a: `engineError`. 4a: `noVoice`. 5a: `engineError`. 3a is not a failure: the whole text is one paragraph. |
+| `ReadingSession.start` | `ListenButton`, only for the screen it is on | the description text in the selected language (or none); language and speed are read from Preferences | state `reading`, `currentParagraph` = 0 | 2a: `notTranslated`. 3a: `engineError`. 4a: `noVoice`. 5a: `engineError`. 3a is not a failure: the whole text is one paragraph. |
 | `SpeechService.chooseVoice` | `ReadingSession`, at the start of each reading | language code | `chosen(voice)`: a voice whose language is the selected one | play-in-language 3a: `engineError`. 4a: `noVoice` (no usable voice for the language) |
 | `SpeechService.speakParagraph` | `ReadingSession` | paragraph text, chosen voice, speed multiplier | completes when that paragraph has been read | `noVoice` or `engineError` as a `SpeechResult`; the first paragraph failing is 5a, shown as "could not start" |
 | `SpeechService.stop` | `ReadingSession`, on leaving the screen (`*a`), and on pause, skip and replay | none | reading stops; a pending `speakParagraph` completes with `cancelled` | None |
@@ -256,7 +257,7 @@ The session's fields match the use case's Associated Information (`paragraphs`, 
 
 **Reading state lives in a per-screen `ReadingSession`, not in the shared `SpeechService`.** Rejected: keeping `playbackState` in the service, which is how the scaffold started. One service instance serves every screen, so a second screen would show the first screen's "Reading" state and break "one reader at a time". The service stays a thin engine wrapper.
 
-**Leaving the screen is detected by the screen being covered or hidden, not by `dispose`.** Rejected: calling `stop` only from `dispose` (the scaffold's approach). Opening Settings or another meteorite pushes a screen over this one, and each bottom tab keeps its screen alive in an `IndexedStack`, so `dispose` does not run for those (`*a`). The build must observe route changes and tab switches (`RouteObserver` or equivalent).
+**Leaving the screen is detected by the screen being covered or hidden, not by `dispose`.** Rejected: calling `stop` only from `dispose` (the scaffold's approach). Opening Settings or another meteorite pushes a screen over this one, and each bottom tab keeps its screen alive in an `IndexedStack`, so `dispose` does not run for those (`*a`). The build watches the route's `isCurrent` and the tab's `Visibility.of`, which need no observer registered on each tab's Navigator. `TickerMode` was not enough: `IndexedStack` does not turn it off for hidden tabs.
 
 **"No voice" is decided from the engine's voice list, not from `isLanguageAvailable` alone.** `chooseVoice` is `noVoice` when no listed voice is usable for the language, and `engineError` when the list cannot be fetched. A failure to start after that is `engineError` (5a). Rejected: trusting `isLanguageAvailable` alone. A spike on an Android emulator (API 37, Google TTS) showed it returned true for languages whose voices were marked not installed or network-only, so a "voice" can exist on paper and still fail to start.
 
@@ -273,6 +274,8 @@ The session's fields match the use case's Associated Information (`paragraphs`, 
 **The voice is chosen by installed state and locale, not by the engine's default.** `flutter_tts` reports no default voice, so the rule in `UC-TTS-play-in-selected-language` 4b was edited: skip voices not installed or needing the network, prefer the US locale, else take the first returned (4c accepts any regional variant). Rejected: "the engine's default", which the plugin cannot provide. It also closes `OI-60` pending a device check.
 
 **The chosen voice lives in `ReadingSession`, and `chooseVoice` runs at every start.** Rejected: holding the voice in the shared `SpeechService`, or caching it, because one service serves every screen and the use case says the voice is not kept after leaving the screen (POST-3). It would also hide a voice the visitor has just installed.
+
+**Listen plays with the iOS silent switch on.** The visitor asked for sound by selecting Listen, so the service uses the `playback` audio category; the volume is still left alone (`*c`). Rejected: the default category, which follows the switch and would leave Listen silent with no message. It is likely to interrupt other audio, which needs a device run.
 
 **Voice speed is an inline radio list, not a slider or dropdown.** Rejected: a slider with four stops, which announces a percentage to the screen reader unless its semantics are overridden; and the scaffold's dropdown, which hides the four options that step 2 says are shown. The Preferences design chose radio lists for the same reasons.
 
@@ -357,6 +360,8 @@ All widget or unit tests, run with `FakeSpeechService`; the real engine is cover
 
 ## Open questions & risks
 
+- **Controls appear before the engine confirms it started.** The session is `reading` once a voice is chosen, so on a start failure (5a) the status can show briefly before Listen returns with the message. Avoiding it needs a "started" signal on `SpeechService`.
+- **An engine that never answers.** There is no start timeout: if the engine sends neither a start nor an error, the status stays until the visitor leaves the screen. Needs a device run.
 - **Voice list fields and locale preference (`OI-60`).** `getVoices` returns different fields on iOS and Android (Android has an installed flag and a network flag), and the US-locale preference is a guess. Both need a device run. If neither platform marks an uninstalled voice, 4a can only be seen by a failed start (5a).
 - **Paragraph breaks (`OI-21`, `OI-56`).** The rule used here, one or more blank lines, is a guess about the data. If real descriptions use another separator, the splitter changes, and nothing else does.
 - **`OI-52`.** Until it is decided, English fallback text is not read (2a). The spike showed it only sounds right if the app switches to an English voice for that text; if the team decides to read it, 2a, the session and each text's language tag change.

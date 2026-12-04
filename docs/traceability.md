@@ -108,7 +108,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 
 | Use case or FR | Build | Verify | Release | Design | Code | Tests |
 |---|---|---|---|---|---|---|
-| `UC-DAT-browse-database` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md#uc-dat-browse-database-browsing-the-meteorite-list) |  |  |
+| `UC-DAT-browse-database` | ✅ Built | 🟡 Partial | `v0.1.0` | [design/dat.md](design/dat.md#uc-dat-browse-database-browsing-the-meteorite-list) | `app/lib/collection/screens/database_screen.dart`, `meteorite_list_item.dart`, `meteorite_repository.dart` (`BundledMeteoriteRepository`), `meteorite.dart` (`compareForList`), `app/lib/shared/` | `app/test/collection/database_screen_test.dart` (main, 3a, 3b, 5–6/6b, 8a, \*a, \*b, header in every state), `meteorite_list_item_test.dart` (3c1, 4a, accessibility), `bundled_meteorite_repository_test.dart` (sort order, 3a, 3b, 3c, full collection). Gap: the Import row is not built (design's import not built), and the suite has not yet been run in CI |
 | `FR-DATA-load-failure` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-DATA-missing-field` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |
@@ -117,17 +117,17 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-PREF-customize-visual-preferences` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
-| `UC-TTS-listen-to-content` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `UC-TTS-play-in-selected-language` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-persist` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-TTS-read-description` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
-| `FR-TTS-stop-on-leave` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `FR-TTS-read-description` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`. Gaps: the visitor can stop only by leaving the screen until Pause (`UC-TTS-control-playback`); no real-engine run |
+| `FR-TTS-stop-on-leave` | ✅ Built | ✅ Verified | `v0.2.0` | `design/tts.md` | `speech/listen_button.dart` | `test/speech/listen_button_test.dart`: Back, pushed screen, tab switch, after finish |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
 | `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |
 | `UC-TOUR-view-gallery-map` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tour.md` | `app/lib/tour/screens/gallery_map_screen.dart`, `gallery_map_view.dart`, `room_screen.dart`; `app/lib/tour/gallery.dart`, `gallery_repository.dart`; `app/lib/shared/` | `app/test/tour/gallery_map_screen_test.dart` (main, 3a, 3b, 3c, 5b, 6a, 6b, 6d, 8a, *a, language, text size), `gallery_map_view_test.dart` (main, 3b, 4a labels and text size, 5a, 5b, dark mode), `gallery_repository_test.dart` (3a, 3b, bad data), `bundled_content_test.dart` (bundled content). Not run: the manual tap-size, dark-mode and VoiceOver/TalkBack passes. 2a and 6c cannot happen in 1.0 |
