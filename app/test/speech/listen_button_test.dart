@@ -249,6 +249,269 @@ void main() {
     }
   });
 
+  group('UC-TTS-control-playback', () {
+    const three = 'First paragraph.\n\nSecond paragraph.\n\nThird.';
+
+    Future<FakeSpeechService> startReading(
+      WidgetTester tester, {
+      AppLanguage language = AppLanguage.english,
+      double speed = 1,
+    }) async {
+      final speech = FakeSpeechService()..holdOpen = true;
+      await _pumpButtons(
+        tester,
+        speech,
+        texts: [three],
+        language: language,
+        speed: speed,
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      return speech;
+    }
+
+    Future<void> select(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    void expectOnlyReplay() {
+      expect(find.text('Replay'), findsOneWidget);
+      for (final label in ['Pause', 'Resume', 'Skip back', 'Skip forward']) {
+        expect(find.text(label), findsNothing);
+      }
+    }
+
+    testWidgets('1 to 4: Pause shows Resume, Resume reads the rest', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      expect(find.text('Resume'), findsNothing);
+      speech.progress(6);
+
+      await select(tester, 'Pause');
+      expect(speech.stopCount, 1);
+      expect(find.text('Resume'), findsOneWidget);
+      expect(find.text('Pause'), findsNothing);
+      expect(find.text('Reading aloud…'), findsNothing);
+
+      await select(tester, 'Resume');
+      expect(speech.spoken.last.text, 'paragraph.');
+      expect(find.text('Pause'), findsOneWidget);
+      expect(find.text('Resume'), findsNothing);
+    });
+
+    testWidgets('5 to 8: the skips read a paragraph from its beginning', (
+      tester,
+    ) async {
+      final speech = await startReading(tester, speed: 1.25);
+
+      await select(tester, 'Skip forward');
+      expect(speech.spoken.last.text, 'Second paragraph.');
+      expect(speech.spoken.last.speed, 1.25);
+      expect(speech.spoken.last.voice.languageCode, 'en');
+
+      speech.progress(7);
+      await select(tester, 'Skip back');
+      expect(speech.spoken.last.text, 'First paragraph.');
+      expect(find.text('Pause'), findsOneWidget);
+    });
+
+    testWidgets('9 to 11, 11a: Replay, read to the end, only Replay', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      await select(tester, 'Skip forward');
+      await select(tester, 'Replay');
+      expect(speech.spoken.last.text, 'First paragraph.');
+
+      for (var i = 0; i < 3; i++) {
+        speech.complete();
+        await tester.pumpAndSettle();
+      }
+      expect(speech.spoken.last.text, 'Third.');
+      expectOnlyReplay();
+    });
+
+    testWidgets('5a: a skip while paused speaks nothing, Resume stays', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      await select(tester, 'Pause');
+      await select(tester, 'Skip forward');
+
+      expect(speech.spoken.length, 1);
+      expect(find.text('Resume'), findsOneWidget);
+      await select(tester, 'Resume');
+      expect(speech.spoken.last.text, 'Second paragraph.');
+    });
+
+    testWidgets('5b: Skip forward on the last paragraph while paused', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      await select(tester, 'Pause');
+      for (var i = 0; i < 3; i++) {
+        await select(tester, 'Skip forward');
+      }
+      expectOnlyReplay();
+
+      await select(tester, 'Replay');
+      expect(speech.spoken.last.text, 'First paragraph.');
+    });
+
+    testWidgets('6a: Skip forward on the last paragraph while reading', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      for (var i = 0; i < 3; i++) {
+        await select(tester, 'Skip forward');
+      }
+      expect(speech.spoken.length, 3);
+      expectOnlyReplay();
+      expect(find.text('Reading could not continue.'), findsNothing);
+    });
+
+    testWidgets('8a: Skip back on the first paragraph restarts it', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      speech.progress(6);
+      await select(tester, 'Skip back');
+      expect(speech.spoken.map((s) => s.text), [
+        'First paragraph.',
+        'First paragraph.',
+      ]);
+    });
+
+    testWidgets('9a: Replay works from paused and from finished', (
+      tester,
+    ) async {
+      final speech = await startReading(tester);
+      await select(tester, 'Skip forward');
+      await select(tester, 'Pause');
+      await select(tester, 'Replay');
+      expect(speech.spoken.last.text, 'First paragraph.');
+      expect(find.text('Pause'), findsOneWidget);
+
+      for (var i = 0; i < 3; i++) {
+        speech.complete();
+        await tester.pumpAndSettle();
+      }
+      await select(tester, 'Replay');
+      expect(speech.spoken.last.text, 'First paragraph.');
+      expect(find.text('Pause'), findsOneWidget);
+    });
+
+    for (final (name, arrange)
+        in <(String, Future<void> Function(WidgetTester, FakeSpeechService))>[
+          (
+            'Resume',
+            (tester, speech) async {
+              await select(tester, 'Pause');
+              speech.speakResults.add(SpeechResult.engineError);
+              await select(tester, 'Resume');
+            },
+          ),
+          (
+            'a skip',
+            (tester, speech) async {
+              speech.speakResults.add(SpeechResult.noVoice);
+              await select(tester, 'Skip forward');
+            },
+          ),
+          (
+            'Replay',
+            (tester, speech) async {
+              speech.speakResults.add(SpeechResult.engineError);
+              await select(tester, 'Replay');
+            },
+          ),
+          (
+            'the automatic advance',
+            (tester, speech) async {
+              speech.speakResults.add(SpeechResult.engineError);
+              speech.complete();
+              await tester.pumpAndSettle();
+            },
+          ),
+        ]) {
+      testWidgets('*d: a failure on $name shows the message and Replay', (
+        tester,
+      ) async {
+        final speech = await startReading(tester);
+        await arrange(tester, speech);
+
+        expect(find.text('Reading could not continue.'), findsOneWidget);
+        expectOnlyReplay();
+        expect(
+          speech.spoken.every((s) => s.voice.languageCode == 'en'),
+          isTrue,
+        );
+
+        await select(tester, 'Replay');
+        expect(speech.spoken.last.text, 'First paragraph.');
+        expect(find.text('Reading could not continue.'), findsNothing);
+        expect(find.text('Pause'), findsOneWidget);
+      });
+    }
+
+    testWidgets(
+      'controls are labeled for the screen reader in both languages',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        for (final (language, labels, resume) in [
+          (
+            AppLanguage.english,
+            ['Pause', 'Skip back', 'Skip forward', 'Replay'],
+            'Resume',
+          ),
+          (
+            AppLanguage.spanish,
+            ['Pausar', 'Retroceder', 'Avanzar', 'Repetir'],
+            'Reanudar',
+          ),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          await startReading(tester, language: language);
+          for (final label in labels) {
+            expect(find.bySemanticsLabel(label), findsOneWidget);
+          }
+          await select(tester, labels.first);
+          expect(find.bySemanticsLabel(resume), findsOneWidget);
+        }
+        handle.dispose();
+      },
+    );
+
+    testWidgets('controls do not overflow at any text size', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Each text size setting, and a large device text scale on top.
+      final scales = [for (final size in TextSize.values) size.scale, 3.0];
+      for (final language in AppLanguage.values) {
+        for (final scale in scales) {
+          final speech = FakeSpeechService()..holdOpen = true;
+          await tester.pumpWidget(const SizedBox());
+          await _pumpButtons(
+            tester,
+            speech,
+            language: language,
+            textScale: scale,
+          );
+          await tester.tap(find.byType(FilledButton));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          await tester.tap(find.byType(FilledButton)); // Pause
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+  });
+
   group('*a: leaving the screen stops reading; returning shows Listen', () {
     late FakeSpeechService speech;
 
@@ -298,6 +561,21 @@ void main() {
 
       await tester.tap(find.text('Database'));
       await tester.pumpAndSettle();
+      await expectFreshAfterReturn(tester);
+    });
+
+    testWidgets('while paused, the controls are gone on return', (
+      tester,
+    ) async {
+      await startReading(tester);
+      await tester.tap(find.text('Pause'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Database'));
+      await tester.pumpAndSettle();
+      expect(find.text('Resume'), findsNothing);
       await expectFreshAfterReturn(tester);
     });
 

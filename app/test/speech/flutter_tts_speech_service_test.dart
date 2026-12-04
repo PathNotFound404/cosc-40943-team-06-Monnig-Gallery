@@ -234,6 +234,8 @@ void main() {
       },
     );
 
+    // UC-TTS-listen-to-content *c and UC-TTS-control-playback *c: Pause is
+    // stop and Resume is speak, so these cover the controls too.
     test('*c: never reads or changes the volume', () async {
       await service.chooseVoice('en');
       final done = service.speakParagraph('A.', voice: voice, speed: 1);

@@ -181,6 +181,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replay => 'Replay';
 
   @override
+  String get skipBack => 'Skip back';
+
+  @override
+  String get skipForward => 'Skip forward';
+
+  @override
   String get listenReading => 'Reading aloud…';
 
   @override
