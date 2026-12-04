@@ -75,6 +75,9 @@ class Meteorite {
               for (final e in rawDescriptions.entries)
                 if (e.value is String) e.key.toString(): e.value as String,
             }
+          // The content file also gives plain text, which is English.
+          : rawDescriptions is String && rawDescriptions.trim().isNotEmpty
+          ? {'en': rawDescriptions.trim()}
           : const {},
       images: rawImages is List
           ? rawImages.whereType<String>().toList()
