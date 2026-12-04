@@ -194,16 +194,13 @@ void main() {
     await tester.pumpWidget(_exhibit(_display, locale: const Locale('es')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Escuchar'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     final speech = _speech(tester);
-    expect(speech.lastText, 'Piedras del espacio.');
-    expect(speech.lastLanguageCode, 'es');
+    expect(speech.spoken.map((p) => p.text), ['Piedras del espacio.']);
+    expect(speech.chooseVoiceCalls, ['es']);
   });
 
-  testWidgets('5a, leaving: Back stops reading', skip: true, (tester) async {
-    // Skipped: today's ListenButton stops reading in dispose, which notifies
-    // SpeechService listeners while the widget tree is locked and throws.
-    // The TTS ListenButton (feat/UC-TTS-listen-to-content) replaces it.
+  testWidgets('5a, leaving: Back stops reading', (tester) async {
     await tester.pumpWidget(
       tourApp(
         Builder(
@@ -224,13 +221,14 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    final speech = _speech(tester)..holdOpen = true;
     await tester.tap(find.text('Listen'));
-    await tester.pump();
-    final speech = _speech(tester);
-    expect(speech.state, PlaybackState.reading);
+    await tester.pumpAndSettle();
+    expect(speech.spoken, isNotEmpty);
+    final stopsBefore = speech.stopCount;
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(speech.state, PlaybackState.idle);
+    expect(speech.stopCount, greaterThan(stopsBefore));
   });
 
   testWidgets(

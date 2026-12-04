@@ -380,6 +380,30 @@ abstract class AppLocalizations {
   /// **'[NOT INDICATED]'**
   String get notIndicated;
 
+  /// No description provided for @meteoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The meteorites could not be loaded.'**
+  String get meteoritesLoadFailed;
+
+  /// No description provided for @noMeteorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No meteorites to show.'**
+  String get noMeteorites;
+
+  /// No description provided for @contentLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This content could not be loaded.'**
+  String get contentLoadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
   /// No description provided for @fieldMonnigNumber.
   ///
   /// In en, this message translates to:
@@ -409,18 +433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date found'**
   String get fieldDateFound;
-
-  /// No description provided for @contentLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This information could not be loaded.'**
-  String get contentLoadFailed;
-
-  /// No description provided for @tryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get tryAgain;
 
   /// No description provided for @loading.
   ///
@@ -535,6 +547,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay'**
   String get replay;
+
+  /// No description provided for @listenReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading aloud…'**
+  String get listenReading;
+
+  /// No description provided for @listenNotTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'This description is not available in the selected language, so it cannot be read aloud.'**
+  String get listenNotTranslated;
+
+  /// No description provided for @listenNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice for this language is not available on this device.'**
+  String get listenNoVoice;
+
+  /// No description provided for @listenCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading could not start.'**
+  String get listenCouldNotStart;
+
+  /// No description provided for @listenReadingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading could not continue.'**
+  String get listenReadingFailed;
 }
 
 class _AppLocalizationsDelegate
