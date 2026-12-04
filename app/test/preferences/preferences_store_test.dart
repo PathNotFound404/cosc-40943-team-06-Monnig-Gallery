@@ -8,10 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeStorage extends Fake implements SharedPreferencesAsync {
   String? record;
   bool failWrites = false;
+  bool failReads = false;
   int writes = 0;
 
   @override
-  Future<String?> getString(String key) async => record;
+  Future<String?> getString(String key) async {
+    if (failReads) throw Exception('cannot read');
+    return record;
+  }
 
   @override
   Future<void> setString(String key, String value) async {
@@ -66,6 +70,36 @@ void main() {
 
     expect((await launch()).current, const VisitorPreferences());
     expect(storage.writes, 0);
+  });
+
+  test('survey 2b: no record, a bad flag and a read error give the defaults '
+      'and write nothing', () async {
+    Future<void> expectFirstLaunch() async {
+      expect((await launch()).current, const VisitorPreferences());
+      expect(storage.writes, 0);
+    }
+
+    await expectFirstLaunch();
+    storage.record = '{"language":"spanish","setupSurveyCompleted":"yes"}';
+    await expectFirstLaunch();
+    storage.record = '{"language":"spanish"}';
+    await expectFirstLaunch();
+    storage.failReads = true;
+    await expectFirstLaunch();
+  });
+
+  test('survey 6a: a failed save leaves no completed survey, and a later '
+      'successful save records it', () async {
+    final preferences = await launch();
+    storage.failWrites = true;
+
+    expect(await preferences.completeSetupSurvey(_chosen), isFalse);
+
+    expect(storage.record, isNull);
+    expect((await launch()).current.setupSurveyCompleted, isFalse);
+    storage.failWrites = false;
+    expect(await preferences.update(preferences.current), isTrue);
+    expect((await launch()).current, _chosen);
   });
 
   test('7a: a failed save applies the values, notifies, reports it, '

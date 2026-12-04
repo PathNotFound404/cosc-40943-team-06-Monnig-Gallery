@@ -69,6 +69,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveyDisplayTitle => 'Choose how the app looks';
 
   @override
+  String get surveySaveFailed =>
+      'Your preferences could not be saved. You may be asked again next time.';
+
+  @override
   String get languageEnglish => 'English';
 
   @override

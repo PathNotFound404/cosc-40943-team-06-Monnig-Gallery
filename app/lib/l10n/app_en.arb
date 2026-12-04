@@ -21,6 +21,7 @@
 
   "surveyLanguageTitle": "Choose your language",
   "surveyDisplayTitle": "Choose how the app looks",
+  "surveySaveFailed": "Your preferences could not be saved. You may be asked again next time.",
   "languageEnglish": "English",
   "languageSpanish": "Español",
   "language": "Language",
