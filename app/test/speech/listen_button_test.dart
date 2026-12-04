@@ -4,6 +4,7 @@ import 'package:monnig_gallery/app/app.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/l10n/app_localizations.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
+import 'package:monnig_gallery/speech/interruption_listener.dart';
 import 'package:monnig_gallery/speech/listen_button.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
@@ -34,6 +35,7 @@ Future<void> _pumpButtons(
   AppLanguage language = AppLanguage.english,
   double speed = 1,
   double textScale = 1,
+  AudioInterruptions? interruptions,
 }) async {
   final preferences = await _preferences(language, speed: speed);
   await tester.pumpWidget(
@@ -41,6 +43,9 @@ Future<void> _pumpButtons(
       providers: [
         ChangeNotifierProvider.value(value: preferences),
         Provider<SpeechService>.value(value: speech),
+        Provider<AudioInterruptions>.value(
+          value: interruptions ?? FakeAudioInterruptions(),
+        ),
       ],
       child: MaterialApp(
         locale: Locale(language.code),
@@ -74,6 +79,7 @@ Future<void> _pumpToluca(WidgetTester tester, FakeSpeechService speech) async {
     MonnigApp(
       preferences: await _preferences(AppLanguage.english),
       speech: speech,
+      interruptions: FakeAudioInterruptions(),
       meteorites: FakeMeteoriteRepository(),
       gallery: FakeGalleryRepository(),
     ),
@@ -509,6 +515,103 @@ void main() {
           expect(tester.takeException(), isNull);
         }
       }
+    });
+  });
+
+  group('UC-TTS-control-playback *b: interruptions', () {
+    late FakeSpeechService speech;
+    late FakeAudioInterruptions audio;
+
+    Future<void> startReading(WidgetTester tester) async {
+      speech = FakeSpeechService()..holdOpen = true;
+      audio = FakeAudioInterruptions();
+      await _pumpButtons(tester, speech, interruptions: audio);
+      await _listen(tester);
+    }
+
+    Future<void> lifecycle(
+      WidgetTester tester,
+      List<AppLifecycleState> states,
+    ) async {
+      for (final state in states) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    const toBackground = [AppLifecycleState.inactive, AppLifecycleState.hidden];
+    const toForeground = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    void expectPaused() {
+      expect(find.text('Resume'), findsOneWidget);
+      expect(find.text('Pause'), findsNothing);
+      expect(speech.stopCount, 1);
+      expect(speech.spoken.length, 1, reason: 'never resumes by itself (*b2)');
+    }
+
+    testWidgets('backgrounding or screen lock pauses, and stays paused', (
+      tester,
+    ) async {
+      await startReading(tester);
+      await lifecycle(tester, [...toBackground, AppLifecycleState.paused]);
+      await lifecycle(tester, [AppLifecycleState.hidden, ...toForeground]);
+      expectPaused();
+
+      await tester.tap(find.text('Resume')); // *b3
+      await tester.pumpAndSettle();
+      expect(speech.spoken.length, 2);
+    });
+
+    testWidgets('a call, other audio or unplugged headphones pause', (
+      tester,
+    ) async {
+      await startReading(tester);
+      audio.interrupt();
+      await tester.pumpAndSettle();
+      expectPaused();
+    });
+
+    testWidgets('inactive alone (notification shade) is not an interruption', (
+      tester,
+    ) async {
+      await startReading(tester);
+      await lifecycle(tester, [AppLifecycleState.inactive]);
+      await lifecycle(tester, [AppLifecycleState.resumed]);
+      expect(find.text('Pause'), findsOneWidget);
+      expect(speech.stopCount, 0);
+    });
+
+    testWidgets('after reading finished, an interruption changes nothing', (
+      tester,
+    ) async {
+      await startReading(tester);
+      speech.complete();
+      await tester.pumpAndSettle();
+      speech.complete();
+      await tester.pumpAndSettle();
+
+      audio.interrupt();
+      await tester.pumpAndSettle();
+      expect(find.text('Replay'), findsOneWidget);
+      expect(find.text('Resume'), findsNothing);
+    });
+
+    testWidgets('the device audio is held only while reading', (tester) async {
+      await startReading(tester);
+      expect(audio.activeCalls, [true]);
+      await tester.tap(find.text('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resume'));
+      await tester.pumpAndSettle();
+      expect(audio.activeCalls, [true, false, true]);
+
+      // Leaving the screen gives it up.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      expect(audio.activeCalls, [true, false, true, false]);
     });
   });
 
