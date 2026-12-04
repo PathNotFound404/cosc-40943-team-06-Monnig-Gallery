@@ -178,6 +178,7 @@ MapArea _box(double l, double t, double r, double b) =>
 /// The floor plan's areas, as in the design's table (docs/design/tour.md).
 const GalleryMap sampleGalleryMap = GalleryMap(
   picture: 'assets/content/gallery-map.png',
+  darkPicture: 'assets/content/gallery-map-dark.png',
   size: Size(1470, 830),
   entry: Landmark(labelBox: Rect.fromLTRB(700, 760, 1020, 830)),
   exit: Landmark(labelBox: Rect.fromLTRB(1030, 760, 1345, 830)),

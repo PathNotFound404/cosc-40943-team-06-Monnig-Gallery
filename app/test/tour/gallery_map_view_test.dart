@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monnig_gallery/app/theme.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/gallery_map_view.dart';
@@ -237,16 +238,28 @@ void main() {
     expect(all.computeLineMetrics(), hasLength(2), reason: 'wraps');
   });
 
-  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('Dark mode: labels use the map label color ($mode)', (
-      tester,
-    ) async {
+  for (final (mode, picture, colors) in [
+    (
+      ThemeMode.light,
+      'assets/content/gallery-map.png',
+      GalleryMapColors.standard,
+    ),
+    (
+      ThemeMode.dark,
+      'assets/content/gallery-map-dark.png',
+      GalleryMapColors.dark,
+    ),
+  ]) {
+    testWidgets('Dark mode: the picture and the label color follow the mode '
+        '($mode)', (tester) async {
       await usePhone(tester);
       await tester.pumpWidget(tourApp(_Probe().view(), themeMode: mode));
+      final image = tester.widget<Image>(find.byType(Image)).image;
+      expect((image as AssetImage).assetName, picture);
       for (final text in ['Asteroids', 'Room 1', 'Entry']) {
         expect(
           tester.widget<Text>(find.text(text)).style!.color,
-          const Color(0xFF2A2438),
+          colors.label,
           reason: text,
         );
       }
@@ -283,6 +296,32 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Asteroids'), findsNothing);
+    expect(find.text('Room 1'), findsNothing);
+  });
+
+  testWidgets('3b: a dark picture that fails to load leaves only the message', (
+    tester,
+  ) async {
+    await usePhone(tester);
+    const brokenDark = GalleryMap(
+      picture: 'assets/content/gallery-map.png',
+      darkPicture: 'assets/content/no-such-picture.png',
+      size: Size(1470, 830),
+    );
+    await tester.pumpWidget(
+      tourApp(_Probe().view(map: brokenDark), themeMode: ThemeMode.dark),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text(
+        'The map could not be shown. Choose a room from the list below.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Room 1'), findsNothing);
   });
 }

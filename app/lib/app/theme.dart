@@ -18,13 +18,12 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
     ),
     useMaterial3: true,
-    extensions: const [GalleryMapColors.standard],
+    extensions: const [GalleryMapColors.dark],
   );
 }
 
-/// Colors drawn over the gallery map picture. The same in light and dark
-/// mode, because the picture is white or pale in both (docs/design/tour.md,
-/// Key decisions).
+/// Colors drawn over the gallery map picture, one set for each mode's
+/// picture (docs/design/tour.md, Key decisions).
 @immutable
 class GalleryMapColors extends ThemeExtension<GalleryMapColors> {
   const GalleryMapColors({required this.label, required this.buttonFill});
@@ -33,6 +32,14 @@ class GalleryMapColors extends ThemeExtension<GalleryMapColors> {
   static const standard = GalleryMapColors(
     label: Color(0xFF2A2438),
     buttonFill: Color(0xFFFFFFFF),
+  );
+
+  /// The dark picture's ink and background: the standard colors as
+  /// `tool/build_dark_map.dart` turns them, so the names match the walls and
+  /// the buttons match the screen.
+  static const dark = GalleryMapColors(
+    label: Color(0xFFE7DFFF),
+    buttonFill: Color(0xFF151218),
   );
 
   /// Names, landmarks and room button outlines.
