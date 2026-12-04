@@ -32,7 +32,7 @@ class MonnigApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: preferences),
-        ChangeNotifierProvider<SpeechService>.value(value: speech),
+        Provider<SpeechService>.value(value: speech),
         Provider<MeteoriteRepository>.value(value: meteorites),
         Provider<GalleryRepository>.value(value: gallery),
       ],

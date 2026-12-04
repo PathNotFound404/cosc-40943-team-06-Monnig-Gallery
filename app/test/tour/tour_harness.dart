@@ -41,7 +41,7 @@ Widget tourApp(
       Provider<MeteoriteRepository>.value(
         value: meteorites ?? FakeMeteoriteRepository(),
       ),
-      ChangeNotifierProvider<SpeechService>(create: (_) => FakeSpeechService()),
+      Provider<SpeechService>(create: (_) => FakeSpeechService()),
       ChangeNotifierProvider<Preferences>(
         create: (_) => Preferences(InMemoryPreferencesStore()),
       ),
