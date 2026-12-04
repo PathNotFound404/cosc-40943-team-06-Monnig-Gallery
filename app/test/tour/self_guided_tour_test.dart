@@ -65,6 +65,8 @@ Future<void> _tapControl(WidgetTester tester, String label) async {
 }
 
 Future<void> _pumpWholeApp(WidgetTester tester) async {
+  // A phone, so the Database list's rows fit under its title.
+  await usePhone(tester);
   final preferences = Preferences(
     InMemoryPreferencesStore(
       const VisitorPreferences(setupSurveyCompleted: true),
