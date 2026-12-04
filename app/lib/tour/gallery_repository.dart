@@ -114,7 +114,7 @@ class BundledGalleryRepository with ListGalleryQueries {
 
       final rooms = [
         for (final json in roomsJson)
-          if (Room.fromJson(json).id case final id when id.isNotEmpty)
+          if (Room.idOf(json) case final id when id.isNotEmpty)
             Room.fromJson(
               json,
               sections: sortByOrder(sectionsByRoom[id] ?? [], (s) => s.order),

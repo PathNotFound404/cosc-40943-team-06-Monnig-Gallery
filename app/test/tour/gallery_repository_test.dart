@@ -238,9 +238,18 @@ void main() {
       expect(section.name, isEmpty);
       expect(section.region, isNull, reason: 'fewer than three corners');
       expect(section.labelBox, isNull, reason: 'left is right of right');
+      expect(Room.idOf({'id': 12}), room.id, reason: 'the same id rule');
       expect(section.displayNumbers, isEmpty);
 
       expect(GalleryMap.fromJson('nope').canShow, isFalse);
+    });
+
+    test('display numbers written as numbers or text are read alike', () {
+      final section = Section.fromJson({
+        'id': 'stones',
+        'displayNumbers': [6, 7.0, '9', 10.5, 'x', null],
+      });
+      expect(section.displayNumbers, [6, 7, 9]);
     });
 
     test('an item with a bad area stays in its list', () async {
