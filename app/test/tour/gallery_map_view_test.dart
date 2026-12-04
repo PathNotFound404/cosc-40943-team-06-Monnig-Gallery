@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
@@ -171,6 +172,43 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('labels are fitted in the style they are drawn in', (
+    tester,
+  ) async {
+    // Text adds the screen's style (font, letter spacing) to a label's own.
+    // Wide letter spacing makes a label measured without it overflow.
+    await usePhone(tester);
+    await tester.pumpWidget(
+      tourApp(
+        DefaultTextStyle.merge(
+          style: const TextStyle(letterSpacing: 3),
+          child: _Probe().view(),
+        ),
+      ),
+    );
+    final labels = tester.renderObjectList<RenderParagraph>(
+      find.descendant(
+        of: find.byType(GalleryMapView),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(labels, isNotEmpty);
+    for (final label in labels) {
+      final box = label.constraints.biggest;
+      final name = label.text.toPlainText();
+      expect(
+        label.getMinIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(box.width + 0.01),
+        reason: '$name: a word is wider than its box',
+      );
+      expect(
+        label.getMinIntrinsicHeight(box.width),
+        lessThanOrEqualTo(box.height + 0.01),
+        reason: '$name: taller than its box',
+      );
+    }
   });
 
   // The test font draws every letter as a square, so these check the rule,
