@@ -195,4 +195,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replay => 'Replay';
+
+  @override
+  String get listenReading => 'Reading aloud…';
+
+  @override
+  String get listenNotTranslated =>
+      'This description is not available in the selected language, so it cannot be read aloud.';
+
+  @override
+  String get listenNoVoice =>
+      'A voice for this language is not available on this device.';
+
+  @override
+  String get listenCouldNotStart => 'Reading could not start.';
+
+  @override
+  String get listenReadingFailed => 'Reading could not continue.';
 }

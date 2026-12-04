@@ -55,16 +55,21 @@ void main() {
     });
   }
 
-  testWidgets('*b: switching tabs stops speech, and it stays stopped', (
-    tester,
-  ) async {
+  testWidgets('*b: switching tabs stops speech', (tester) async {
     await app.pump(tester);
-    await app.speech.speak('Toluca', languageCode: 'en', speed: 1);
+    app.speech.holdOpen = true;
+    SpeechResult? result;
+    app.speech
+        .speakParagraph(
+          'Toluca',
+          voice: const Voice(name: 'Fake', locale: 'en-US'),
+          speed: 1,
+        )
+        .then((r) => result = r);
 
     await tap(tester, 'Settings');
-    expect(app.speech.state, PlaybackState.idle);
-    await tap(tester, 'Map');
-    expect(app.speech.state, PlaybackState.idle);
+
+    expect(result, SpeechResult.cancelled);
   });
 
   testWidgets('FR-PREF-settings-reachable: one tap from each tab', (

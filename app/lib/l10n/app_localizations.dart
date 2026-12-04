@@ -463,6 +463,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay'**
   String get replay;
+
+  /// No description provided for @listenReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading aloud…'**
+  String get listenReading;
+
+  /// No description provided for @listenNotTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'This description is not available in the selected language, so it cannot be read aloud.'**
+  String get listenNotTranslated;
+
+  /// No description provided for @listenNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice for this language is not available on this device.'**
+  String get listenNoVoice;
+
+  /// No description provided for @listenCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading could not start.'**
+  String get listenCouldNotStart;
+
+  /// No description provided for @listenReadingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading could not continue.'**
+  String get listenReadingFailed;
 }
 
 class _AppLocalizationsDelegate
