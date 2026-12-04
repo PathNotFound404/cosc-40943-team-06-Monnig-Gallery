@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/app.dart';
-import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../preferences.dart';
 import 'preference_labels.dart';
+import 'preference_preview.dart';
 
 enum SurveyMode {
   /// `UC-PREF-first-launch-survey`: shown instead of Home; has Skip.
@@ -53,21 +52,9 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Live preview: this screen alone uses the draft's language, theme and
-    // text size (`UC-PREF-first-launch-survey`, "Live preview").
-    return Localizations.override(
-      context: context,
-      locale: Locale(_draft.language.code),
-      child: Theme(
-        data: _draft.colorMode == ColorMode.dark
-            ? AppTheme.dark
-            : AppTheme.light,
-        child: Builder(
-          builder: (context) =>
-              applyTextSize(context, _draft.textSize, _buildSurvey(context)),
-        ),
-      ),
-    );
+    // Live preview: this screen alone shows the choices before they are saved
+    // (`UC-PREF-first-launch-survey`, "Live preview").
+    return PreferencePreview(preferences: _draft, builder: _buildSurvey);
   }
 
   Widget _buildSurvey(BuildContext context) {

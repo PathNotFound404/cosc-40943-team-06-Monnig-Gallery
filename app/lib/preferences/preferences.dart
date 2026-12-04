@@ -92,15 +92,14 @@ class VisitorPreferences {
   );
 }
 
-/// Where preferences are saved. The real implementation will use
-/// `shared_preferences` (architecture §5.1, Preferences Store).
+/// Where preferences are saved (architecture §5.1, Preferences Store).
 abstract class PreferencesStore {
   Future<VisitorPreferences> load();
   Future<void> save(VisitorPreferences preferences);
 }
 
-/// Keeps preferences in memory only. Used until the real store is built,
-/// and in tests. Everything is lost when the app restarts.
+/// Keeps preferences in memory only, for tests. Everything is lost when the
+/// app restarts.
 class InMemoryPreferencesStore implements PreferencesStore {
   InMemoryPreferencesStore([this._saved = const VisitorPreferences()]);
 
@@ -132,16 +131,24 @@ class Preferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves [preferences] and applies them to the whole app.
-  Future<void> update(VisitorPreferences preferences) async {
+  /// Applies [preferences] to the whole app and saves them. Returns false if
+  /// the save failed; they then last only while the app stays open.
+  Future<bool> update(VisitorPreferences preferences) async {
     _current = preferences;
-    await _store.save(preferences);
+    var saved = true;
+    try {
+      await _store.save(preferences);
+    } catch (error) {
+      debugPrint('Preferences: cannot save: $error');
+      saved = false;
+    }
     notifyListeners();
+    return saved;
   }
 
   /// Marks the setup survey as done with the answers given
   /// (`UC-PREF-first-launch-survey` step 6).
-  Future<void> completeSetupSurvey(VisitorPreferences answers) =>
+  Future<bool> completeSetupSurvey(VisitorPreferences answers) =>
       update(answers.copyWith(setupSurveyCompleted: true));
 
   /// Returns every preference to its default but keeps the survey-complete
