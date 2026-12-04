@@ -5,6 +5,7 @@ import '../collection/meteorite_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../preferences/preferences.dart';
 import '../preferences/screens/setup_survey_screen.dart';
+import '../speech/interruption_listener.dart';
 import '../speech/speech_service.dart';
 import '../tour/gallery_repository.dart';
 import 'home_shell.dart';
@@ -18,12 +19,14 @@ class MonnigApp extends StatelessWidget {
     super.key,
     required this.preferences,
     required this.speech,
+    required this.interruptions,
     required this.meteorites,
     required this.gallery,
   });
 
   final Preferences preferences;
   final SpeechService speech;
+  final AudioInterruptions interruptions;
   final MeteoriteRepository meteorites;
   final GalleryRepository gallery;
 
@@ -33,6 +36,7 @@ class MonnigApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: preferences),
         Provider<SpeechService>.value(value: speech),
+        Provider<AudioInterruptions>.value(value: interruptions),
         Provider<MeteoriteRepository>.value(value: meteorites),
         Provider<GalleryRepository>.value(value: gallery),
       ],

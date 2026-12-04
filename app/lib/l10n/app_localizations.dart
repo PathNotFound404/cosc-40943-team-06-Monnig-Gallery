@@ -458,6 +458,18 @@ abstract class AppLocalizations {
   /// **'Replay'**
   String get replay;
 
+  /// No description provided for @skipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip back'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip forward'**
+  String get skipForward;
+
   /// No description provided for @listenReading.
   ///
   /// In en, this message translates to:

@@ -9,6 +9,7 @@ import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
+import 'package:monnig_gallery/speech/interruption_listener.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 
@@ -80,6 +81,7 @@ Future<void> pumpApp(
     MonnigApp(
       preferences: preferences,
       speech: FakeSpeechService(),
+      interruptions: FakeAudioInterruptions(),
       meteorites: meteorites,
       gallery: FakeGalleryRepository(),
     ),
