@@ -189,6 +189,24 @@ void main() {
     expect(find.text('Replay'), findsOneWidget);
   });
 
+  testWidgets(
+    '5a (play-in-language): a vanished voice: "could not start", retry at 2',
+    (tester) async {
+      final speech = FakeSpeechService()
+        ..speakResults.add(SpeechResult.noVoice);
+      await _pumpButtons(tester, speech);
+      await _listen(tester);
+
+      expect(find.text('Reading could not start.'), findsOneWidget);
+      expect(find.textContaining('voice for this language'), findsNothing);
+      expect(find.text('Replay'), findsNothing);
+
+      await _listen(tester);
+      expect(speech.chooseVoiceCalls, ['en', 'en']);
+      expect(find.text('Reading could not start.'), findsNothing);
+    },
+  );
+
   testWidgets('*d: Listen has a semantics label in both languages', (
     tester,
   ) async {

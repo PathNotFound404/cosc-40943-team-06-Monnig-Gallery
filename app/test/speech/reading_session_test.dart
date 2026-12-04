@@ -131,7 +131,7 @@ void main() {
       speech.speakResults.add(SpeechResult.noVoice);
       await session.start('One.');
       expect(session.playbackState, PlaybackState.idle);
-      expect(session.failure, ReadingFailure.noVoice);
+      expect(session.failure, ReadingFailure.engineError);
     });
 
     test('*a: stop silences the engine and forgets the reading', () async {
