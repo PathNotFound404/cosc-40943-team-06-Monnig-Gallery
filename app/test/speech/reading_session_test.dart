@@ -437,6 +437,32 @@ void main() {
       expect(session.paragraphs, isEmpty);
     });
 
+    test('*b: an interrupt while starting leaves reading paused', () async {
+      final starting = session.start('One.\n\nTwo.');
+      await session.interrupt(); // the voice is still being chosen
+      await starting;
+
+      expect(session.playbackState, PlaybackState.paused);
+      expect(speech.spoken, isEmpty);
+
+      await session.resume();
+      expect(speech.spoken.map((s) => s.text), ['One.', 'Two.']);
+    });
+
+    test('*d: a failure part way through the first paragraph keeps '
+        'Replay', () async {
+      speech.holdOpen = true;
+      final done = session.start('One two three.');
+      await Future<void>.delayed(Duration.zero);
+      speech.progress(4);
+      speech.complete(SpeechResult.engineError);
+      await done;
+
+      expect(session.playbackState, PlaybackState.finished);
+      expect(session.failure, ReadingFailure.engineError);
+      expect(session.paragraphs, ['One two three.']);
+    });
+
     test('*b: interrupt pauses while reading, and only then', () async {
       await session.interrupt();
       expect(session.playbackState, PlaybackState.idle);

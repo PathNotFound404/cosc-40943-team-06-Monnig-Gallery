@@ -123,7 +123,15 @@ class ReadingSession extends ChangeNotifier {
   /// Something interrupted reading: the app was backgrounded, the screen
   /// locked, other audio started or the output was disconnected (`*b`).
   /// Reading pauses and is never resumed by the session itself (`*b2`).
-  Future<void> interrupt() => pause();
+  /// One that arrives while a new reading is still starting leaves it paused
+  /// with nothing spoken.
+  Future<void> interrupt() async {
+    if (_state != PlaybackState.idle || !_busy) return pause();
+    _run++;
+    _busy = false;
+    _state = PlaybackState.paused;
+    _notify();
+  }
 
   /// Reads on from where reading was paused (step 4), or from the start of
   /// the paragraph if the engine reported no progress (`OI-22`).
@@ -232,8 +240,8 @@ class ReadingSession extends ChangeNotifier {
       _speech.chooseVoice(_preferences().language.code);
 
   /// Reads paragraphs from [index] to the end, the first of them from the
-  /// character offset [from]. [startingNow] is true while
-  /// the first paragraph is the start of a new reading, where a failure means
+  /// character offset [from]. [startingNow] is true for a new reading, where
+  /// a failure before the engine reaches a word of the first paragraph means
   /// reading never started (5a) and no controls are shown.
   Future<void> _readFrom(
     int index,
@@ -264,6 +272,7 @@ class ReadingSession extends ChangeNotifier {
       }
 
       _notify();
+      var heard = false;
       final result = await _speech.speakParagraph(
         _paragraphs[i].substring(offset),
         voice: _voice!,
@@ -272,10 +281,12 @@ class ReadingSession extends ChangeNotifier {
         onProgress: (reached) {
           if (run == _run && i == _currentParagraph) {
             _position = offset + reached;
+            heard = true;
           }
         },
       );
       if (run != _run) return;
+      final neverStarted = startingNow && i == 0 && !heard;
       switch (result) {
         case SpeechResult.completed:
           continue;
@@ -285,10 +296,10 @@ class ReadingSession extends ChangeNotifier {
           _failReading(ReadingFailure.engineError, false);
           return;
         case SpeechResult.noVoice:
-          _failReading(ReadingFailure.noVoice, startingNow && i == 0);
+          _failReading(ReadingFailure.noVoice, neverStarted);
           return;
         case SpeechResult.engineError:
-          _failReading(ReadingFailure.engineError, startingNow && i == 0);
+          _failReading(ReadingFailure.engineError, neverStarted);
           return;
       }
     }

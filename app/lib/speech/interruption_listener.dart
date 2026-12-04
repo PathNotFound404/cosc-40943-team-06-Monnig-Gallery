@@ -12,8 +12,9 @@ abstract class AudioInterruptions {
   Stream<void> get events;
 
   /// Claims the device's audio while reading, and gives it up afterwards.
-  /// Android reports interruptions only to an app that holds it.
-  Future<void> setActive(bool active);
+  /// Android reports interruptions only to an app that holds it. False if the
+  /// device refused, as it does during a call.
+  Future<bool> setActive(bool active);
 }
 
 /// The device's audio session through the `audio_session` plugin. It never
@@ -21,21 +22,22 @@ abstract class AudioInterruptions {
 class DeviceAudioInterruptions implements AudioInterruptions {
   final _events = StreamController<void>.broadcast();
   Future<AudioSession>? _session;
-  Future<void> _queue = Future.value();
+  Future<bool> _queue = Future.value(true);
 
   @override
   Stream<void> get events => _events.stream;
 
   /// Calls are made one at a time, so a quick Pause and Resume cannot end
-  /// with the audio released. A failure is logged and reading goes on.
+  /// with the audio released. A plugin failure is logged and reading goes on.
   @override
-  Future<void> setActive(bool active) => _queue = _queue.then((_) async {
+  Future<bool> setActive(bool active) => _queue = _queue.then((_) async {
     try {
       final session = await (_session ??= _open());
-      await session.setActive(active);
+      return await session.setActive(active);
     } catch (e) {
       _session = null;
       debugPrint('Audio session failed: $e');
+      return true;
     }
   });
 
@@ -57,6 +59,9 @@ class DeviceAudioInterruptions implements AudioInterruptions {
 class FakeAudioInterruptions implements AudioInterruptions {
   final _events = StreamController<void>.broadcast(sync: true);
 
+  /// Set to make the device refuse its audio, as during a call.
+  bool refuse = false;
+
   /// Every [setActive] call, in order.
   final List<bool> activeCalls = [];
 
@@ -67,7 +72,10 @@ class FakeAudioInterruptions implements AudioInterruptions {
   void interrupt() => _events.add(null);
 
   @override
-  Future<void> setActive(bool active) async => activeCalls.add(active);
+  Future<bool> setActive(bool active) async {
+    activeCalls.add(active);
+    return !(active && refuse);
+  }
 }
 
 /// Pauses one screen's [ReadingSession] when something interrupts it: the app
@@ -102,7 +110,12 @@ class InterruptionListener with WidgetsBindingObserver {
   void _setActive(bool active) {
     if (active == _active) return;
     _active = active;
-    unawaited(_audio.setActive(active));
+    unawaited(
+      _audio.setActive(active).then((granted) {
+        // Refused audio: other audio has the device (*b).
+        if (active && !granted && _active) _session.interrupt();
+      }),
+    );
   }
 
   void dispose() {

@@ -574,6 +574,25 @@ void main() {
       expectPaused();
     });
 
+    testWidgets('refused audio, as during a call, leaves reading paused', (
+      tester,
+    ) async {
+      speech = FakeSpeechService()..holdOpen = true;
+      audio = FakeAudioInterruptions()..refuse = true;
+      await _pumpButtons(tester, speech, interruptions: audio);
+      await _listen(tester);
+      expectPaused();
+
+      await tester.tap(find.text('Resume')); // still on the call
+      await tester.pumpAndSettle();
+      expect(find.text('Resume'), findsOneWidget);
+
+      audio.refuse = false;
+      await tester.tap(find.text('Resume'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pause'), findsOneWidget);
+    });
+
     testWidgets('inactive alone (notification shade) is not an interruption', (
       tester,
     ) async {
