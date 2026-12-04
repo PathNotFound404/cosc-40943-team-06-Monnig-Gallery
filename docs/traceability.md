@@ -116,7 +116,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
-| `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
+| `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c for captions and 3d are placeholders only; \*c (airplane mode) not run |
 | `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
@@ -135,7 +135,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-view-exhibit` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-take-self-guided-tour` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-view-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
-| `UC-TTS-voice-speed` | 📐 Designed |  | `v1.0.0` | `design/tts.md` |  |  |
+| `UC-TTS-voice-speed` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tts.md` | `speech/voice_speed_selector.dart`, `preferences/screens/settings_screen.dart` | `app/test/speech/voice_speed_test.dart`: main, 5a, 6a, 6b, \*a, label, screen reader, text size, reset; `flutter_tts_speech_service_test.dart` (speed conversion); `preferences_store_test.dart` (bad stored speed). Gaps: step 8's skip is untested until `UC-TTS-control-playback` (Replay is tested); no real-engine run (`OI-33`) |
 | `UC-PREF-reset-preferences` | 📐 Designed |  | `v1.0.0` | `design/pref.md` |  |  |
 | `FR-DATA-no-results` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-PLAN-contact-link` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |

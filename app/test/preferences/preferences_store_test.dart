@@ -61,6 +61,13 @@ void main() {
     expect(storage.writes, 0);
   });
 
+  test('UC-TTS-voice-speed validation: a stored speed that is not one of '
+      'the four loads as 1.0', () async {
+    storage.record = '{"voiceSpeed":1.1,"setupSurveyCompleted":true}';
+
+    expect((await launch()).current.voiceSpeed, 1.0);
+  });
+
   test('2a: an unreadable record gives the defaults', () async {
     storage.record = 'not json';
 
