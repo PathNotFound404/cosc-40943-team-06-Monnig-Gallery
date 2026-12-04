@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/content_error_view.dart';
 import '../../shared/placeholder_page.dart';
+import '../../shared/screen_title.dart';
 import '../meteorite.dart';
 import '../meteorite_repository.dart';
 import 'favorites_screen.dart';
@@ -77,7 +78,6 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.databaseTitle),
         actions: [
           // In the app bar, so it is always visible (*a, filter hand-off).
           IconButton(
@@ -104,6 +104,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ScreenTitle(l10n.databaseTitle),
+          const SizedBox(height: 16),
           // UC-DAT-search-database makes this box search
           // (MeteoriteSearchField in docs/design/dat.md).
           TextField(

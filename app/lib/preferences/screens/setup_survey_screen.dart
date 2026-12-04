@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../app/app.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/screen_title.dart';
 import '../preferences.dart';
 import 'preference_labels.dart';
 
@@ -77,9 +78,6 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(
-          _step == 0 ? l10n.surveyLanguageTitle : l10n.surveyDisplayTitle,
-        ),
         actions: [
           TextButton(
             onPressed: isFirstLaunch
@@ -92,7 +90,13 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: _step == 0 ? _languageStep(l10n) : _displayStep(l10n),
+        children: [
+          ScreenTitle(
+            _step == 0 ? l10n.surveyLanguageTitle : l10n.surveyDisplayTitle,
+          ),
+          const SizedBox(height: 16),
+          ...(_step == 0 ? _languageStep(l10n) : _displayStep(l10n)),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(

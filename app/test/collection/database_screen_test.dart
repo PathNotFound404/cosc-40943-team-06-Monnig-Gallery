@@ -67,6 +67,7 @@ void main() {
     'main flow (steps 1–4, 7–8): loading, then every meteorite by name in '
     'sort order, and selecting one opens View meteorite',
     (tester) async {
+      usePhoneScreen(tester);
       final repo = ControllableMeteoriteRepository(_sample)..hold = true;
       await pumpApp(tester, repo);
       await selectTab(tester, 'Database');
@@ -107,6 +108,7 @@ void main() {
       'shows the message and Try again, no exception text, and Try again '
       'after the fake recovers shows the list',
       (tester) async {
+        usePhoneScreen(tester);
         final repo = await _open(tester, _sample, fail: true);
 
         expect(

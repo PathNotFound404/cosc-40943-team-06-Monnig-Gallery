@@ -59,6 +59,15 @@ List<Meteorite> syntheticMeteorites(int count) => [
     ),
 ];
 
+/// A phone the size of the team's emulator (Pixel, 411 × 914) instead of the
+/// test's 800 × 600, for tests that expect every row of a short list to be
+/// built under the screen's title.
+void usePhoneScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.625;
+  addTearDown(tester.view.reset);
+}
+
 /// Pumps the whole app, past the survey, with [meteorites] as the content.
 Future<void> pumpApp(
   WidgetTester tester,

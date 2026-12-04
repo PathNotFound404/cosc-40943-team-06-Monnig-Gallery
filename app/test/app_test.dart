@@ -5,11 +5,14 @@ import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 
+import 'support/collection_harness.dart';
+
 void main() {
   testWidgets(
     'a visitor who finished the survey in Spanish sees the Spanish tabs '
     'and can browse the fake collection',
     (tester) async {
+      usePhoneScreen(tester);
       final preferences = Preferences(
         InMemoryPreferencesStore(
           const VisitorPreferences(

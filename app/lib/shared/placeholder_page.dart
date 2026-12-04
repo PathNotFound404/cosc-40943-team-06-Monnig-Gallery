@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import 'screen_title.dart';
 
 /// A temporary screen: a title, the use cases it will implement, and links
 /// to the screens it leads to. Replace each one when its use case is built.
@@ -28,10 +29,12 @@ class PlaceholderPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(title), actions: actions),
+      appBar: AppBar(actions: actions),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ScreenTitle(title),
+          const SizedBox(height: 8),
           Text(l10n.placeholderNotice, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 8),
           Wrap(
