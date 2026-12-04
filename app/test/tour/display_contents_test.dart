@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
@@ -12,51 +13,112 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('DisplayContents', () {
-    const display = Display(
-      number: 6,
-      meteorites: [
-        DisplayedMeteorite(monnigNumber: 'M350', name: 'Old label'),
-        DisplayedMeteorite(name: 'Gift from a visitor'),
-        DisplayedMeteorite(monnigNumber: 'M9999', name: 'Hidden one'),
-        DisplayedMeteorite(monnigNumber: 'M8'),
+    const stones = Section(
+      id: 'stones',
+      name: 'Stones',
+      displays: [
+        Display(
+          number: 6,
+          meteorites: [DisplayedMeteorite(name: 'Gift from a visitor')],
+        ),
+        Display(number: 7),
+        Display(name: 'Theater area'),
       ],
     );
+    const records = [
+      Meteorite(
+        monnigNumber: 'M8',
+        meteoriteName: 'Toluca',
+        onDisplay: true,
+        section: 'stones',
+        displayNumber: 6,
+      ),
+      Meteorite(
+        monnigNumber: 'M398',
+        meteoriteName: 'Abbott',
+        onDisplay: true,
+        section: 'stones',
+        displayNumber: 6,
+      ),
+      Meteorite(
+        monnigNumber: 'M2',
+        meteoriteName: 'In storage',
+        section: 'stones',
+        displayNumber: 6,
+      ),
+      Meteorite(
+        monnigNumber: 'M3',
+        meteoriteName: 'Same number, other section',
+        onDisplay: true,
+        section: 'irons',
+        displayNumber: 6,
+      ),
+      Meteorite(
+        monnigNumber: 'M4',
+        meteoriteName: 'On display, not placed',
+        onDisplay: true,
+      ),
+      Meteorite(
+        monnigNumber: 'M1431',
+        meteoriteName: 'NWA 5000',
+        onDisplay: true,
+        section: 'stones',
+        displayNumber: 7,
+      ),
+    ];
 
-    test(
-      'order kept, hidden dropped, unnumbered kept, record name used',
-      () async {
-        final rows = await DisplayContents.resolve(
-          display,
-          FakeMeteoriteRepository(),
-        );
-        expect(rows.map((r) => r.name), [
-          'Sikhote-Alin',
-          'Gift from a visitor',
-          'Toluca',
-        ]);
-        expect(rows[0].meteorite!.monnigNumber, 'M350');
-        expect(rows[1].meteorite, isNull, reason: 'not in the database (4d)');
-      },
-    );
+    test('records placed here, in list order, then the ones not in the '
+        'database by name', () async {
+      final rows = await DisplayContents.resolve(
+        stones,
+        stones.displays.first,
+        FakeMeteoriteRepository(records),
+      );
+      expect(rows.map((r) => r.name), [
+        'Abbott',
+        'Toluca',
+        'Gift from a visitor',
+      ]);
+      expect(rows[0].meteorite!.monnigNumber, 'M398');
+      expect(rows[2].meteorite, isNull, reason: 'not in the database (4d)');
+    });
 
-    test('a display that lists no numbers asks for nothing', () async {
-      final meteorites = CountingMeteorites();
-      const plain = Display(
-        number: 13,
+    test('a whole section is resolved from one request', () async {
+      final meteorites = CountingMeteorites(records);
+      final rows = await DisplayContents.resolveSection(stones, meteorites);
+      expect(rows.map((r) => r.map((row) => row.name).toList()), [
+        ['Abbott', 'Toluca', 'Gift from a visitor'],
+        ['NWA 5000'],
+        <String>[],
+      ]);
+      expect(meteorites.calls, 1);
+    });
+
+    test('a display with no number asks for nothing', () async {
+      final meteorites = CountingMeteorites(records);
+      const cast = Display(
+        name: 'Cast corner',
         meteorites: [DisplayedMeteorite(name: 'A cast')],
       );
-      expect(plain.listsNumbers, isFalse);
-      expect(DisplayContents.withoutLookup(plain).single.name, 'A cast');
+      expect(DisplayContents.needsLookup(cast), isFalse);
+      expect(DisplayContents.withoutLookup(cast).single.name, 'A cast');
+      final rows = await DisplayContents.resolve(stones, cast, meteorites);
+      expect(rows.single.name, 'A cast');
       expect(meteorites.calls, 0);
     });
 
-    test('every one hidden looks like no meteorites', () async {
-      const allHidden = Display(
-        number: 2,
-        meteorites: [DisplayedMeteorite(monnigNumber: 'M1')],
+    test('a display nothing is placed in looks like no meteorites', () async {
+      const empty = Section(
+        id: 'asteroids',
+        name: 'Asteroids',
+        displays: [Display(number: 2)],
       );
       expect(
-        await DisplayContents.resolve(allHidden, FakeMeteoriteRepository()),
+        await DisplayContents.resolve(
+          empty,
+          empty.displays.single,
+          FakeMeteoriteRepository(records),
+        ),
         isEmpty,
       );
     });
@@ -65,30 +127,46 @@ void main() {
       final meteorites = CountingMeteorites()
         ..error = const ContentLoadException('broken');
       await expectLater(
-        DisplayContents.resolve(display, meteorites),
+        DisplayContents.resolve(stones, stones.displays.first, meteorites),
         throwsA(isA<ContentLoadException>()),
       );
     });
   });
 
   group('ROB-no-crash-on-bad-data: displays and their meteorites', () {
-    test('a monnigNumber given as a JSON number is read as text', () {
-      expect(
-        DisplayedMeteorite.fromJson({'monnigNumber': 398})!.monnigNumber,
-        '398',
-      );
-    });
-
-    test('an unreadable monnigNumber leaves the entry out', () {
-      expect(
-        DisplayedMeteorite.fromJson({
-          'name': 'Would show a hidden meteorite',
-          'monnigNumber': ['M1'],
-        }),
-        isNull,
-      );
+    test('an entry with a monnigNumber, of any type, is left out: its own '
+        'record places it', () {
+      for (final number in const <Object>[
+        'M8',
+        398,
+        ['M1'],
+      ]) {
+        expect(
+          DisplayedMeteorite.fromJson({
+            'name': 'Could show a hidden meteorite',
+            'monnigNumber': number,
+          }),
+          isNull,
+        );
+      }
       expect(DisplayedMeteorite.fromJson({'name': ' '}), isNull);
       expect(DisplayedMeteorite.fromJson('M8'), isNull);
+      expect(DisplayedMeteorite.fromJson({'name': ' A cast '})!.name, 'A cast');
+    });
+
+    test('section and displayNumber are read from a meteorite record', () {
+      Meteorite read(Object? section, Object? number) => Meteorite.fromJson({
+        'monnigNumber': 'M1',
+        'section': section,
+        'displayNumber': number,
+      });
+      expect(read('stones', 6).section, 'stones');
+      expect(read('stones', 6).displayNumber, 6);
+      expect(read(null, '7').displayNumber, 7);
+      expect(read(null, 8.0).displayNumber, 8);
+      expect(read(null, 8.5).displayNumber, isNull);
+      expect(read(['x'], 'six').section, isNull);
+      expect(read(['x'], 'six').displayNumber, isNull);
     });
 
     test('a display needs a number or a name', () {
@@ -104,7 +182,7 @@ void main() {
           {'monnigNumber': 'M8'},
         ],
       })!;
-      expect(d.meteorites.map((m) => m.name), ['Kept', '']);
+      expect(d.meteorites.map((m) => m.name), ['Kept']);
       expect(d.description.pick('en')!.text, 'Impacts.');
     });
 
@@ -125,29 +203,44 @@ void main() {
   });
 
   // UC-TOUR-browse-gallery-section, "Bundled content" in docs/design/tour.md.
-  test(
-    'bundled content: every listed meteorite exists, numbers are unique',
-    () async {
-      final rooms = await BundledGalleryRepository().getRooms();
-      final sections = rooms.expand((r) => r.sections).toList();
-      final displays = sections.expand((s) => s.displays).toList();
-      expect(displays, isNotEmpty);
+  test('bundled content: every meteorite on display is in a display the '
+      'tour shows, and sections.json places no meteorite itself', () async {
+    final rooms = await BundledGalleryRepository().getRooms();
+    final sections = rooms.expand((r) => r.sections).toList();
+    final displays = sections.expand((s) => s.displays).toList();
+    expect(displays, isNotEmpty);
 
-      final numbers = displays.map((d) => d.number).nonNulls.toList();
-      expect(numbers.toSet(), hasLength(numbers.length));
-      expect(sections.map((s) => s.id).toSet(), hasLength(sections.length));
+    final numbers = displays.map((d) => d.number).nonNulls.toList();
+    expect(numbers.toSet(), hasLength(numbers.length));
+    expect(sections.map((s) => s.id).toSet(), hasLength(sections.length));
 
-      final meteorites = BundledMeteoriteRepository();
-      for (final m in displays.expand((d) => d.meteorites)) {
-        final number = m.monnigNumber;
-        if (number == null) continue;
-        final Meteorite? found = await meteorites.getByMonnigNumber(number);
-        expect(
-          found,
-          isNotNull,
-          reason: '$number is listed but not in meteorites.json',
-        );
-      }
-    },
-  );
+    final shown = {
+      for (final s in sections)
+        for (final d in s.displays)
+          if (d.number != null) '${s.id} ${d.number}',
+    };
+    final onDisplay = await BundledMeteoriteRepository().getOnDisplay();
+    expect(onDisplay, isNotEmpty);
+    for (final m in onDisplay) {
+      expect(
+        shown,
+        contains('${m.section} ${m.displayNumber}'),
+        reason:
+            '${m.monnigNumber} is on display in section ${m.section}, '
+            'display ${m.displayNumber}, which sections.json does not have',
+      );
+    }
+
+    // Raw file, because the model leaves such entries out.
+    final raw = await rootBundle.loadString(
+      BundledGalleryRepository.sectionsPath,
+    );
+    expect(
+      raw.contains('"monnigNumber"'),
+      isFalse,
+      reason:
+          'a meteorite in the database is placed by its own record in '
+          'meteorites.json (section, displayNumber), not in sections.json',
+    );
+  });
 }

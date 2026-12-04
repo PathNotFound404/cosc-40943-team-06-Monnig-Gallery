@@ -39,7 +39,7 @@ Widget tourApp(
         value: gallery ?? FakeGalleryRepository(),
       ),
       Provider<MeteoriteRepository>.value(
-        value: meteorites ?? FakeMeteoriteRepository(),
+        value: meteorites ?? FakeMeteoriteRepository(tourMeteorites),
       ),
       Provider<SpeechService>(create: (_) => FakeSpeechService()),
       // Loaded in the screen's language, as the app's own Preferences are.
@@ -73,10 +73,50 @@ Widget tourApp(
   );
 }
 
+/// Meteorites placed in displays the way `meteorites.json` places them: by
+/// section id and display number. "In storage" is placed in Stones, display
+/// 6, but is not on display, so no display lists it.
+const List<Meteorite> tourMeteorites = [
+  Meteorite(
+    monnigNumber: 'M398',
+    meteoriteName: 'Abbott',
+    onDisplay: true,
+    section: 'stones',
+    displayNumber: 6,
+  ),
+  Meteorite(
+    monnigNumber: 'M2',
+    meteoriteName: 'In storage',
+    section: 'stones',
+    displayNumber: 6,
+  ),
+  Meteorite(
+    monnigNumber: 'M1431',
+    meteoriteName: 'NWA 5000',
+    onDisplay: true,
+    section: 'stones',
+    displayNumber: 7,
+  ),
+  Meteorite(
+    monnigNumber: 'M8',
+    meteoriteName: 'Toluca',
+    onDisplay: true,
+    section: 'irons',
+    displayNumber: 8,
+  ),
+  Meteorite(
+    monnigNumber: 'M350',
+    meteoriteName: 'Sikhote-Alin',
+    onDisplay: true,
+    section: 'long',
+    displayNumber: 7,
+  ),
+];
+
 /// Meteorites that count lookups and can be made to fail, then recover.
 class CountingMeteorites with ListMeteoriteQueries {
   CountingMeteorites([List<Meteorite>? meteorites])
-    : _meteorites = meteorites ?? sampleMeteorites;
+    : _meteorites = meteorites ?? tourMeteorites;
 
   final List<Meteorite> _meteorites;
   ContentLoadException? error;
