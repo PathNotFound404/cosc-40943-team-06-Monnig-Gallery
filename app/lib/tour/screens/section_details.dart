@@ -38,7 +38,7 @@ class _SectionDetailsState extends State<SectionDetails> {
   void initState() {
     super.initState();
     final displays = widget.section.displays;
-    if (displays.any((d) => d.listsNumbers)) {
+    if (displays.any(DisplayContents.needsLookup)) {
       _load();
     } else {
       // Nothing to look up: the details show at once, and the meteorite
@@ -55,10 +55,10 @@ class _SectionDetailsState extends State<SectionDetails> {
     if (_status != _Status.loading) setState(() => _status = _Status.loading);
     final repository = context.read<MeteoriteRepository>();
     try {
-      final rows = [
-        for (final d in widget.section.displays)
-          await DisplayContents.resolve(d, repository),
-      ];
+      final rows = await DisplayContents.resolveSection(
+        widget.section,
+        repository,
+      );
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _rows = rows;
