@@ -69,6 +69,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surveyDisplayTitle => 'Elige cómo se ve la aplicación';
 
   @override
+  String get surveySaveFailed =>
+      'No se pudieron guardar tus preferencias. Es posible que se te pregunten de nuevo la próxima vez.';
+
+  @override
   String get languageEnglish => 'English';
 
   @override

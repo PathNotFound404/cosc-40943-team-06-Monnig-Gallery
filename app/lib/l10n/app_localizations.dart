@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Choose how the app looks'**
   String get surveyDisplayTitle;
 
+  /// No description provided for @surveySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your preferences could not be saved. You may be asked again next time.'**
+  String get surveySaveFailed;
+
   /// No description provided for @languageEnglish.
   ///
   /// In en, this message translates to:
