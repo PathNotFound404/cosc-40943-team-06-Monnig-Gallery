@@ -238,6 +238,75 @@ void main() {
     expect(all.computeLineMetrics(), hasLength(2), reason: 'wraps');
   });
 
+  test('the label size is the one shrinking from 14 in 0.25 steps finds', () {
+    // The rule as first written: try 14, 13.75, ... and keep the first that
+    // fits, or the first size at or below 0.5.
+    double shrinking(String text, TextStyle style, Size box) {
+      var size = 14.0;
+      bool fits(double s) {
+        for (final w in text.split(' ')) {
+          final p = TextPainter(
+            text: TextSpan(
+              text: w,
+              style: style.copyWith(fontSize: s),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          if (p.width > box.width) return false;
+        }
+        final p = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: style.copyWith(fontSize: s),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: box.width);
+        return p.height <= box.height;
+      }
+
+      while (size > 0.5 && !fits(size)) {
+        size -= 0.25;
+      }
+      return size;
+    }
+
+    const style = TextStyle(fontWeight: FontWeight.w600);
+    final labels = <(String, Rect)>[
+      for (final room in sampleRooms)
+        for (final s in room.sections) (s.name, s.labelBox!),
+      ('Room 1', sampleRooms.first.buttonArea!.bounds),
+      (
+        'Un nombre bastante largo para una sección',
+        const Rect.fromLTWH(0, 0, 200, 90),
+      ),
+    ];
+    // A 360-wide phone, a wide tablet, and a box too small for any size.
+    for (final width in [328.0, 1000.0, 20.0]) {
+      final scale = width / sampleGalleryMap.size!.width;
+      for (final (text, box) in labels) {
+        final size = box.size * scale;
+        expect(
+          fitLabelFontSize(text, style, size),
+          shrinking(text, style, size),
+          reason: '$text at $width',
+        );
+      }
+    }
+  });
+
+  testWidgets('the picture is decoded at the width it is shown', (
+    tester,
+  ) async {
+    await usePhone(tester);
+    await tester.pumpWidget(tourApp(_Probe().view()));
+    final image = tester.widget<Image>(find.byType(Image)).image;
+    final shown = tester.getSize(find.byType(GalleryMapView)).width;
+    expect(
+      (image as ResizeImage).width,
+      (shown * tester.view.devicePixelRatio).ceil(),
+    );
+  });
+
   for (final (mode, picture, colors) in [
     (
       ThemeMode.light,
@@ -255,7 +324,8 @@ void main() {
       await usePhone(tester);
       await tester.pumpWidget(tourApp(_Probe().view(), themeMode: mode));
       final image = tester.widget<Image>(find.byType(Image)).image;
-      expect((image as AssetImage).assetName, picture);
+      final asset = (image as ResizeImage).imageProvider as AssetImage;
+      expect(asset.assetName, picture);
       for (final text in ['Asteroids', 'Room 1', 'Entry']) {
         expect(
           tester.widget<Text>(find.text(text)).style!.color,

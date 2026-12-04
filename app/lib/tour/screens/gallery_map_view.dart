@@ -41,7 +41,10 @@ double fitLabelFontSize(
   Size box, {
   double maxSize = 14,
 }) {
-  final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  final words = [
+    for (final w in text.split(RegExp(r'\s+')))
+      if (w.isNotEmpty) w,
+  ];
   bool fits(double size) {
     TextPainter painter(String s) => TextPainter(
       text: TextSpan(text: s, style: style.copyWith(fontSize: size)),
@@ -60,11 +63,24 @@ double fitLabelFontSize(
     return !tall;
   }
 
-  var size = maxSize;
-  while (size > 0.5 && !fits(size)) {
-    size -= 0.25;
+  // The sizes are maxSize, maxSize - 0.25, and so on, down to the first at
+  // or below 0.5, which is kept without a test. The largest that fits is
+  // used. A smaller size fits wherever a larger one does, so a binary search
+  // finds the same size in about 6 tries instead of up to 54.
+  const step = 0.25;
+  if (fits(maxSize)) return maxSize;
+  final last = ((maxSize - 0.5) / step).ceil();
+  var fitting = last;
+  var tooBig = 0;
+  while (fitting - tooBig > 1) {
+    final mid = (fitting + tooBig) ~/ 2;
+    if (fits(maxSize - mid * step)) {
+      fitting = mid;
+    } else {
+      tooBig = mid;
+    }
   }
-  return size;
+  return maxSize - fitting * step;
 }
 
 /// The gallery floor plan, scaled to the available width, with the room
@@ -130,6 +146,7 @@ class _GalleryMapViewState extends State<GalleryMapView> {
     }
 
     final colors = GalleryMapColors.of(context);
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final labelStyle = TextStyle(
       color: colors.label,
       fontWeight: FontWeight.w600,
@@ -140,6 +157,11 @@ class _GalleryMapViewState extends State<GalleryMapView> {
       builder: (context, constraints) {
         final size = map.size!;
         final scale = constraints.maxWidth / size.width;
+        // Decoded at the width it is shown, not the file's 2940 pixels: about
+        // a fifth of the memory on a phone, and it looks the same.
+        final decodeWidth = constraints.hasBoundedWidth
+            ? (constraints.maxWidth * pixelRatio).ceil()
+            : null;
         Rect toScreen(Rect r) => Rect.fromLTRB(
           r.left * scale,
           r.top * scale,
@@ -239,6 +261,7 @@ class _GalleryMapViewState extends State<GalleryMapView> {
                     label: l10n.galleryMapPictureLabel,
                     child: Image.asset(
                       picture!,
+                      cacheWidth: decodeWidth,
                       fit: BoxFit.fill,
                       excludeFromSemantics: true,
                       errorBuilder: (context, error, stack) {

@@ -171,7 +171,9 @@ void main() {
 
     test('a display needs a number or a name', () {
       expect(Display.fromJson({'name': 'Theater area'})!.number, isNull);
-      expect(Display.fromJson({'number': '13'}), isNull);
+      // A number written as text counts, as in the meteorite records.
+      expect(Display.fromJson({'number': '13'})!.number, 13);
+      expect(Display.fromJson({'number': 'thirteen'}), isNull);
       expect(Display.fromJson({'meteorites': []}), isNull);
       final d = Display.fromJson({
         'number': 13,

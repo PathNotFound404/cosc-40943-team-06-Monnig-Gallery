@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
@@ -17,6 +19,19 @@ import 'tour_harness.dart';
 
 const _notShown =
     'The map could not be shown. Choose a room from the list below.';
+
+/// A gallery whose map is not read until [release] is called.
+class _HeldMap extends FakeGalleryRepository {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<GalleryMap> getMap() async {
+    await _gate.future;
+    return super.getMap();
+  }
+}
 
 /// Taps the map at [point], in map units.
 Future<void> tapMap(WidgetTester tester, Offset point) async {
@@ -143,6 +158,22 @@ void main() {
     await tester.tap(find.widgetWithText(ListTile, 'Room 2'));
     await tester.pumpAndSettle();
     expect(find.text('Collisions'), findsOneWidget);
+  });
+
+  testWidgets('step 2: the map and the rooms are read at once', (tester) async {
+    await usePhone(tester);
+    final gallery = _HeldMap();
+    await tester.pumpWidget(
+      tourApp(const GalleryMapScreen(), gallery: gallery),
+    );
+    await tester.pump();
+    expect(gallery.roomLoads, 1, reason: 'not waiting for the map');
+    expect(find.byType(GalleryMapView), findsNothing);
+
+    gallery.release();
+    await tester.pumpAndSettle();
+    expect(find.byType(GalleryMapView), findsOneWidget);
+    expect(gallery.roomLoads, 1);
   });
 
   testWidgets('3c: with no rooms, "not available" and no map', (tester) async {
