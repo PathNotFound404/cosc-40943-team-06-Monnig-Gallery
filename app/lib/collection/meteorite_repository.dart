@@ -135,7 +135,8 @@ class BundledMeteoriteRepository with ListMeteoriteQueries {
 class FakeMeteoriteRepository with ListMeteoriteQueries {
   FakeMeteoriteRepository([List<Meteorite>? meteorites])
     : _meteorites = List<Meteorite>.unmodifiable(
-        <Meteorite>[...(meteorites ?? sampleMeteorites)]..sort(Meteorite.compareForList),
+        <Meteorite>[...(meteorites ?? sampleMeteorites)]
+          ..sort(Meteorite.compareForList),
       );
 
   final List<Meteorite> _meteorites;

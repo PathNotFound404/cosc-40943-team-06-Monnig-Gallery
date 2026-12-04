@@ -64,59 +64,66 @@ Future<ControllableMeteoriteRepository> _open(
 
 void main() {
   testWidgets(
-      'main flow (steps 1–4, 7–8): loading, then every meteorite by name in '
-      'sort order, and selecting one opens View meteorite', (tester) async {
-    final repo = ControllableMeteoriteRepository(_sample)..hold = true;
-    await pumpApp(tester, repo);
-    await selectTab(tester, 'Database');
+    'main flow (steps 1–4, 7–8): loading, then every meteorite by name in '
+    'sort order, and selecting one opens View meteorite',
+    (tester) async {
+      final repo = ControllableMeteoriteRepository(_sample)..hold = true;
+      await pumpApp(tester, repo);
+      await selectTab(tester, 'Database');
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byType(MeteoriteListItem), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MeteoriteListItem), findsNothing);
 
-    repo.release();
-    await tester.pumpAndSettle();
+      repo.release();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    // A to Z ignoring case, ties by Monnig #, no name last.
-    expect(_shownNumbers(tester), [
-      'M398.1',
-      'M350.1',
-      'M8.29',
-      'M8.3',
-      'M77.1',
-    ]);
-    // Names only: no Monnig # anywhere on the list.
-    expect(find.textContaining('M398'), findsNothing);
-    expect(find.text('abbott'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      // A to Z ignoring case, ties by Monnig #, no name last.
+      expect(_shownNumbers(tester), [
+        'M398.1',
+        'M350.1',
+        'M8.29',
+        'M8.3',
+        'M77.1',
+      ]);
+      // Names only: no Monnig # anywhere on the list.
+      expect(find.textContaining('M398'), findsNothing);
+      expect(find.text('abbott'), findsOneWidget);
 
-    await tester.tap(find.text('Sikhote-Alin'));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<MeteoriteDetailScreen>(find.byType(MeteoriteDetailScreen))
-          .meteorite
-          .monnigNumber,
-      'M350.1',
-    );
-  });
+      await tester.tap(find.text('Sikhote-Alin'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<MeteoriteDetailScreen>(find.byType(MeteoriteDetailScreen))
+            .meteorite
+            .monnigNumber,
+        'M350.1',
+      );
+    },
+  );
 
   group('3a: the meteorites cannot be loaded', () {
     testWidgets(
-        'shows the message and Try again, no exception text, and Try again '
-        'after the fake recovers shows the list', (tester) async {
-      final repo = await _open(tester, _sample, fail: true);
+      'shows the message and Try again, no exception text, and Try again '
+      'after the fake recovers shows the list',
+      (tester) async {
+        final repo = await _open(tester, _sample, fail: true);
 
-      expect(find.text('The meteorites could not be loaded.'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
-      expect(find.textContaining('Exception'), findsNothing);
-      expect(find.byType(MeteoriteListItem), findsNothing);
+        expect(
+          find.text('The meteorites could not be loaded.'),
+          findsOneWidget,
+        );
+        expect(find.text('Try again'), findsOneWidget);
+        expect(find.textContaining('Exception'), findsNothing);
+        expect(find.byType(MeteoriteListItem), findsNothing);
 
-      repo.fail = false;
-      await tester.tap(find.text('Try again'));
-      await tester.pumpAndSettle();
-      expect(find.text('The meteorites could not be loaded.'), findsNothing);
-      expect(find.byType(MeteoriteListItem), findsNWidgets(_sample.length));
-    });
+        repo.fail = false;
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(find.text('The meteorites could not be loaded.'), findsNothing);
+        expect(find.byType(MeteoriteListItem), findsNWidgets(_sample.length));
+      },
+    );
 
     testWidgets('the Map and Settings tabs still open', (tester) async {
       await _open(tester, _sample, fail: true);
@@ -135,52 +142,58 @@ void main() {
     });
   });
 
-  testWidgets('3b: an empty collection shows the no-meteorites message',
-      (tester) async {
+  testWidgets('3b: an empty collection shows the no-meteorites message', (
+    tester,
+  ) async {
     await _open(tester, const []);
     expect(find.text('No meteorites to show.'), findsOneWidget);
     expect(find.byType(MeteoriteListItem), findsNothing);
   });
 
   testWidgets(
-      'steps 5–6 / 6b: with 3,000 records only rows near the screen are '
-      'built, and the list ends after the last one', (tester) async {
-    await _open(tester, syntheticMeteorites(3000));
+    'steps 5–6 / 6b: with 3,000 records only rows near the screen are '
+    'built, and the list ends after the last one',
+    (tester) async {
+      await _open(tester, syntheticMeteorites(3000));
 
-    expect(find.byType(MeteoriteListItem), findsWidgets);
-    expect(
-      tester.widgetList(find.byType(MeteoriteListItem)).length,
-      lessThan(60),
-    );
+      expect(find.byType(MeteoriteListItem), findsWidgets);
+      expect(
+        tester.widgetList(find.byType(MeteoriteListItem)).length,
+        lessThan(60),
+      );
 
-    await _scrollToEnd(tester);
-    expect(_position(tester).extentAfter, 0);
-    expect(find.text('Meteorite 2999'), findsOneWidget);
-    expect(_shownNumbers(tester).last, 'M2999.1');
-    expect(
-      tester.widgetList(find.byType(MeteoriteListItem)).length,
-      lessThan(60),
-    );
-  });
+      await _scrollToEnd(tester);
+      expect(_position(tester).extentAfter, 0);
+      expect(find.text('Meteorite 2999'), findsOneWidget);
+      expect(_shownNumbers(tester).last, 'M2999.1');
+      expect(
+        tester.widgetList(find.byType(MeteoriteListItem)).length,
+        lessThan(60),
+      );
+    },
+  );
 
   testWidgets(
-      '8a: back from View meteorite returns to the same place, and the list '
-      'was loaded once', (tester) async {
-    final repo = await _open(tester, syntheticMeteorites(3000));
-    await _scrollTo(tester, 4000);
+    '8a: back from View meteorite returns to the same place, and the list '
+    'was loaded once',
+    (tester) async {
+      final repo = await _open(tester, syntheticMeteorites(3000));
+      await _scrollTo(tester, 4000);
 
-    await tester.tap(find.byType(MeteoriteListItem).hitTestable().first);
-    await tester.pumpAndSettle();
-    expect(find.byType(MeteoriteDetailScreen), findsOneWidget);
+      await tester.tap(find.byType(MeteoriteListItem).hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(find.byType(MeteoriteDetailScreen), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(_position(tester).pixels, 4000);
-    expect(repo.getAllCalls, 1);
-  });
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, 4000);
+      expect(repo.getAllCalls, 1);
+    },
+  );
 
-  testWidgets('*b: switching to another tab and back keeps the same place',
-      (tester) async {
+  testWidgets('*b: switching to another tab and back keeps the same place', (
+    tester,
+  ) async {
     final repo = await _open(tester, syntheticMeteorites(3000));
     await _scrollTo(tester, 2500);
 
@@ -194,21 +207,23 @@ void main() {
   });
 
   testWidgets(
-      '*a: the search box and Filter are on the list screen, and Filter '
-      'opens Filter (hand-off only)', (tester) async {
-    await _open(tester, _sample);
-    expect(
-      find.descendant(
-        of: find.byType(DatabaseScreen),
-        matching: find.byType(TextField),
-      ),
-      findsOneWidget,
-    );
+    '*a: the search box and Filter are on the list screen, and Filter '
+    'opens Filter (hand-off only)',
+    (tester) async {
+      await _open(tester, _sample);
+      expect(
+        find.descendant(
+          of: find.byType(DatabaseScreen),
+          matching: find.byType(TextField),
+        ),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.byTooltip('Filter'));
-    await tester.pumpAndSettle();
-    expect(find.byType(FilterScreen), findsOneWidget);
-  });
+      await tester.tap(find.byTooltip('Filter'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FilterScreen), findsOneWidget);
+    },
+  );
 
   group('the header is shown in every state (*a)', () {
     void expectHeader() {

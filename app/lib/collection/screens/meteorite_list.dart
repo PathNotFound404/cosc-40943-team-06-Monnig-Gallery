@@ -36,9 +36,7 @@ class MeteoriteList extends StatelessWidget {
           );
         }
         return Column(
-          children: [
-            for (final m in list) MeteoriteListItem(meteorite: m),
-          ],
+          children: [for (final m in list) MeteoriteListItem(meteorite: m)],
         );
       },
     );

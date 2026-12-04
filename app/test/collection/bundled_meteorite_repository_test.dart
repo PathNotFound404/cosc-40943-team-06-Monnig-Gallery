@@ -47,20 +47,29 @@ void main() {
             .toList();
 
     test('ignores case', () {
-      expect(sorted([_m('M2', 'toluca'), _m('M1', 'Abee'), _m('M3', 'beaver')]),
-          ['Abee/M1', 'beaver/M3', 'toluca/M2']);
+      expect(
+        sorted([_m('M2', 'toluca'), _m('M1', 'Abee'), _m('M3', 'beaver')]),
+        ['Abee/M1', 'beaver/M3', 'toluca/M2'],
+      );
     });
 
     test('orders equal names by monnigNumber', () {
       expect(
-        sorted([_m('M8.38', 'Toluca'), _m('M8.29', 'toluca'), _m('M8.3', 'Toluca')]),
+        sorted([
+          _m('M8.38', 'Toluca'),
+          _m('M8.29', 'toluca'),
+          _m('M8.3', 'Toluca'),
+        ]),
         ['toluca/M8.29', 'Toluca/M8.3', 'Toluca/M8.38'],
       );
     });
 
     test('puts records with no name last', () {
-      expect(sorted([_m('M1', ''), _m('M2', 'Zagami'), _m('M0', '')]),
-          ['Zagami/M2', '/M0', '/M1']);
+      expect(sorted([_m('M1', ''), _m('M2', 'Zagami'), _m('M0', '')]), [
+        'Zagami/M2',
+        '/M0',
+        '/M1',
+      ]);
     });
   });
 
@@ -82,40 +91,48 @@ void main() {
       });
     });
 
-    test('after a failure the next getAll() reads again and can succeed',
-        () async {
-      final bundle = _TestBundle('not json');
-      final repo = _repo(bundle);
-      await expectLater(repo.getAll(), throwsA(isA<ContentLoadException>()));
+    test(
+      'after a failure the next getAll() reads again and can succeed',
+      () async {
+        final bundle = _TestBundle('not json');
+        final repo = _repo(bundle);
+        await expectLater(repo.getAll(), throwsA(isA<ContentLoadException>()));
 
-      bundle.text = jsonEncode([
-        {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
-      ]);
-      final list = await repo.getAll();
-      expect(list.single.meteoriteName, 'Abee');
-      expect(bundle.reads, 2);
-    });
+        bundle.text = jsonEncode([
+          {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
+        ]);
+        final list = await repo.getAll();
+        expect(list.single.meteoriteName, 'Abee');
+        expect(bundle.reads, 2);
+      },
+    );
 
-    test('two calls during one load read the asset once and get one result',
-        () async {
-      final bundle = _TestBundle(jsonEncode([
-        {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
-      ]))..gate = Completer<void>();
-      final repo = _repo(bundle);
+    test(
+      'two calls during one load read the asset once and get one result',
+      () async {
+        final bundle = _TestBundle(
+          jsonEncode([
+            {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
+          ]),
+        )..gate = Completer<void>();
+        final repo = _repo(bundle);
 
-      final first = repo.getAll();
-      final second = repo.getAll();
-      bundle.gate!.complete();
-      final results = await Future.wait([first, second]);
+        final first = repo.getAll();
+        final second = repo.getAll();
+        bundle.gate!.complete();
+        final results = await Future.wait([first, second]);
 
-      expect(bundle.reads, 1);
-      expect(identical(results[0], results[1]), isTrue);
-    });
+        expect(bundle.reads, 1);
+        expect(identical(results[0], results[1]), isTrue);
+      },
+    );
 
     test('a successful load is kept for the rest of the launch', () async {
-      final bundle = _TestBundle(jsonEncode([
-        {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
-      ]));
+      final bundle = _TestBundle(
+        jsonEncode([
+          {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
+        ]),
+      );
       final repo = _repo(bundle);
       await repo.getAll();
       await repo.getAll();
@@ -128,60 +145,82 @@ void main() {
   });
 
   group('3c: unreadable records', () {
-    test('non-objects and records with no monnigNumber are left out',
-        () async {
-      final list = await _repo(_TestBundle(jsonEncode([
-        42,
-        'text',
-        null,
-        [1, 2],
-        {'meteoriteName': 'No number'},
-        {'monnigNumber': '   ', 'meteoriteName': 'Blank number'},
-        {'monnigNumber': 'M2', 'meteoriteName': 'Kept'},
-      ]))).getAll();
+    test('non-objects and records with no monnigNumber are left out', () async {
+      final list = await _repo(
+        _TestBundle(
+          jsonEncode([
+            42,
+            'text',
+            null,
+            [1, 2],
+            {'meteoriteName': 'No number'},
+            {'monnigNumber': '   ', 'meteoriteName': 'Blank number'},
+            {'monnigNumber': 'M2', 'meteoriteName': 'Kept'},
+          ]),
+        ),
+      ).getAll();
       expect(list.map((m) => m.monnigNumber), ['M2']);
     });
 
-    test('empty, blank, oversized and wrongly typed values never throw',
-        () async {
-      final long = 'A' * 1000;
-      final list = await _repo(_TestBundle(jsonEncode([
-        {'monnigNumber': 'M1', 'meteoriteName': ''},
-        {'monnigNumber': 'M2', 'meteoriteName': '   '},
-        {'monnigNumber': 'M3', 'meteoriteName': long},
-        {'monnigNumber': 'M4', 'meteoriteName': ['a', 'list']},
-        {'monnigNumber': 'M5', 'meteoriteName': {'an': 'object'}},
-        {'monnigNumber': 398, 'meteoriteName': 'Numeric number'},
-        {
-          'monnigNumber': 'M6',
-          'meteoriteName': 'Odd fields',
-          'images': 'not a list',
-          'onDisplay': 'Yes',
-          'fall': 'No',
-          'description': 7,
-        },
-      ]))).getAll();
+    test(
+      'empty, blank, oversized and wrongly typed values never throw',
+      () async {
+        final long = 'A' * 1000;
+        final list = await _repo(
+          _TestBundle(
+            jsonEncode([
+              {'monnigNumber': 'M1', 'meteoriteName': ''},
+              {'monnigNumber': 'M2', 'meteoriteName': '   '},
+              {'monnigNumber': 'M3', 'meteoriteName': long},
+              {
+                'monnigNumber': 'M4',
+                'meteoriteName': ['a', 'list'],
+              },
+              {
+                'monnigNumber': 'M5',
+                'meteoriteName': {'an': 'object'},
+              },
+              {'monnigNumber': 398, 'meteoriteName': 'Numeric number'},
+              {
+                'monnigNumber': 'M6',
+                'meteoriteName': 'Odd fields',
+                'images': 'not a list',
+                'onDisplay': 'Yes',
+                'fall': 'No',
+                'description': 7,
+              },
+            ]),
+          ),
+        ).getAll();
 
-      Meteorite byNumber(String n) =>
-          list.firstWhere((m) => m.monnigNumber == n);
-      expect(list, hasLength(7));
-      // A blank, whitespace-only or wrongly typed name is kept with no name.
-      for (final n in ['M1', 'M2', 'M4', 'M5']) {
-        expect(byNumber(n).meteoriteName, isEmpty, reason: n);
-      }
-      expect(byNumber('M3').meteoriteName, long);
-      // A numeric monnigNumber is kept as its text.
-      expect(byNumber('398').meteoriteName, 'Numeric number');
-      expect(byNumber('M6').images, isEmpty);
-      // Records with no name sort last.
-      expect(list.take(3).map((m) => m.meteoriteName),
-          [long, 'Numeric number', 'Odd fields']);
-    });
+        Meteorite byNumber(String n) =>
+            list.firstWhere((m) => m.monnigNumber == n);
+        expect(list, hasLength(7));
+        // A blank, whitespace-only or wrongly typed name is kept with no name.
+        for (final n in ['M1', 'M2', 'M4', 'M5']) {
+          expect(byNumber(n).meteoriteName, isEmpty, reason: n);
+        }
+        expect(byNumber('M3').meteoriteName, long);
+        // A numeric monnigNumber is kept as its text.
+        expect(byNumber('398').meteoriteName, 'Numeric number');
+        expect(byNumber('M6').images, isEmpty);
+        // Records with no name sort last.
+        expect(list.take(3).map((m) => m.meteoriteName), [
+          long,
+          'Numeric number',
+          'Odd fields',
+        ]);
+      },
+    );
 
     test('the returned list cannot be changed by a screen', () async {
-      final list = await _repo(_TestBundle(jsonEncode([
-        {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
-      ]))).getAll();
+      final list = await _repo(
+        _TestBundle(
+          jsonEncode([
+            {'monnigNumber': 'M1', 'meteoriteName': 'Abee'},
+          ]),
+        ),
+      ).getAll();
       expect(() => list.add(_m('M2', 'X')), throwsUnsupportedError);
     });
   });
@@ -192,8 +231,11 @@ void main() {
       _m('M1', ''),
       _m('M3', 'Abee'),
     ]);
-    expect((await fake.getAll()).map((m) => m.monnigNumber),
-        ['M3', 'M2', 'M1']);
+    expect((await fake.getAll()).map((m) => m.monnigNumber), [
+      'M3',
+      'M2',
+      'M1',
+    ]);
   });
 
   // The committed file, through the real repository (SCA-full-collection).

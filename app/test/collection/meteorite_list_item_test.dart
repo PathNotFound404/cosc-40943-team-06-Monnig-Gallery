@@ -37,14 +37,15 @@ Future<void> _openDatabase(
   await tester.pumpAndSettle();
 }
 
-MeteoriteListItem _row(WidgetTester tester, String monnigNumber) =>
-    tester.widgetList<MeteoriteListItem>(find.byType(MeteoriteListItem))
-        .firstWhere((r) => r.meteorite.monnigNumber == monnigNumber);
+MeteoriteListItem _row(WidgetTester tester, String monnigNumber) => tester
+    .widgetList<MeteoriteListItem>(find.byType(MeteoriteListItem))
+    .firstWhere((r) => r.meteorite.monnigNumber == monnigNumber);
 
 void main() {
   group('3c1: a record with no name', () {
-    testWidgets('shows [NOT INDICATED] in English and opens View meteorite',
-        (tester) async {
+    testWidgets('shows [NOT INDICATED] in English and opens View meteorite', (
+      tester,
+    ) async {
       await _openDatabase(tester, [_noName, _noImages]);
       expect(find.text('[NOT INDICATED]'), findsOneWidget);
 
@@ -57,11 +58,10 @@ void main() {
     });
 
     testWidgets('shows [NO INDICADO] in Spanish', (tester) async {
-      await _openDatabase(
-        tester,
-        [_noName, _noImages],
-        language: AppLanguage.spanish,
-      );
+      await _openDatabase(tester, [
+        _noName,
+        _noImages,
+      ], language: AppLanguage.spanish);
       expect(find.text('[NO INDICADO]'), findsOneWidget);
     });
   });
@@ -75,8 +75,7 @@ void main() {
     );
   });
 
-  testWidgets(
-      'step 4 / 4a: no images, or an image that cannot load, shows the '
+  testWidgets('step 4 / 4a: no images, or an image that cannot load, shows the '
       'placeholder, and both rows can be selected', (tester) async {
     await _openDatabase(tester, [_noImages, _badImage]);
 
@@ -106,69 +105,72 @@ void main() {
 
   group('Accessibility', () {
     testWidgets(
-        "each row's label is its name, or the missing-field text, and the "
-        'thumbnail adds no node', (tester) async {
-      final handle = tester.ensureSemantics();
-      await _openDatabase(tester, [_noName, _noImages]);
+      "each row's label is its name, or the missing-field text, and the "
+      'thumbnail adds no node',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _openDatabase(tester, [_noName, _noImages]);
 
-      expect(find.bySemanticsLabel('Abee'), findsOneWidget);
-      expect(find.bySemanticsLabel('[NOT INDICATED]'), findsOneWidget);
-      final node = tester.getSemantics(find.byWidget(_row(tester, 'M1.1')));
-      expect(node, containsSemantics(label: 'Abee', isButton: true));
-      // excludeSemantics: the row is one node, so the thumbnail and the
-      // chevron have none of their own.
-      expect(node.childrenCount, 0);
-      handle.dispose();
-    });
+        expect(find.bySemanticsLabel('Abee'), findsOneWidget);
+        expect(find.bySemanticsLabel('[NOT INDICATED]'), findsOneWidget);
+        final node = tester.getSemantics(find.byWidget(_row(tester, 'M1.1')));
+        expect(node, containsSemantics(label: 'Abee', isButton: true));
+        // excludeSemantics: the row is one node, so the thumbnail and the
+        // chevron have none of their own.
+        expect(node.childrenCount, 0);
+        handle.dispose();
+      },
+    );
 
     testWidgets(
-        'at the largest preference size with a device scale of 2.0, no row '
-        'overflows and a 1,000-character name is not cut off', (tester) async {
-      final longName = '${List.filled(200, 'Wide').join(' ')}A';
-      expect(longName.length, 1000);
-      // The row alone, at the text scale the app would apply: the largest
-      // preference size times a device scale of 2.0 (applyTextSize).
-      final scale = TextSize.values.last.scale * 2.0;
+      'at the largest preference size with a device scale of 2.0, no row '
+      'overflows and a 1,000-character name is not cut off',
+      (tester) async {
+        final longName = '${List.filled(200, 'Wide').join(' ')}A';
+        expect(longName.length, 1000);
+        // The row alone, at the text scale the app would apply: the largest
+        // preference size times a device scale of 2.0 (applyTextSize).
+        final scale = TextSize.values.last.scale * 2.0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(scale),
-              ),
-              child: Scaffold(
-                body: ListView(
-                  children: [
-                    MeteoriteListItem(
-                      meteorite: Meteorite(
-                        monnigNumber: 'M5.1',
-                        meteoriteName: longName,
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: ListView(
+                    children: [
+                      MeteoriteListItem(
+                        meteorite: Meteorite(
+                          monnigNumber: 'M5.1',
+                          meteoriteName: longName,
+                        ),
                       ),
-                    ),
-                    const MeteoriteListItem(meteorite: _noName),
-                    const MeteoriteListItem(meteorite: _noImages),
-                  ],
+                      const MeteoriteListItem(meteorite: _noName),
+                      const MeteoriteListItem(meteorite: _noImages),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // An overflow would have failed the test with a FlutterError.
-      expect(tester.takeException(), isNull);
-      final text = tester.widget<Text>(find.text(longName));
-      expect(text.maxLines, isNull);
-      expect(text.overflow, isNot(TextOverflow.ellipsis));
-      // The row grew to hold every line rather than clipping the name.
-      expect(
-        tester.getSize(find.byType(MeteoriteListItem).first).height,
-        greaterThan(tester.getSize(find.text(longName)).height - 1),
-      );
-    });
+        // An overflow would have failed the test with a FlutterError.
+        expect(tester.takeException(), isNull);
+        final text = tester.widget<Text>(find.text(longName));
+        expect(text.maxLines, isNull);
+        expect(text.overflow, isNot(TextOverflow.ellipsis));
+        // The row grew to hold every line rather than clipping the name.
+        expect(
+          tester.getSize(find.byType(MeteoriteListItem).first).height,
+          greaterThan(tester.getSize(find.text(longName)).height - 1),
+        );
+      },
+    );
   });
 }
