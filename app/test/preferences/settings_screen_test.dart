@@ -58,15 +58,10 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the mocks and placeholders change nothing', (
+  testWidgets('3c, 3d: the mock and placeholders change nothing', (
     tester,
   ) async {
     await openSettings(tester);
-    await tester.ensureVisible(find.byType(Slider));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(Slider), const Offset(500, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('Voice speed: 1.5x'), findsOneWidget);
     await tap(tester, 'Captions');
     expect(
       tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
