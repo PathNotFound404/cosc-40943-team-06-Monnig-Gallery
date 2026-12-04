@@ -76,7 +76,6 @@
 
   "exhibitLoadFailed": "No se pudo cargar esta exhibición.",
   "meteoritesLabel": "Meteoritos",
-  "noPhotoAvailable": "No hay foto disponible",
 
   "tourPlace": "{room}, sección {position} de {count}",
   "tourEntering": "Está entrando en {room}",

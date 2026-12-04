@@ -512,12 +512,6 @@ abstract class AppLocalizations {
   /// **'Meteorites'**
   String get meteoritesLabel;
 
-  /// No description provided for @noPhotoAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No photo available'**
-  String get noPhotoAvailable;
-
   /// No description provided for @tourPlace.
   ///
   /// In en, this message translates to:
