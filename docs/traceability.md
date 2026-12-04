@@ -108,7 +108,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 
 | Use case or FR | Build | Verify | Release | Design | Code | Tests |
 |---|---|---|---|---|---|---|
-| `UC-DAT-browse-database` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md#uc-dat-browse-database-browsing-the-meteorite-list) |  |  |
+| `UC-DAT-browse-database` | ✅ Built | 🟡 Partial | `v0.1.0` | [design/dat.md](design/dat.md#uc-dat-browse-database-browsing-the-meteorite-list) | `app/lib/collection/screens/database_screen.dart`, `meteorite_list_item.dart`, `meteorite_repository.dart` (`BundledMeteoriteRepository`), `meteorite.dart` (`compareForList`), `app/lib/shared/` | `app/test/collection/database_screen_test.dart` (main, 3a, 3b, 5–6/6b, 8a, \*a, \*b, header in every state), `meteorite_list_item_test.dart` (3c1, 4a, accessibility), `bundled_meteorite_repository_test.dart` (sort order, 3a, 3b, 3c, full collection). Gap: the Import row is not built (design's import not built), and the suite has not yet been run in CI |
 | `FR-DATA-load-failure` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-DATA-missing-field` | 📐 Designed |  | `v0.1.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-CONTENT-visitor-read-only` | ❌ Not started |  | `v0.1.0` |  |  |  |

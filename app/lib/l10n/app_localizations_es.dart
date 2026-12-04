@@ -170,6 +170,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notIndicated => '[NO INDICADO]';
 
   @override
+  String get meteoritesLoadFailed => 'No se pudieron cargar los meteoritos.';
+
+  @override
+  String get noMeteorites => 'No hay meteoritos para mostrar.';
+
+  @override
+  String get contentLoadFailed => 'No se pudo cargar este contenido.';
+
+  @override
+  String get tryAgain => 'Reintentar';
+
+  @override
   String get fieldMonnigNumber => 'N.º Monnig';
 
   @override
