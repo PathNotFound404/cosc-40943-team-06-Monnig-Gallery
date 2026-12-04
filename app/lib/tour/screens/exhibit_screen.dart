@@ -52,7 +52,7 @@ class _ExhibitScreenState extends State<ExhibitScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.display.listsNumbers) {
+    if (DisplayContents.needsLookup(widget.display)) {
       _load();
     } else {
       _rows = DisplayContents.withoutLookup(widget.display);
@@ -66,7 +66,11 @@ class _ExhibitScreenState extends State<ExhibitScreen> {
     if (_status != _Status.loading) setState(() => _status = _Status.loading);
     final repository = context.read<MeteoriteRepository>();
     try {
-      final rows = await DisplayContents.resolve(widget.display, repository);
+      final rows = await DisplayContents.resolve(
+        widget.section,
+        widget.display,
+        repository,
+      );
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _rows = rows;
