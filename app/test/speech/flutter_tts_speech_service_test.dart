@@ -163,6 +163,14 @@ void main() {
         onProgress: offsets.add,
       );
       await settle();
+      // Left over from an earlier paragraph: this one has not started.
+      await engineSays('speak.onProgress', {
+        'text': 'Earlier.',
+        'start': '3',
+        'end': '8',
+        'word': 'lier',
+      });
+      await engineSays('speak.onStart', true);
       await engineSays('speak.onProgress', {
         'text': 'Hello there.',
         'start': '6',

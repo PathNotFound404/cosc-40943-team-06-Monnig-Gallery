@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/speech/reading_session.dart';
@@ -223,6 +225,295 @@ void main() {
 
     expect(speech.chooseVoiceCalls, ['en', 'es']);
     expect(speech.spoken.last.voice.languageCode, 'es');
+  });
+
+  group('UC-TTS-control-playback', () {
+    const text = 'First paragraph.\n\nSecond paragraph.\n\nThird.';
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    /// Starts reading [text] and leaves paragraph 0 being read.
+    Future<void> startReading() async {
+      speech.holdOpen = true;
+      unawaited(session.start(text));
+      await settle();
+    }
+
+    test('1 to 4: Pause silences the engine, Resume reads the rest', () async {
+      await startReading();
+      speech.progress(6);
+      await session.pause();
+
+      expect(session.playbackState, PlaybackState.paused);
+      expect(session.pausedAt, 6);
+      expect(speech.stopCount, 1);
+      expect(speech.spoken.length, 1);
+
+      unawaited(session.resume());
+      await settle();
+      expect(session.playbackState, PlaybackState.reading);
+      expect(session.pausedAt, isNull);
+      expect(speech.spoken.last.text, 'paragraph.');
+    });
+
+    test('pause position: offsets add up over a second pause', () async {
+      await startReading();
+      speech.progress(6);
+      await session.pause();
+      unawaited(session.resume());
+      await settle();
+      speech.progress(4);
+      await session.pause();
+
+      expect(session.pausedAt, 10);
+      unawaited(session.resume());
+      await settle();
+      expect(speech.spoken.last.text, 'graph.');
+
+      // The next paragraph is read whole.
+      speech.complete();
+      await settle();
+      expect(speech.spoken.last.text, 'Second paragraph.');
+    });
+
+    test('pause position: with no progress, Resume restarts (OI-22)', () async {
+      await startReading();
+      await session.pause();
+      expect(session.pausedAt, 0);
+
+      unawaited(session.resume());
+      await settle();
+      expect(speech.spoken.last.text, 'First paragraph.');
+    });
+
+    test('pause position: a skip or Replay clears pausedAt', () async {
+      await startReading();
+      speech.progress(6);
+      await session.pause();
+      await session.skipForward();
+      expect(session.pausedAt, isNull);
+
+      unawaited(session.resume());
+      await settle();
+      speech.progress(7);
+      await session.pause();
+      unawaited(session.replay());
+      await settle();
+      expect(session.pausedAt, isNull);
+      expect(speech.spoken.last.text, 'First paragraph.');
+    });
+
+    test('5 to 8: Skip forward and back start a paragraph', () async {
+      await startReading();
+      unawaited(session.skipForward());
+      await settle();
+      expect(session.currentParagraph, 1);
+      expect(speech.spoken.last.text, 'Second paragraph.');
+
+      speech.progress(7);
+      unawaited(session.skipBack());
+      await settle();
+      expect(session.currentParagraph, 0);
+      expect(speech.spoken.last.text, 'First paragraph.');
+      expect(session.playbackState, PlaybackState.reading);
+    });
+
+    test('stale result: Skip forward advances exactly once', () async {
+      await startReading();
+      unawaited(session.skipForward()); // cancels paragraph 0
+      await settle();
+
+      expect(session.currentParagraph, 1);
+      expect(speech.spoken.length, 2);
+      expect(session.playbackState, PlaybackState.reading);
+      expect(session.failure, isNull);
+    });
+
+    test('two quick skips move two paragraphs and speak once more', () async {
+      await startReading();
+      unawaited(session.skipForward());
+      unawaited(session.skipForward());
+      await settle();
+
+      expect(session.currentParagraph, 2);
+      expect(speech.spoken.map((s) => s.text), ['First paragraph.', 'Third.']);
+    });
+
+    test('5a: a skip while paused speaks nothing and stays paused', () async {
+      await startReading();
+      await session.pause();
+      await session.skipForward();
+
+      expect(session.playbackState, PlaybackState.paused);
+      expect(session.currentParagraph, 1);
+      expect(speech.spoken.length, 1);
+
+      unawaited(session.resume());
+      await settle();
+      expect(speech.spoken.last.text, 'Second paragraph.');
+    });
+
+    test('5b: Skip forward while paused on the last paragraph', () async {
+      await startReading();
+      await session.pause();
+      await session.skipForward();
+      await session.skipForward();
+      await session.skipForward();
+
+      expect(session.playbackState, PlaybackState.finished);
+      expect(speech.spoken.length, 1);
+      unawaited(session.replay());
+      await settle();
+      expect(speech.spoken.last.text, 'First paragraph.');
+    });
+
+    test('6a: Skip forward on the last paragraph while reading', () async {
+      await startReading();
+      unawaited(session.skipForward());
+      unawaited(session.skipForward());
+      await settle();
+      final stops = speech.stopCount;
+      await session.skipForward();
+      await settle();
+
+      expect(session.playbackState, PlaybackState.finished);
+      expect(session.failure, isNull);
+      expect(speech.stopCount, stops + 1);
+    });
+
+    test('8a: Skip back on the first paragraph restarts it', () async {
+      await startReading();
+      unawaited(session.skipBack());
+      await settle();
+      expect(session.currentParagraph, 0);
+      expect(speech.spoken.map((s) => s.text), [
+        'First paragraph.',
+        'First paragraph.',
+      ]);
+
+      speech.progress(6);
+      await session.pause();
+      await session.skipBack();
+      expect(session.playbackState, PlaybackState.paused);
+      expect(session.pausedAt, isNull);
+    });
+
+    test('9 to 11, 11a: Replay, read to the end, no more skips', () async {
+      await session.start(text);
+      expect(session.playbackState, PlaybackState.finished);
+      speech.spoken.clear();
+
+      await session.pause();
+      await session.resume();
+      await session.skipForward();
+      await session.skipBack();
+      expect(session.playbackState, PlaybackState.finished);
+      expect(speech.spoken, isEmpty);
+
+      await session.replay(); // 9a, from finished
+      expect(speech.spoken.length, 3);
+      expect(session.playbackState, PlaybackState.finished);
+    });
+
+    test('controls do nothing before reading starts', () async {
+      await session.pause();
+      await session.resume();
+      await session.skipForward();
+      await session.skipBack();
+      await session.replay();
+      expect(session.playbackState, PlaybackState.idle);
+      expect(speech.spoken, isEmpty);
+      expect(speech.stopCount, 0);
+    });
+
+    test('*a: leaving while paused forgets the position', () async {
+      await startReading();
+      speech.progress(6);
+      await session.pause();
+      await session.stop();
+
+      expect(session.playbackState, PlaybackState.idle);
+      expect(session.pausedAt, isNull);
+      expect(session.paragraphs, isEmpty);
+    });
+
+    test('*b: interrupt pauses while reading, and only then', () async {
+      await session.interrupt();
+      expect(session.playbackState, PlaybackState.idle);
+
+      await startReading();
+      speech.progress(6);
+      await session.interrupt();
+      expect(session.playbackState, PlaybackState.paused);
+      expect(session.pausedAt, 6);
+
+      await session.interrupt(); // again while paused: no change
+      await settle();
+      expect(session.playbackState, PlaybackState.paused);
+      expect(session.pausedAt, 6);
+      expect(speech.spoken.length, 1, reason: 'never resumes by itself');
+
+      await session.skipForward();
+      await session.skipForward();
+      await session.skipForward();
+      await session.interrupt();
+      expect(session.playbackState, PlaybackState.finished);
+    });
+
+    for (final (name, control) in <(String, Future<void> Function())>[
+      ('Resume', () => session.resume()),
+      ('Skip forward', () => session.skipForward()),
+      ('Skip back', () => session.skipBack()),
+      ('Replay', () => session.replay()),
+    ]) {
+      test('*d: an engine error on $name finishes with the failure', () async {
+        await startReading();
+        // A paused skip speaks nothing, so only Resume and Replay start
+        // from paused.
+        if (name == 'Resume') await session.pause();
+        speech.speakResults.add(SpeechResult.engineError);
+        await control();
+
+        expect(session.playbackState, PlaybackState.finished);
+        expect(session.failure, ReadingFailure.engineError);
+
+        // *d3: Replay with a working engine reads from paragraph 0.
+        speech.holdOpen = false;
+        speech.spoken.clear();
+        await session.replay();
+        expect(session.failure, isNull);
+        expect(speech.spoken.first.text, 'First paragraph.');
+      });
+    }
+
+    test('*d: the voice being gone on a skip reads nothing else', () async {
+      await startReading();
+      prefs = const VisitorPreferences(language: AppLanguage.spanish);
+      speech.voiceResults.add(const NoVoice());
+      await session.skipForward();
+
+      expect(session.playbackState, PlaybackState.finished);
+      expect(session.failure, ReadingFailure.noVoice);
+      expect(speech.spoken.length, 1);
+    });
+
+    test('other settings: a new speed and language apply on a skip', () async {
+      await startReading();
+      prefs = const VisitorPreferences(
+        language: AppLanguage.spanish,
+        voiceSpeed: 1.5,
+      );
+      unawaited(session.skipForward());
+      await settle();
+      expect(speech.spoken.last.speed, 1.5);
+      expect(speech.spoken.last.voice.languageCode, 'es');
+
+      prefs = const VisitorPreferences(voiceSpeed: 0.75);
+      unawaited(session.replay());
+      await settle();
+      expect(speech.spoken.last.speed, 0.75);
+      expect(speech.spoken.last.voice.languageCode, 'en');
+    });
   });
 
   test('one reader: stopping a session that is not reading leaves the engine alone', () async {
