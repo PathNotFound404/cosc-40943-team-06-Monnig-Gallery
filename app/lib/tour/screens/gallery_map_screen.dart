@@ -52,8 +52,11 @@ class _GalleryMapScreenState extends State<GalleryMapScreen> {
     if (_status != _Status.loading) setState(() => _status = _Status.loading);
     final repository = context.read<GalleryRepository>();
     try {
-      final map = await repository.getMap();
+      // Both files are read at once. getMap never throws, so only the rooms
+      // can fail.
+      final mapLoad = repository.getMap();
       final rooms = await repository.getRooms();
+      final map = await mapLoad;
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _map = map;
