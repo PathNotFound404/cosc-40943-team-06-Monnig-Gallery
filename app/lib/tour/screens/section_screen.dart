@@ -8,8 +8,10 @@ import 'exhibit_screen.dart';
 /// One gallery section and its display cases
 /// (`UC-TOUR-browse-gallery-section`).
 class SectionScreen extends StatelessWidget {
-  const SectionScreen({super.key, required this.section});
+  const SectionScreen({super.key, required this.room, required this.section});
 
+  /// The room the section is in. `UC-TOUR-browse-gallery-section` shows it.
+  final Room room;
   final Section section;
 
   @override

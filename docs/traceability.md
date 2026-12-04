@@ -130,7 +130,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-TTS-stop-on-leave` | ✅ Built | ✅ Verified | `v0.2.0` | `design/tts.md` | `speech/listen_button.dart` | `test/speech/listen_button_test.dart`: Back, pushed screen, tab switch, after finish |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
 | `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |
-| `UC-TOUR-view-gallery-map` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
+| `UC-TOUR-view-gallery-map` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tour.md` | `app/lib/tour/screens/gallery_map_screen.dart`, `gallery_map_view.dart`, `room_screen.dart`; `app/lib/tour/gallery.dart`, `gallery_repository.dart`; `app/lib/shared/` | `app/test/tour/gallery_map_screen_test.dart` (main, 3a, 3b, 3c, 5b, 6a, 6b, 6d, 8a, *a, language, text size), `gallery_map_view_test.dart` (main, 3b, 4a labels and text size, 5a, 5b, dark mode), `gallery_repository_test.dart` (3a, 3b, bad data), `bundled_content_test.dart` (bundled content). Not run: the manual tap-size, dark-mode and VoiceOver/TalkBack passes. 2a and 6c cannot happen in 1.0 |
 | `UC-TOUR-browse-gallery-section` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-view-exhibit` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-take-self-guided-tour` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
