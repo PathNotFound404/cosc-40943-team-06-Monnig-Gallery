@@ -51,14 +51,16 @@
   "model3dTitle": "Modelo 3D",
   "noResults": "No se encontraron meteoritos",
   "notIndicated": "[NO INDICADO]",
+  "meteoritesLoadFailed": "No se pudieron cargar los meteoritos.",
+  "noMeteorites": "No hay meteoritos para mostrar.",
+  "contentLoadFailed": "No se pudo cargar este contenido.",
+  "tryAgain": "Reintentar",
   "fieldMonnigNumber": "N.º Monnig",
   "fieldClass": "Clase",
   "fieldGroup": "Grupo",
   "fieldLocation": "Lugar del hallazgo",
   "fieldDateFound": "Fecha del hallazgo",
 
-  "contentLoadFailed": "No se pudo cargar esta información.",
-  "tryAgain": "Intentar de nuevo",
   "loading": "Cargando",
   "notTranslated": "Sin traducir",
   "galleryMapLoadFailed": "No se pudo cargar el mapa de la galería.",
@@ -74,5 +76,10 @@
   "listen": "Escuchar",
   "pause": "Pausar",
   "resume": "Reanudar",
-  "replay": "Repetir"
+  "replay": "Repetir",
+  "listenReading": "Leyendo en voz alta…",
+  "listenNotTranslated": "Esta descripción no está disponible en el idioma seleccionado, por lo que no se puede leer en voz alta.",
+  "listenNoVoice": "No hay una voz disponible para este idioma en este dispositivo.",
+  "listenCouldNotStart": "No se pudo iniciar la lectura.",
+  "listenReadingFailed": "No se pudo continuar la lectura."
 }

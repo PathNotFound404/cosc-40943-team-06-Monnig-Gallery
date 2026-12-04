@@ -154,6 +154,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notIndicated => '[NOT INDICATED]';
 
   @override
+  String get meteoritesLoadFailed => 'The meteorites could not be loaded.';
+
+  @override
+  String get noMeteorites => 'No meteorites to show.';
+
+  @override
+  String get contentLoadFailed => 'This content could not be loaded.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
   String get fieldMonnigNumber => 'Monnig #';
 
   @override
@@ -167,12 +179,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDateFound => 'Date found';
-
-  @override
-  String get contentLoadFailed => 'This information could not be loaded.';
-
-  @override
-  String get tryAgain => 'Try again';
 
   @override
   String get loading => 'Loading';
@@ -219,4 +225,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replay => 'Replay';
+
+  @override
+  String get listenReading => 'Reading aloud…';
+
+  @override
+  String get listenNotTranslated =>
+      'This description is not available in the selected language, so it cannot be read aloud.';
+
+  @override
+  String get listenNoVoice =>
+      'A voice for this language is not available on this device.';
+
+  @override
+  String get listenCouldNotStart => 'Reading could not start.';
+
+  @override
+  String get listenReadingFailed => 'Reading could not continue.';
 }
