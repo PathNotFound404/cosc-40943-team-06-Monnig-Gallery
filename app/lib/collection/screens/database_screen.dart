@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/content_error_view.dart';
 import '../../shared/placeholder_page.dart';
+import '../../shared/screen_title.dart';
 import '../meteorite.dart';
 import '../meteorite_repository.dart';
 import 'favorites_screen.dart';
@@ -77,7 +78,6 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.databaseTitle),
         actions: [
           // In the app bar, so it is always visible (*a, filter hand-off).
           IconButton(
@@ -90,6 +90,12 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       body: CustomScrollView(
         key: const PageStorageKey('database-list'),
         slivers: [
+          // Its own sliver, above the header: the title scrolls with the
+          // page and wraps at every text size.
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            sliver: SliverToBoxAdapter(child: ScreenTitle(l10n.databaseTitle)),
+          ),
           SliverToBoxAdapter(child: _header(l10n)),
           _body(l10n),
         ],

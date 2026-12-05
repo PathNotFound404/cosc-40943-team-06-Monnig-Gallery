@@ -37,6 +37,7 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 | 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
 | 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their sections, and the gallery map has its own file, from the `UC-TOUR-view-gallery-map` and `UC-TOUR-browse-gallery-section` designs ([tour.md](tour.md)) |
 | 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §3, §5.1, §5.2 and §8.1: the device maps app, opened by Directions, from the `UC-TOUR-view-visitor-info` design ([tour.md](tour.md)) |
+| 0.4 | 2026-12-04 | Koen Dolezar (drafted with Claude) | §8.2.4: screen titles go in the page as `ScreenTitle`, not in the app bar, so they wrap at every text size (the team chose this on 2026-12-04) |
 
 ---
 
@@ -302,6 +303,7 @@ Release 1.0 calls no API. The content files are its interface. There is one JSON
 - Every interface string comes from the localization files (gen-l10n), never a literal.
 - Every color and font comes from the app theme, never a literal (`CO-monnig-branding`, `FR-PREF-apply-everywhere`).
 - Every control and image has a semantics label (`USE-screen-reader`).
+- A screen's title is a `ScreenTitle` at the top of the page, never an app bar title. The app bar holds only Back and the screen's actions. An app bar title is one line cut off with "…", so long titles were lost at Extra large and in Spanish; `ScreenTitle` wraps, and screen readers still hear it as a heading that names the screen (`USE-text-scaling`, `USE-screen-reader`). Shown in [`screen_title.dart`](../../app/lib/shared/screen_title.dart).
 
 **Why:** the team is new to Flutter, and an agent starts every session with no memory, so one written way to do each thing keeps screens consistent. **Shown in:** not yet.
 
