@@ -90,6 +90,12 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       body: CustomScrollView(
         key: const PageStorageKey('database-list'),
         slivers: [
+          // Its own sliver, above the header: the title scrolls with the
+          // page and wraps at every text size.
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            sliver: SliverToBoxAdapter(child: ScreenTitle(l10n.databaseTitle)),
+          ),
           SliverToBoxAdapter(child: _header(l10n)),
           _body(l10n),
         ],
@@ -104,8 +110,6 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ScreenTitle(l10n.databaseTitle),
-          const SizedBox(height: 16),
           // UC-DAT-search-database makes this box search
           // (MeteoriteSearchField in docs/design/dat.md).
           TextField(
