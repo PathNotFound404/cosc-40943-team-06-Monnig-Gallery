@@ -8,10 +8,12 @@ import 'package:monnig_gallery/shared/localized_text.dart';
 import 'package:monnig_gallery/speech/listen_button.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
+import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/exhibit_screen.dart';
 import 'package:monnig_gallery/tour/screens/section_screen.dart';
 import 'package:provider/provider.dart';
 
+import '../support/collection_harness.dart';
 import 'tour_harness.dart';
 
 const _room = Room(
@@ -68,12 +70,10 @@ Widget _exhibit(
   textScale: textScale,
 );
 
-FakeSpeechService _speech(WidgetTester tester) =>
-    Provider.of<SpeechService>(
-          tester.element(find.byType(ExhibitScreen)),
-          listen: false,
-        )
-        as FakeSpeechService;
+FakeSpeechService _speech(WidgetTester tester) => Provider.of<SpeechService>(
+  tester.element(find.byType(ExhibitScreen)),
+  listen: false,
+) as FakeSpeechService;
 
 void main() {
   testWidgets('main: name, room, section, description, meteorites in order '
@@ -82,7 +82,12 @@ void main() {
   ) async {
     await tester.pumpWidget(_exhibit(_display));
     await tester.pumpAndSettle();
-    for (final text in ['Display 6', 'Room 1', 'Stones', 'Stones from space.']) {
+    for (final text in [
+      'Display 6',
+      'Room 1',
+      'Stones',
+      'Stones from space.',
+    ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     final rows = [
@@ -110,9 +115,7 @@ void main() {
   });
 
   testWidgets('2a: a failing load shows the message and try again; a retry '
-      'that works shows the details; a late result is dropped', (
-    tester,
-  ) async {
+      'that works shows the details; a late result is dropped', (tester) async {
     final meteorites = CountingMeteorites(_placed)
       ..error = const ContentLoadException('broken');
     await tester.pumpWidget(_exhibit(_display, meteorites: meteorites));
@@ -128,6 +131,17 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('2a: an unexpected error also shows the message and try again, '
+      'not an endless spinner', (tester) async {
+    await tester.pumpWidget(
+      _exhibit(_display, meteorites: _UnexpectedErrorMeteorites()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('This exhibit could not be loaded.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   group('3a', () {
@@ -258,13 +272,51 @@ void main() {
     expect(speech.stopCount, greaterThan(stopsBefore));
   });
 
-  testWidgets(
-    '5a, leaving: a tab switch and opening a meteorite stop reading',
-    (tester) async {},
-    skip: true, // Needs the TTS ListenButton (feat/UC-TTS-listen-to-content),
-    // which stops reading when its screen is covered or hidden. Today's
-    // ListenButton stops only when it is disposed (Back).
-  );
+  testWidgets('5a, leaving: opening a meteorite stops reading', (tester) async {
+    await tester.pumpWidget(_exhibit(_display));
+    await tester.pumpAndSettle();
+    final speech = _speech(tester)..holdOpen = true;
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+    expect(speech.spoken, isNotEmpty);
+    final stopsBefore = speech.stopCount;
+    await tester.tap(find.text('Toluca'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MeteoriteDetailScreen), findsOneWidget);
+    expect(speech.stopCount, greaterThan(stopsBefore));
+  });
+
+  testWidgets('5a, leaving: a tab switch stops reading', (tester) async {
+    await pumpApp(
+      tester,
+      FakeMeteoriteRepository(_placed),
+      gallery: FakeGalleryRepository(
+        rooms: [
+          Room(id: 'room-1', name: _room.name, order: 1, sections: [_section]),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ListTile, 'Room 1'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.widgetWithText(ListTile, 'Room 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stones'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Display 6'));
+    await tester.pumpAndSettle();
+    final speech = _speech(tester)..holdOpen = true;
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+    expect(speech.spoken, isNotEmpty);
+    final stopsBefore = speech.stopCount;
+    await selectTab(tester, 'Settings');
+    await tester.pumpAndSettle();
+    expect(speech.stopCount, greaterThan(stopsBefore));
+  });
 
   testWidgets('6a, *a: Back from a meteorite keeps the place without a '
       'reload; Back from the exhibit returns to the section', (tester) async {
@@ -343,3 +395,9 @@ void main() {
   }
 }
 
+/// Meteorites whose load fails with something other than a
+/// ContentLoadException, like a repository that does not wrap its errors.
+class _UnexpectedErrorMeteorites with ListMeteoriteQueries {
+  @override
+  Future<List<Meteorite>> records() async => throw StateError('bug');
+}

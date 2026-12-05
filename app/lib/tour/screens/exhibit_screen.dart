@@ -5,7 +5,6 @@ import '../../collection/meteorite_repository.dart';
 import '../../collection/screens/meteorite_list_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/content_error_view.dart';
-import '../../shared/content_load_exception.dart';
 import '../../shared/localized_text_view.dart';
 import '../../shared/not_indicated.dart';
 import '../../speech/listen_button.dart';
@@ -76,7 +75,9 @@ class _ExhibitScreenState extends State<ExhibitScreen> {
         _rows = rows;
         _status = _Status.loaded;
       });
-    } on ContentLoadException {
+    } catch (_) {
+      // Any failure, not only ContentLoadException, must reach the failed
+      // state: otherwise the visitor is left on a spinner with no Try again.
       if (!mounted || attempt != _attempt) return;
       setState(() => _status = _Status.failed);
     }
