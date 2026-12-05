@@ -37,10 +37,12 @@ class MeteoriteSearchField extends StatefulWidget {
 
 class _MeteoriteSearchFieldState extends State<MeteoriteSearchField> {
   Timer? _pause;
+  final _focus = FocusNode();
 
   @override
   void dispose() {
     _pause?.cancel();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -71,6 +73,7 @@ class _MeteoriteSearchFieldState extends State<MeteoriteSearchField> {
     final l10n = AppLocalizations.of(context);
     return TextField(
       controller: widget.controller,
+      focusNode: _focus,
       decoration: InputDecoration(
         labelText: l10n.searchHint,
         prefixIcon: const Icon(Icons.search),
@@ -96,6 +99,10 @@ class _MeteoriteSearchFieldState extends State<MeteoriteSearchField> {
       ],
       onChanged: _changed,
       onSubmitted: _searchNow,
+      // A tap anywhere else, such as on a result, removes focus. Otherwise
+      // the box would get focus back when the visitor returns from View
+      // meteorite, and the list would scroll back up to it (8a).
+      onTapOutside: (_) => _focus.unfocus(),
     );
   }
 }

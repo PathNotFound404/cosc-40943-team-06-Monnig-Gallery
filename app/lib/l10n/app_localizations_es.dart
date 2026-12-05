@@ -133,6 +133,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchClear => 'Borrar búsqueda';
 
   @override
+  String meteoritesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meteoritos encontrados',
+      one: '1 meteorito encontrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSearchMatches => 'Ningún meteorito coincide con la búsqueda.';
+
+  @override
+  String get searchFailed => 'No se pudo completar la búsqueda.';
+
+  @override
   String get filter => 'Filtrar';
 
   @override
