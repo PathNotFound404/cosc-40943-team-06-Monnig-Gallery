@@ -2,12 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/app/app.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
-import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/shared/localized_text.dart';
-import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/gallery_map_screen.dart';
@@ -15,6 +12,7 @@ import 'package:monnig_gallery/tour/screens/gallery_map_view.dart';
 import 'package:monnig_gallery/tour/screens/room_screen.dart';
 import 'package:monnig_gallery/tour/screens/section_screen.dart';
 
+import '../support/collection_harness.dart';
 import 'tour_harness.dart';
 
 const _notShown =
@@ -47,20 +45,7 @@ Future<void> pumpWholeApp(
 ) async {
   // A phone, so the Database list's rows fit under its title.
   await usePhone(tester);
-  final preferences = Preferences(
-    InMemoryPreferencesStore(
-      const VisitorPreferences(setupSurveyCompleted: true),
-    ),
-  );
-  await preferences.load();
-  await tester.pumpWidget(
-    MonnigApp(
-      preferences: preferences,
-      speech: FakeSpeechService(),
-      meteorites: FakeMeteoriteRepository(),
-      gallery: gallery,
-    ),
-  );
+  await pumpApp(tester, FakeMeteoriteRepository(), gallery: gallery);
   await tester.pumpAndSettle();
 }
 
