@@ -18,6 +18,11 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  /// Whether the tab on screen has a screen to go back from. Only that tab
+  /// decides what Android Back does: a hidden tab's history never counts.
+  bool _tabCanPop = false;
+
   final _navigatorKeys = List.generate(3, (_) => GlobalKey<NavigatorState>());
 
   static const _tabRoots = <Widget>[
@@ -32,24 +37,46 @@ class _HomeShellState extends State<HomeShell> {
       _navigatorKeys[index].currentState?.popUntil((r) => r.isFirst);
     } else {
       setState(() => _index = index);
+      // The tab now on screen decides what Back does.
+      setState(
+        () =>
+            _tabCanPop = _navigatorKeys[index].currentState?.canPop() ?? false,
+      );
     }
+  }
+
+  /// Follows a tab's history. Notices from hidden tabs stop here, so a
+  /// screen closed on another tab cannot change what Back does on this one.
+  bool _onTabNavigation(int tab, NavigationNotification notification) {
+    if (tab != _index) return true;
+    if (notification.canHandlePop != _tabCanPop) {
+      setState(() => _tabCanPop = notification.canHandlePop);
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return NavigatorPopHandler(
-      // Android back pops inside the current tab first.
-      onPopWithResult: (_) => _navigatorKeys[_index].currentState?.maybePop(),
+    return PopScope<Object?>(
+      // Android Back pops inside the tab on screen first; on that tab's
+      // first screen it leaves the app.
+      canPop: !_tabCanPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _navigatorKeys[_index].currentState?.maybePop();
+      },
       child: Scaffold(
         body: IndexedStack(
           index: _index,
           children: [
             for (var i = 0; i < _tabRoots.length; i++)
-              Navigator(
-                key: _navigatorKeys[i],
-                onGenerateRoute: (_) =>
-                    MaterialPageRoute(builder: (_) => _tabRoots[i]),
+              NotificationListener<NavigationNotification>(
+                onNotification: (n) => _onTabNavigation(i, n),
+                child: Navigator(
+                  key: _navigatorKeys[i],
+                  onGenerateRoute: (_) =>
+                      MaterialPageRoute(builder: (_) => _tabRoots[i]),
+                ),
               ),
           ],
         ),
