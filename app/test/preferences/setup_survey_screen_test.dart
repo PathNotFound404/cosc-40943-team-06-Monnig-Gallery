@@ -2,23 +2,29 @@
 // included (`UC-PREF-first-launch-survey`, "Live preview").
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/app/app.dart';
-import 'package:monnig_gallery/collection/meteorite_repository.dart';
+import 'package:monnig_gallery/app/theme.dart';
+import 'package:monnig_gallery/l10n/app_localizations.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
-import 'package:monnig_gallery/speech/speech_service.dart';
-import 'package:monnig_gallery/tour/gallery_repository.dart';
+import 'package:monnig_gallery/preferences/screens/setup_survey_screen.dart';
+import 'package:provider/provider.dart';
 
+/// The first-launch survey on its own, in the light app theme. It is not
+/// built through MonnigApp, so a change to the app's arguments leaves this
+/// test alone.
 Future<void> pumpFirstLaunch(WidgetTester tester) async {
   final preferences = Preferences(
     InMemoryPreferencesStore(const VisitorPreferences()),
   );
   await preferences.load();
   await tester.pumpWidget(
-    MonnigApp(
-      preferences: preferences,
-      speech: FakeSpeechService(),
-      meteorites: FakeMeteoriteRepository(),
-      gallery: FakeGalleryRepository(),
+    ChangeNotifierProvider.value(
+      value: preferences,
+      child: MaterialApp(
+        theme: AppTheme.light,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const SetupSurveyScreen(mode: SurveyMode.firstLaunch),
+      ),
     ),
   );
   await tester.pumpAndSettle();
