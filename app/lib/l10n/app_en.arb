@@ -79,6 +79,9 @@
   "sectionLoadFailed": "This section could not be loaded.",
   "sectionNoDisplays": "No displays are listed for this section.",
 
+  "exhibitLoadFailed": "This exhibit could not be loaded.",
+  "meteoritesLabel": "Meteorites",
+
   "listen": "Listen",
   "pause": "Pause",
   "resume": "Resume",

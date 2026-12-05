@@ -42,8 +42,18 @@ Widget tourApp(
         value: meteorites ?? FakeMeteoriteRepository(tourMeteorites),
       ),
       Provider<SpeechService>(create: (_) => FakeSpeechService()),
+      // Loaded in the screen's language, as the app's own Preferences are.
       ChangeNotifierProvider<Preferences>(
-        create: (_) => Preferences(InMemoryPreferencesStore()),
+        lazy: false,
+        create: (_) => Preferences(
+          InMemoryPreferencesStore(
+            VisitorPreferences(
+              language: locale.languageCode == 'es'
+                  ? AppLanguage.spanish
+                  : AppLanguage.english,
+            ),
+          ),
+        )..load(),
       ),
     ],
     child: MaterialApp(

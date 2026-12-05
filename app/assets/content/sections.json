@@ -7,10 +7,12 @@
     "displays": [
       {
         "number": 2,
+        "description": "Display 2 description",
         "meteorites": []
       },
       {
         "number": 3,
+        "description": "Display 3 description",
         "meteorites": []
       }
     ],
@@ -47,10 +49,12 @@
     "displays": [
       {
         "number": 4,
+        "description": "Display 4 description",
         "meteorites": []
       },
       {
         "number": 5,
+        "description": "Display 5 description",
         "meteorites": []
       }
     ],
@@ -95,14 +99,17 @@
     "displays": [
       {
         "number": 6,
+        "description": "Display 6 description",
         "meteorites": []
       },
       {
         "number": 7,
+        "description": "Display 7 description",
         "meteorites": []
       },
       {
         "number": 9,
+        "description": "Display 9 description",
         "meteorites": []
       }
     ],
@@ -139,10 +146,12 @@
     "displays": [
       {
         "number": 8,
+        "description": "Display 8 description",
         "meteorites": []
       },
       {
         "number": 11,
+        "description": "Display 11 description",
         "meteorites": []
       }
     ],
@@ -179,10 +188,12 @@
     "displays": [
       {
         "number": 10,
+        "description": "Display 10 description",
         "meteorites": []
       },
       {
         "number": 12,
+        "description": "Display 12 description",
         "meteorites": []
       }
     ],
@@ -219,6 +230,7 @@
     "displays": [
       {
         "number": 13,
+        "description": "Display 13 description",
         "meteorites": []
       }
     ],
@@ -255,10 +267,12 @@
     "displays": [
       {
         "number": 14,
+        "description": "Display 14 description",
         "meteorites": []
       },
       {
         "number": 15,
+        "description": "Display 15 description",
         "meteorites": []
       }
     ],
@@ -295,10 +309,12 @@
     "displays": [
       {
         "number": 16,
+        "description": "Display 16 description",
         "meteorites": []
       },
       {
         "number": 17,
+        "description": "Display 17 description",
         "meteorites": []
       }
     ],

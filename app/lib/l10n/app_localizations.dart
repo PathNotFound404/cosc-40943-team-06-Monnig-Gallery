@@ -512,6 +512,18 @@ abstract class AppLocalizations {
   /// **'No displays are listed for this section.'**
   String get sectionNoDisplays;
 
+  /// No description provided for @exhibitLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This exhibit could not be loaded.'**
+  String get exhibitLoadFailed;
+
+  /// No description provided for @meteoritesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Meteorites'**
+  String get meteoritesLabel;
+
   /// No description provided for @listen.
   ///
   /// In en, this message translates to:
