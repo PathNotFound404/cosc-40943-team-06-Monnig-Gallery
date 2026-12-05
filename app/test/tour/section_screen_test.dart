@@ -2,15 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/app/app.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
-import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/shared/localized_text.dart';
 import 'package:monnig_gallery/speech/listen_button.dart';
-import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/exhibit_screen.dart';
@@ -18,6 +15,7 @@ import 'package:monnig_gallery/tour/screens/gallery_map_screen.dart';
 import 'package:monnig_gallery/tour/screens/room_screen.dart';
 import 'package:monnig_gallery/tour/screens/section_screen.dart';
 
+import '../support/collection_harness.dart';
 import 'tour_harness.dart';
 
 const _room = Room(
@@ -107,22 +105,13 @@ void main() {
   testWidgets('3a: the other tabs still open', (tester) async {
     final meteorites = CountingMeteorites()
       ..error = const ContentLoadException('broken');
-    final preferences = Preferences(
-      InMemoryPreferencesStore(
-        const VisitorPreferences(setupSurveyCompleted: true),
-      ),
-    );
-    await preferences.load();
-    await tester.pumpWidget(
-      MonnigApp(
-        preferences: preferences,
-        speech: FakeSpeechService(),
-        meteorites: meteorites,
-        gallery: FakeGalleryRepository(
-          rooms: [
-            Room(id: 'room-1', name: _room.name, order: 1, sections: [_stones]),
-          ],
-        ),
+    await pumpApp(
+      tester,
+      meteorites,
+      gallery: FakeGalleryRepository(
+        rooms: [
+          Room(id: 'room-1', name: _room.name, order: 1, sections: [_stones]),
+        ],
       ),
     );
     await _settle(tester);
@@ -327,20 +316,7 @@ void main() {
   testWidgets('*b: switching tabs and back keeps the section screen', (
     tester,
   ) async {
-    final preferences = Preferences(
-      InMemoryPreferencesStore(
-        const VisitorPreferences(setupSurveyCompleted: true),
-      ),
-    );
-    await preferences.load();
-    await tester.pumpWidget(
-      MonnigApp(
-        preferences: preferences,
-        speech: FakeSpeechService(),
-        meteorites: FakeMeteoriteRepository(),
-        gallery: FakeGalleryRepository(),
-      ),
-    );
+    await pumpApp(tester, FakeMeteoriteRepository());
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.widgetWithText(ListTile, 'Room 1'),
