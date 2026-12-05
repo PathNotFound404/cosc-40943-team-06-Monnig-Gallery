@@ -115,7 +115,9 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              ...(_step == 0 ? _languageStep(l10n) : _displayStep(l10n)),
+              ...(_step == 0
+                  ? _languageStep(l10n)
+                  : _displayStep(context, l10n)),
             ],
           ),
         ),
@@ -173,7 +175,9 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
     ),
   ];
 
-  List<Widget> _displayStep(AppLocalizations l10n) => [
+  /// [context] is the survey's own, under the previewed theme, so the
+  /// headings follow the chosen color mode, not the app's current one.
+  List<Widget> _displayStep(BuildContext context, AppLocalizations l10n) => [
     Text(l10n.textSize, style: Theme.of(context).textTheme.titleMedium),
     RadioGroup<TextSize>(
       groupValue: _draft.textSize,
