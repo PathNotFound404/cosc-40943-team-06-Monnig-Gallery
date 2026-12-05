@@ -67,6 +67,24 @@
   "fieldLocation": "Lugar del hallazgo",
   "fieldDateFound": "Fecha del hallazgo",
 
+  "loading": "Cargando",
+  "notTranslated": "Sin traducir",
+  "galleryMapLoadFailed": "No se pudo cargar el mapa de la galería.",
+  "galleryMapNotShown": "No se pudo mostrar el mapa. Elija una sala de la lista de abajo.",
+  "galleryMapNotAvailable": "El mapa de la galería no está disponible.",
+  "galleryMapPictureLabel": "Plano de la galería",
+  "roomsLabel": "Salas",
+  "roomNoSections": "No hay secciones registradas para esta sala.",
+  "mapEntry": "Entrada",
+  "mapExit": "Salida",
+  "mapTheater": "Teatro",
+
+  "sectionLoadFailed": "No se pudo cargar esta sección.",
+  "sectionNoDisplays": "No hay vitrinas registradas para esta sección.",
+
+  "exhibitLoadFailed": "No se pudo cargar esta exhibición.",
+  "meteoritesLabel": "Meteoritos",
+
   "listen": "Escuchar",
   "pause": "Pausar",
   "resume": "Reanudar",
