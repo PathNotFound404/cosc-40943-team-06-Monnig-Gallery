@@ -36,10 +36,12 @@ class _HomeShellState extends State<HomeShell> {
       // Tapping the current tab again returns to its first screen.
       _navigatorKeys[index].currentState?.popUntil((r) => r.isFirst);
     } else {
-      setState(() {
-        _index = index;
-        _tabCanPop = _navigatorKeys[index].currentState?.canPop() ?? false;
-      });
+      setState(() => _index = index);
+      // The tab now on screen decides what Back does.
+      setState(
+        () =>
+            _tabCanPop = _navigatorKeys[index].currentState?.canPop() ?? false,
+      );
     }
   }
 
