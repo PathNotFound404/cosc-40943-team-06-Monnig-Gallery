@@ -68,6 +68,8 @@ class _HomeShellState extends State<HomeShell> {
     } else {
       if (_index == _settings && !await _mayLeaveSettings()) return;
       if (!mounted) return;
+      // An open dropdown menu does not survive leaving its tab.
+      _navigatorKeys[_index].currentState?.popUntil((r) => r is! PopupRoute);
       // Reading stops with the screen it was on (`FR-TTS-stop-on-leave`).
       context.read<SpeechService>().stop();
       setState(() => _index = index);
@@ -80,7 +82,10 @@ class _HomeShellState extends State<HomeShell> {
     return PopScope(
       canPop: _index != _settings,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _index == _settings) _select(0);
+        if (didPop || _index != _settings) return;
+        // With a menu open, Back only closes it (the handler below does).
+        if (_navigatorKeys[_settings].currentState?.canPop() ?? false) return;
+        _select(0);
       },
       child: NavigatorPopHandler(
         // Android back pops inside the current tab first.
