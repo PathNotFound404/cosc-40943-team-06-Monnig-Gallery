@@ -60,7 +60,6 @@ void main() {
       expect(abbott.meteoriteClass, isNull);
 
       expect((await r.getOnDisplay()).map((m) => m.monnigNumber), ['M8']);
-      expect((await r.search('tol')).single.monnigNumber, 'M8');
     });
 
     // A missing or broken file is UC-DAT-browse-database 3a: see

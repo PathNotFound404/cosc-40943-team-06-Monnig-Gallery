@@ -332,6 +332,30 @@ abstract class AppLocalizations {
   /// **'Search meteorites'**
   String get searchHint;
 
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @meteoritesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 meteorite found} other{{count} meteorites found}}'**
+  String meteoritesFound(int count);
+
+  /// No description provided for @noSearchMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No meteorites match your search.'**
+  String get noSearchMatches;
+
+  /// No description provided for @searchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The search could not be completed.'**
+  String get searchFailed;
+
   /// No description provided for @filter.
   ///
   /// In en, this message translates to:

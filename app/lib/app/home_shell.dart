@@ -31,6 +31,10 @@ class _HomeShellState extends State<HomeShell> {
       // Tapping the current tab again returns to its first screen.
       _navigatorKeys[index].currentState?.popUntil((r) => r.isFirst);
     } else {
+      // The tabs stay mounted, so a focused text box (the Database screen's
+      // search box) would keep the keyboard typing into a hidden tab
+      // (UC-DAT-search-database *a).
+      FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _index = index);
     }
   }
