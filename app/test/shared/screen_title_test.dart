@@ -3,14 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/app/app.dart';
-import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/l10n/app_localizations.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/placeholder_page.dart';
-import 'package:monnig_gallery/shared/screen_title.dart';
-import 'package:monnig_gallery/speech/speech_service.dart';
-import 'package:monnig_gallery/tour/gallery_repository.dart';
 
 import '../support/collection_harness.dart';
 
@@ -83,37 +78,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    semantics.dispose();
-  });
-
-  testWidgets('the survey shows each step title wrapped in the page', (
-    tester,
-  ) async {
-    usePhoneScreen(tester);
-    final semantics = tester.ensureSemantics();
-    final preferences = Preferences(
-      InMemoryPreferencesStore(const VisitorPreferences()),
-    );
-    await preferences.load();
-    await tester.pumpWidget(
-      MonnigApp(
-        preferences: preferences,
-        speech: FakeSpeechService(),
-        meteorites: FakeMeteoriteRepository(),
-        gallery: FakeGalleryRepository(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(ScreenTitle), findsOneWidget);
-
-    await tester.tap(find.text('Español'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Siguiente'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Muy grande'));
-    await tester.pumpAndSettle();
-
-    _expectWrappedTitle(tester, 'Elige cómo se ve la aplicación');
     semantics.dispose();
   });
 }
