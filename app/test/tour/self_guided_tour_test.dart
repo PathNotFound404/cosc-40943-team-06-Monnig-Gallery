@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/app/app.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
-import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/shared/localized_text.dart';
-import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/exhibit_screen.dart';
 import 'package:monnig_gallery/tour/screens/gallery_map_screen.dart';
 import 'package:monnig_gallery/tour/screens/self_guided_tour_screen.dart';
 
+import '../support/collection_harness.dart';
 import 'tour_harness.dart';
 
 /// What the screen reader was asked to announce.
@@ -67,20 +65,7 @@ Future<void> _tapControl(WidgetTester tester, String label) async {
 Future<void> _pumpWholeApp(WidgetTester tester) async {
   // A phone, so the Database list's rows fit under its title.
   await usePhone(tester);
-  final preferences = Preferences(
-    InMemoryPreferencesStore(
-      const VisitorPreferences(setupSurveyCompleted: true),
-    ),
-  );
-  await preferences.load();
-  await tester.pumpWidget(
-    MonnigApp(
-      preferences: preferences,
-      speech: FakeSpeechService(),
-      meteorites: FakeMeteoriteRepository(),
-      gallery: FakeGalleryRepository(),
-    ),
-  );
+  await pumpApp(tester, FakeMeteoriteRepository());
   await tester.pumpAndSettle();
 }
 
