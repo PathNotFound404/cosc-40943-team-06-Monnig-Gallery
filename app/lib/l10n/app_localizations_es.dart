@@ -115,6 +115,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retakeSurvey => 'Repetir la encuesta inicial';
 
   @override
+  String get retakeConfirmTitle => '¿Repetir la encuesta inicial?';
+
+  @override
+  String get retakeConfirmMessage =>
+      'Volverás a elegir el idioma, el tamaño del texto y el modo de color.';
+
+  @override
+  String get retakeConfirm => 'Repetir';
+
+  @override
   String get resetPreferences => 'Restablecer preferencias';
 
   @override

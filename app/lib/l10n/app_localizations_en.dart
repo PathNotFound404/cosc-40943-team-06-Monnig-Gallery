@@ -115,6 +115,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retakeSurvey => 'Retake setup survey';
 
   @override
+  String get retakeConfirmTitle => 'Retake setup survey?';
+
+  @override
+  String get retakeConfirmMessage =>
+      'You will choose your language, text size, and color mode again.';
+
+  @override
+  String get retakeConfirm => 'Retake';
+
+  @override
   String get resetPreferences => 'Reset preferences';
 
   @override

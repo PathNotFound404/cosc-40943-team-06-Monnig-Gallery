@@ -36,6 +36,9 @@
   "voiceSpeed": "Voice speed",
   "captions": "Captions",
   "retakeSurvey": "Retake setup survey",
+  "retakeConfirmTitle": "Retake setup survey?",
+  "retakeConfirmMessage": "You will choose your language, text size, and color mode again.",
+  "retakeConfirm": "Retake",
   "resetPreferences": "Reset preferences",
   "resetDone": "Preferences reset to defaults",
 

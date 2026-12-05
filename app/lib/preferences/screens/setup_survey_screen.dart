@@ -55,12 +55,18 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
     final saved = await context.read<Preferences>().completeSetupSurvey(
       answers,
     );
-    if (widget.mode == SurveyMode.retake) {
-      navigator.pop();
-    } else if (!saved) {
+    final isRetake = widget.mode == SurveyMode.retake;
+    if (isRetake) navigator.pop();
+    if (!saved) {
       // In the language just chosen (6a2).
       final l10n = lookupAppLocalizations(Locale(answers.language.code));
-      messenger.showSnackBar(SnackBar(content: Text(l10n.surveySaveFailed)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isRetake ? l10n.settingsSaveFailed : l10n.surveySaveFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -75,10 +81,10 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
     final l10n = AppLocalizations.of(context);
     final isFirstLaunch = widget.mode == SurveyMode.firstLaunch;
 
-    // On first launch, device Back on the second screen returns to the first
-    // (5b). On the first screen it leaves the app, saving nothing (*b).
+    // Device Back on the second screen returns to the first (5b). On the first
+    // screen it leaves the app on first launch, or cancels a retake (*a).
     return PopScope(
-      canPop: !isFirstLaunch || _step == 0,
+      canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _step = 0);
       },

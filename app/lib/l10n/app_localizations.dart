@@ -302,6 +302,24 @@ abstract class AppLocalizations {
   /// **'Retake setup survey'**
   String get retakeSurvey;
 
+  /// No description provided for @retakeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake setup survey?'**
+  String get retakeConfirmTitle;
+
+  /// No description provided for @retakeConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will choose your language, text size, and color mode again.'**
+  String get retakeConfirmMessage;
+
+  /// No description provided for @retakeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retakeConfirm;
+
   /// No description provided for @resetPreferences.
   ///
   /// In en, this message translates to:

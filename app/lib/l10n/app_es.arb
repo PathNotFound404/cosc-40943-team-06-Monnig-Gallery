@@ -36,6 +36,9 @@
   "voiceSpeed": "Velocidad de la voz",
   "captions": "Subtítulos",
   "retakeSurvey": "Repetir la encuesta inicial",
+  "retakeConfirmTitle": "¿Repetir la encuesta inicial?",
+  "retakeConfirmMessage": "Volverás a elegir el idioma, el tamaño del texto y el modo de color.",
+  "retakeConfirm": "Repetir",
   "resetPreferences": "Restablecer preferencias",
   "resetDone": "Preferencias restablecidas",
 
