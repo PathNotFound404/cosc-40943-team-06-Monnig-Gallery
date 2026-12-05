@@ -83,17 +83,23 @@ void main() {
       expect(await repo.getRooms(), isEmpty);
     });
 
-    test('the next call reads again, and a success is read only once', () async {
-      final bundle = _Bundle({_roomsPath: 'oops', _sectionsPath: _sections});
-      final repo = BundledGalleryRepository(bundle: bundle);
-      await expectLater(repo.getRooms(), throwsA(isA<ContentLoadException>()));
+    test(
+      'the next call reads again, and a success is read only once',
+      () async {
+        final bundle = _Bundle({_roomsPath: 'oops', _sectionsPath: _sections});
+        final repo = BundledGalleryRepository(bundle: bundle);
+        await expectLater(
+          repo.getRooms(),
+          throwsA(isA<ContentLoadException>()),
+        );
 
-      bundle.files[_roomsPath] = _rooms;
-      expect((await repo.getRooms()).single.id, 'room-1');
-      await repo.getRooms();
-      await repo.getRoom('room-1');
-      expect(bundle.reads[_roomsPath], 2);
-    });
+        bundle.files[_roomsPath] = _rooms;
+        expect((await repo.getRooms()).single.id, 'room-1');
+        await repo.getRooms();
+        await repo.getRoom('room-1');
+        expect(bundle.reads[_roomsPath], 2);
+      },
+    );
 
     test('calls made during a load share it', () async {
       final bundle = _Bundle({_roomsPath: _rooms, _sectionsPath: _sections});
@@ -232,14 +238,14 @@ void main() {
           [1, 1],
         ],
         'labelBox': [10, 10, 5, 20],
-        'displayNumbers': 'many',
+        'displays': 'many',
       });
       expect(section.id, isEmpty);
       expect(section.name, isEmpty);
       expect(section.region, isNull, reason: 'fewer than three corners');
       expect(section.labelBox, isNull, reason: 'left is right of right');
+      expect(section.displays, isEmpty);
       expect(Room.idOf({'id': 12}), room.id, reason: 'the same id rule');
-      expect(section.displayNumbers, isEmpty);
 
       expect(GalleryMap.fromJson('nope').canShow, isFalse);
     });
@@ -247,9 +253,16 @@ void main() {
     test('display numbers written as numbers or text are read alike', () {
       final section = Section.fromJson({
         'id': 'stones',
-        'displayNumbers': [6, 7.0, '9', 10.5, 'x', null],
+        'displays': [
+          {'number': 6},
+          {'number': 7.0},
+          {'number': '9'},
+          {'number': 10.5},
+          {'number': 'x', 'name': 'Theater area'},
+        ],
       });
-      expect(section.displayNumbers, [6, 7, 9]);
+      // 10.5 is no number, and with no name that display is left out.
+      expect([for (final d in section.displays) d.number], [6, 7, 9, null]);
     });
 
     test('an item with a bad area stays in its list', () async {
@@ -274,10 +287,13 @@ void main() {
     });
 
     test('a missing order goes last and ties keep the file order', () {
-      final sorted = sortByOrder(
-        ['c', 'a', 'none', 'b', 'tie'],
-        (s) => const {'a': 1, 'b': 2, 'c': 3, 'tie': 1}[s],
-      );
+      final sorted = sortByOrder([
+        'c',
+        'a',
+        'none',
+        'b',
+        'tie',
+      ], (s) => const {'a': 1, 'b': 2, 'c': 3, 'tie': 1}[s]);
       expect(sorted, ['a', 'tie', 'b', 'c', 'none']);
     });
 

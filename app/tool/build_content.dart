@@ -296,7 +296,9 @@ String _name(String number, List<Map<String, dynamic>> rows) {
         'roomId': room['id'],
         'name': section['name'],
         'order': section['order'],
-        'displayNumbers': section['displayNumbers'] ?? [],
+        if (section['description'] != null)
+          'description': section['description'],
+        'displays': _displays(section),
         if (section['region'] != null) 'region': section['region'],
         if (section['labelBox'] != null) 'labelBox': section['labelBox'],
       });
@@ -316,6 +318,20 @@ String _name(String number, List<Map<String, dynamic>> rows) {
     );
   }
   return (rooms, sections);
+}
+
+/// A section's displays, in walking order (docs/design/tour.md, Content
+/// rules). docs/data/sections.json may list them in full, as `displays`, or
+/// only by case number, as `displayNumbers`, which become displays with no
+/// name and no meteorites.
+List<Object?> _displays(Map<String, dynamic> section) {
+  final displays = section['displays'];
+  if (displays is List) return displays;
+  final numbers = section['displayNumbers'];
+  if (numbers is! List) return [];
+  return [
+    for (final n in numbers) {'number': n, 'meteorites': <Object?>[]},
+  ];
 }
 
 /// The gallery map: its picture, size and landmarks (docs/design/tour.md,

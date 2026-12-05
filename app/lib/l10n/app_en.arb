@@ -76,6 +76,9 @@
   "mapExit": "Exit",
   "mapTheater": "Theater",
 
+  "sectionLoadFailed": "This section could not be loaded.",
+  "sectionNoDisplays": "No displays are listed for this section.",
+
   "listen": "Listen",
   "pause": "Pause",
   "resume": "Resume",

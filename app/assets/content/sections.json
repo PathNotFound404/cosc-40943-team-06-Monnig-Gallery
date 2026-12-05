@@ -4,9 +4,15 @@
     "roomId": "room-1",
     "name": "Asteroids",
     "order": 1,
-    "displayNumbers": [
-      2,
-      3
+    "displays": [
+      {
+        "number": 2,
+        "meteorites": []
+      },
+      {
+        "number": 3,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -38,9 +44,15 @@
     "roomId": "room-1",
     "name": "History",
     "order": 2,
-    "displayNumbers": [
-      4,
-      5
+    "displays": [
+      {
+        "number": 4,
+        "meteorites": []
+      },
+      {
+        "number": 5,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -80,10 +92,19 @@
     "roomId": "room-1",
     "name": "Stones",
     "order": 3,
-    "displayNumbers": [
-      6,
-      7,
-      9
+    "displays": [
+      {
+        "number": 6,
+        "meteorites": []
+      },
+      {
+        "number": 7,
+        "meteorites": []
+      },
+      {
+        "number": 9,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -115,9 +136,15 @@
     "roomId": "room-1",
     "name": "Irons",
     "order": 4,
-    "displayNumbers": [
-      8,
-      11
+    "displays": [
+      {
+        "number": 8,
+        "meteorites": []
+      },
+      {
+        "number": 11,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -149,9 +176,15 @@
     "roomId": "room-1",
     "name": "Stony Irons",
     "order": 5,
-    "displayNumbers": [
-      10,
-      12
+    "displays": [
+      {
+        "number": 10,
+        "meteorites": []
+      },
+      {
+        "number": 12,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -183,8 +216,11 @@
     "roomId": "room-2",
     "name": "Impacts",
     "order": 1,
-    "displayNumbers": [
-      13
+    "displays": [
+      {
+        "number": 13,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -216,9 +252,15 @@
     "roomId": "room-2",
     "name": "Collisions",
     "order": 2,
-    "displayNumbers": [
-      14,
-      15
+    "displays": [
+      {
+        "number": 14,
+        "meteorites": []
+      },
+      {
+        "number": 15,
+        "meteorites": []
+      }
     ],
     "region": [
       [
@@ -250,9 +292,15 @@
     "roomId": "room-3",
     "name": "Texas Meteorites",
     "order": 1,
-    "displayNumbers": [
-      16,
-      17
+    "displays": [
+      {
+        "number": 16,
+        "meteorites": []
+      },
+      {
+        "number": 17,
+        "meteorites": []
+      }
     ],
     "region": [
       [

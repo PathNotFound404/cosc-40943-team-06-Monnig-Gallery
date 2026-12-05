@@ -500,6 +500,18 @@ abstract class AppLocalizations {
   /// **'Theater'**
   String get mapTheater;
 
+  /// No description provided for @sectionLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This section could not be loaded.'**
+  String get sectionLoadFailed;
+
+  /// No description provided for @sectionNoDisplays.
+  ///
+  /// In en, this message translates to:
+  /// **'No displays are listed for this section.'**
+  String get sectionNoDisplays;
+
   /// No description provided for @listen.
   ///
   /// In en, this message translates to:

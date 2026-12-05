@@ -95,7 +95,10 @@ void main() {
             'roomId': 'room-1',
             'name': 'Stones',
             'order': 1,
-            'displayNumbers': [6, 7],
+            'displays': [
+              {'number': 6},
+              {'number': 7},
+            ],
           },
           {'id': 'impacts', 'roomId': 'room-2', 'name': 'Impacts', 'order': 1},
           {'id': 'orphan', 'roomId': 'room-9', 'name': 'Orphan', 'order': 1},
@@ -105,7 +108,10 @@ void main() {
       final rooms = await r.getRooms();
       expect(rooms.map((x) => x.id), ['room-1', 'room-2']);
       expect(rooms.first.sections.map((s) => s.id), ['stones', 'irons']);
-      expect((await r.getSection('stones'))!.displayNumbers, [6, 7]);
+      expect(
+        (await r.getSection('stones'))!.displays.map((d) => d.number),
+        [6, 7],
+      );
       expect(await r.getSection('orphan'), isNull);
     });
 

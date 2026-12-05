@@ -32,8 +32,7 @@ class MapArea {
     for (var i = 0, j = points.length - 1; i < points.length; j = i++) {
       final a = points[i], b = points[j];
       if ((a.dy > point.dy) != (b.dy > point.dy) &&
-          point.dx <
-              (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx) {
+          point.dx < (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx) {
         inside = !inside;
       }
     }
@@ -85,6 +84,73 @@ int? _order(Object? json) => json is int ? json : null;
 
 String _id(Object? json) => json is String || json is num ? '$json'.trim() : '';
 
+/// A meteorite in a display that is **not in the database**, listed in
+/// `sections.json` by name only. It is shown by name and cannot be selected
+/// (`UC-TOUR-browse-gallery-section` 4d, `UC-TOUR-view-exhibit` 4b).
+///
+/// Meteorites that are in the database are not listed here: each record in
+/// `meteorites.json` names its own section and display, and the tour reads
+/// them from there (`DisplayContents`), so the two files cannot disagree.
+@immutable
+class DisplayedMeteorite {
+  const DisplayedMeteorite({required this.name});
+
+  final String name;
+
+  /// Null when the entry is left out: it has no name, or it has a
+  /// `monnigNumber`. A numbered meteorite is placed by its own record, and
+  /// reading it here too would list it twice or show a hidden one by name.
+  static DisplayedMeteorite? fromJson(Object? json) {
+    if (json is! Map) return null;
+    if (json['monnigNumber'] != null) return null;
+    final rawName = json['name'];
+    final name = rawName is String ? rawName.trim() : '';
+    if (name.isEmpty) return null;
+    return DisplayedMeteorite(name: name);
+  }
+}
+
+/// A case in a section, holding meteorites (glossary: Display). It has a
+/// case [number] from the floor plan, a [name], or both; a display such as
+/// the theater area may have only a name.
+@immutable
+class Display {
+  const Display({
+    this.number,
+    this.name = '',
+    this.description = const LocalizedText(),
+    this.meteorites = const [],
+  });
+
+  final int? number;
+
+  /// One English text in release 1.0; empty when it has none.
+  final String name;
+  final LocalizedText description;
+
+  /// Meteorites here that are not in the database, by name. The ones in the
+  /// database are found by [number] (`DisplayContents`).
+  final List<DisplayedMeteorite> meteorites;
+
+  /// Null when it has neither a number nor a name, so it is left out.
+  static Display? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final number = wholeNumberFromJson(json['number']);
+    final rawName = json['name'];
+    final name = rawName is String ? rawName.trim() : '';
+    if (number == null && name.isEmpty) return null;
+    final list = json['meteorites'];
+    return Display(
+      number: number,
+      name: name,
+      description: LocalizedText.fromJson(json['description']),
+      meteorites: list is List
+          ? list.map(DisplayedMeteorite.fromJson).nonNulls.toList()
+          : const [],
+    );
+  }
+}
+
 /// A part of a room with its own topic, e.g. "Irons"
 /// (`UC-TOUR-browse-gallery-section`). Shape follows docs/data/sections.json.
 @immutable
@@ -93,7 +159,8 @@ class Section {
     required this.id,
     required this.name,
     this.order,
-    this.displayNumbers = const [],
+    this.description = const LocalizedText(),
+    this.displays = const [],
     this.region,
     this.labelBox,
   });
@@ -106,8 +173,10 @@ class Section {
   /// Walking order within its room; null when missing (goes last).
   final int? order;
 
-  /// The numbered display cases on the floor plan that sit in this section.
-  final List<int> displayNumbers;
+  final LocalizedText description;
+
+  /// Its displays, in walking order. A missing or malformed list is empty.
+  final List<Display> displays;
 
   /// Where the section is on the map, or null if it cannot be tapped there.
   final MapArea? region;
@@ -119,11 +188,9 @@ class Section {
     id: _id(json['id']),
     name: json['name'] is String ? (json['name'] as String).trim() : '',
     order: _order(json['order']),
-    displayNumbers: json['displayNumbers'] is List
-        ? (json['displayNumbers'] as List)
-              .map(wholeNumberFromJson)
-              .nonNulls
-              .toList()
+    description: LocalizedText.fromJson(json['description']),
+    displays: json['displays'] is List
+        ? (json['displays'] as List).map(Display.fromJson).nonNulls.toList()
         : const [],
     region: MapArea.fromJson(json['region']),
     labelBox: mapRectFromJson(json['labelBox']),
