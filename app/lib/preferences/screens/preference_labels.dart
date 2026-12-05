@@ -9,6 +9,12 @@ extension PreferenceLabels on AppLocalizations {
     AppLanguage.spanish => languageSpanish,
   };
 
+  /// Decoration only: hide it from the screen reader (`UI-language-picker`).
+  String languageFlag(AppLanguage language) => switch (language) {
+    AppLanguage.english => '🇺🇸',
+    AppLanguage.spanish => '🇲🇽',
+  };
+
   String textSizeName(TextSize size) => switch (size) {
     TextSize.small => textSizeSmall,
     TextSize.medium => textSizeMedium,

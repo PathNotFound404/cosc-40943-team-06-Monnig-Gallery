@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'app/app.dart';
 import 'collection/meteorite_repository.dart';
 import 'preferences/preferences.dart';
+import 'preferences/shared_preferences_store.dart';
 import 'speech/flutter_tts_speech_service.dart';
 import 'tour/gallery_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Preferences are still a fake: swap in shared_preferences when its use
-  // case is built. Speech uses the device engine (KD-flutter-tts) and content
-  // comes from the bundled JSON (KD-bundled-content).
-  final preferences = Preferences(InMemoryPreferencesStore());
+  // Speech uses the device engine (KD-flutter-tts) and content comes from the
+  // bundled JSON (KD-bundled-content).
+  final preferences = Preferences(SharedPreferencesStore());
   await preferences.load();
 
   runApp(

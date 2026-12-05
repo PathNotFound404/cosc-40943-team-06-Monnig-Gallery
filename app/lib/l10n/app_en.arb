@@ -12,7 +12,12 @@
   "finish": "Finish",
   "cancel": "Cancel",
   "save": "Save",
-  "settingsSaved": "Settings saved",
+  "settingsSaved": "Settings Applied",
+  "settingsSaveFailed": "Your changes could not be saved. They will be lost when the app closes.",
+  "discardTitle": "Discard changes?",
+  "discardMessage": "Your changes have not been saved.",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
 
   "surveyLanguageTitle": "Choose your language",
   "surveyDisplayTitle": "Choose how the app looks",
