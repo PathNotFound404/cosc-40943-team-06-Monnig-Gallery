@@ -43,6 +43,7 @@
 
   "databaseTitle": "Base de datos de meteoritos",
   "searchHint": "Buscar meteoritos",
+  "searchClear": "Borrar búsqueda",
   "filter": "Filtrar",
   "filterTitle": "Filtrar meteoritos",
   "favoritesTitle": "Favoritos",

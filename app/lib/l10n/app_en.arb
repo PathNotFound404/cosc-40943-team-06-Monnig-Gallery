@@ -46,6 +46,7 @@
 
   "databaseTitle": "Meteorite Database",
   "searchHint": "Search meteorites",
+  "searchClear": "Clear search",
   "filter": "Filter",
   "filterTitle": "Filter Meteorites",
   "favoritesTitle": "Favorites",

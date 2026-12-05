@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Search meteorites'**
   String get searchHint;
 
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
   /// No description provided for @filter.
   ///
   /// In en, this message translates to:

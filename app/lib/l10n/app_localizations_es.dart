@@ -130,6 +130,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchHint => 'Buscar meteoritos';
 
   @override
+  String get searchClear => 'Borrar búsqueda';
+
+  @override
   String get filter => 'Filtrar';
 
   @override
