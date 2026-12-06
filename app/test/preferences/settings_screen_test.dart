@@ -58,26 +58,16 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the mocks and the placeholder change nothing', (
+  testWidgets('3c: the voice speed and captions mocks are disabled', (
     tester,
   ) async {
     await openSettings(tester);
-    await tester.ensureVisible(find.byType(Slider));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(Slider), const Offset(500, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('Voice speed: 1.5x'), findsOneWidget);
-    await tap(tester, 'Captions');
-    expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-      isTrue,
-    );
-    await tap(tester, 'Save');
-    await tap(tester, 'Reset preferences');
 
-    expect(find.byType(Dialog), findsNothing);
-    expect(app.preferences.current, start);
-    expect(app.store.writes, 0);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      isNull,
+    );
   });
 
   testWidgets('7a: a failed save applies the values and reports it', (

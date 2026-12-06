@@ -116,13 +116,13 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | ✅ Built | ✅ Verified | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/app.dart` | `app/test/preferences/`: main, 2a, 2b, 3a, 5a, 5b, \*a, \*b, 6a in `setup_survey_test.dart` and `preferences_store_test.dart`; \*c run by hand on an Android emulator. Not run: screen-reader pass, flags on iOS, Android reinstall |
-| `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
+| `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. 3d in `retake_survey_test.dart` and `reset_preferences_test.dart`. Gaps: 3c is not met (the mocks are disabled); \*c (airplane mode) not run |
 | `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
 | `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
-| `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-PREF-persist` | ❌ Not started |  | `v0.2.0` |  |  |  |
+| `FR-PREF-apply-everywhere` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/app.dart` | `app/test/preferences/settings_screen_test.dart`, `reset_preferences_test.dart`. Gaps: not checked on every view in `UI-visitor-views`; font style is not offered |
+| `FR-PREF-settings-reachable` | ✅ Built | ✅ Verified | `v0.2.0` | `design/pref.md` | `app/lib/app/home_shell.dart` | `app/test/preferences/leaving_settings_test.dart`: one tap from each tab |
+| `FR-PREF-persist` | ✅ Built | ✅ Verified | `v0.2.0` | `design/pref.md` | `app/lib/preferences/` | `app/test/preferences/`: `preferences_store_test.dart`, `setup_survey_test.dart` (reload skips the survey), `settings_screen_test.dart` (saved values survive a reload) |
 | `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
@@ -136,12 +136,12 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-TOUR-take-self-guided-tour` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-view-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TTS-voice-speed` | 📐 Designed |  | `v1.0.0` | `design/tts.md` |  |  |
-| `UC-PREF-reset-preferences` | 📐 Designed |  | `v1.0.0` | `design/pref.md` |  |  |
+| `UC-PREF-reset-preferences` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/pref.md` | `app/lib/preferences/preferences.dart`, `screens/settings_screen.dart` | `app/test/preferences/reset_preferences_test.dart`: main, 3a, 5a, 3d of `UC-PREF-customize-visual-preferences`, screen-reader labels, text size. Not run: offline (airplane mode) |
 | `FR-DATA-no-results` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md) |  |  |
 | `FR-PLAN-contact-link` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `FR-PLAN-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
-| `UC-PREF-retake-setup-survey` | ✅ Built | 🟡 Partial | `Spring` |  | `app/lib/preferences/screens/settings_screen.dart`, `setup_survey_screen.dart` | `app/test/preferences/retake_survey_test.dart` (main, 5b, 6a, *a by Back and Cancel). Built without a design; adds a confirmation before starting, which the use case does not have. `OI-49` still open |
+| `UC-PREF-retake-setup-survey` | ✅ Built | 🟡 Partial | `Spring` |  | `app/lib/preferences/screens/settings_screen.dart`, `setup_survey_screen.dart` | `app/test/preferences/retake_survey_test.dart` (main, 5b, 6a, *a by Back and Cancel, and neither closes the survey while Finish is saving). Built without a design; adds a confirmation before starting, which the use case does not have. `OI-49` still open |
 | `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-favorites` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-similar-meteorites` | ❌ Not started |  | `Spring` |  |  |  |

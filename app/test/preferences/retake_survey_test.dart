@@ -1,4 +1,6 @@
 // `UC-PREF-retake-setup-survey`, with a confirmation before it starts.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
@@ -81,6 +83,31 @@ void main() {
     expect(find.text('Save'), findsOneWidget);
     expect(app.preferences.current, start);
     expect(app.store.writes, 0);
+  });
+
+  testWidgets('Cancel and Back do nothing while Finish is saving', (
+    tester,
+  ) async {
+    final hold = app.store.hold = Completer<void>();
+    await startRetake(tester);
+    await tap(tester, 'Next');
+    await tap(tester, 'Dark');
+    await tap(tester, 'Finish');
+
+    await tap(tester, 'Cancel');
+    expect(find.text('Finish'), findsOneWidget);
+    // Back from the second screen, then from the first.
+    await back(tester);
+    await back(tester);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    hold.complete();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+    expect(app.preferences.current.colorMode, ColorMode.dark);
   });
 
   testWidgets('6a: a failed save applies the values and reports it', (
