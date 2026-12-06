@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../speech/speech_service.dart';
 import '../preferences.dart';
 import '../settings_draft.dart';
 import 'preference_labels.dart';
@@ -67,9 +68,73 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  /// `UC-PREF-reset-preferences`. Unsaved changes are discarded only if the
+  /// visitor agrees (`UC-PREF-customize-visual-preferences` 3d), and the
+  /// reset is confirmed separately.
+  Future<void> _reset(BuildContext context) async {
+    final draft = context.read<SettingsDraft>();
+    final preferences = context.read<Preferences>();
+    final speech = context.read<SpeechService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    if (draft.isDirty) {
+      final discard = await _ask(
+        context,
+        title: l10n.discardTitle,
+        message: l10n.discardMessage,
+        no: l10n.keepEditing,
+        yes: l10n.discard,
+      );
+      if (!discard || !context.mounted) return;
+      draft.discard();
+    }
+    final confirmed = await _ask(
+      context,
+      title: l10n.resetConfirmTitle,
+      message: l10n.resetConfirmMessage,
+      no: l10n.cancel,
+      yes: l10n.resetConfirm,
+    );
+    if (!confirmed) return;
+    // A draft equal to the old values would otherwise hide the defaults.
+    draft.discard();
+    await speech.stop();
+    if (await preferences.reset()) return;
+    messenger.showSnackBar(SnackBar(content: Text(l10n.resetFailed)));
+  }
+
+  /// A two-button question. Dismissing it counts as [no].
+  Future<bool> _ask(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String no,
+    required String yes,
+  }) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(no),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // The retake dialog uses the app's look, not the preview's.
+    // The retake and reset dialogs use the app's look, not the preview's.
     final screenContext = context;
     context.watch<Preferences>();
     final draft = context.watch<SettingsDraft>();
@@ -115,8 +180,10 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(l10n.retakeSurvey),
                   onTap: () => _retakeSurvey(screenContext),
                 ),
-                // A blank placeholder: its own use case will build it.
-                ListTile(title: Text(l10n.resetPreferences)),
+                ListTile(
+                  title: Text(l10n.resetPreferences),
+                  onTap: () => _reset(screenContext),
+                ),
               ],
             ),
           ),

@@ -128,6 +128,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resetPreferences => 'Restablecer preferencias';
 
   @override
+  String get resetConfirmTitle => '¿Restablecer las preferencias?';
+
+  @override
+  String get resetConfirmMessage =>
+      'El idioma, el tamaño del texto y el modo de color volverán a sus valores predeterminados.';
+
+  @override
+  String get resetConfirm => 'Restablecer';
+
+  @override
+  String get resetFailed =>
+      'No se completó el restablecimiento. Inténtalo de nuevo.';
+
+  @override
   String get resetDone => 'Preferencias restablecidas';
 
   @override

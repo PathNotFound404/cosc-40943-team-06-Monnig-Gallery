@@ -58,9 +58,7 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the mocks and the placeholder change nothing', (
-    tester,
-  ) async {
+  testWidgets('3c: the mocks change nothing', (tester) async {
     await openSettings(tester);
     await tester.ensureVisible(find.byType(Slider));
     await tester.pumpAndSettle();
@@ -73,9 +71,7 @@ void main() {
       isTrue,
     );
     await tap(tester, 'Save');
-    await tap(tester, 'Reset preferences');
 
-    expect(find.byType(Dialog), findsNothing);
     expect(app.preferences.current, start);
     expect(app.store.writes, 0);
   });

@@ -157,7 +157,7 @@ No change to the domain model ([specification](../requirements/software-requirem
 
 Decisions for this use case (2026-12-01):
 
-- Voice speed (a slider) and captions (a switch) are mocks that move but are neither saved nor used. Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake has since been built, so its placeholder now works.
+- Voice speed (a slider) and captions (a switch) are mocks that move but are neither saved nor used. Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake and reset have since been built, so both controls now work.
 - A successful save shows "Settings Applied".
 - After a failed save the visitor can leave Settings without a prompt.
 
@@ -241,7 +241,7 @@ The success message is shown only after a successful write, in the newly saved l
 | 3a | widget | Selecting the current value leaves the draft clean |
 | 3b | widget | Spanish previews in Settings while other tabs stay English; focus stays on the language control; after Save the interface is Spanish |
 | 3c | widget | The voice speed and captions mocks change nothing (behavior deferred) |
-| 3d | widget | The reset placeholder does nothing (behavior deferred). Retake is built and tested in `retake_survey_test.dart`. Once [reset](#uc-pref-reset-preferences) is built, its tests replace the reset half |
+| 3d | widget | Retake is tested in `retake_survey_test.dart`, and [reset](#uc-pref-reset-preferences) in `reset_preferences_test.dart` |
 | 6a | widget | No write and no message |
 | 7a | widget | Values applied; failure message and no success message; old record intact; leaving does not prompt |
 | 8a | widget | Tab switch and Back both prompt; discard restores the old look; keep stays on Settings |
@@ -259,7 +259,7 @@ The success message is shown only after a successful write, in the newly saved l
 - The use case lists three text sizes (minutes 2026-11-09). The specification (`USE-text-scaling`, data model), the code, and this design use four.
 - `FR-PREF-apply-everywhere`, the specification's data model, and the architecture-of-record section 5.2 still mention font style, which is not offered. The data model's use case step numbers are also out of date.
 - The use case assumes a Home screen. The app has a tab bar. `FR-PREF-settings-reachable` (one tap from every main screen) matches the app; the use case's note that it should be reworded does not.
-- The use case describes working voice speed, captions, and reset controls. They are mocks or placeholders here, so 3c and 3d are not yet fully met. Retake works. The reset half of 3d is designed under [reset](#uc-pref-reset-preferences).
+- The use case describes working voice speed, captions, and reset controls. Voice speed and captions are mocks here, so 3c is not yet met. Retake and reset work.
 - POST-1 of the use case does not hold after 7a: the values in effect differ from the values on the device.
 
 ---
