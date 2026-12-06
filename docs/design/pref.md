@@ -157,7 +157,7 @@ No change to the domain model ([specification](../requirements/software-requirem
 
 Decisions for this use case (2026-12-01):
 
-- Voice speed (a slider) and captions (a switch) are mocks that move but are neither saved nor used. Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake and reset have since been built, so both controls now work.
+- Voice speed (a slider) and captions (a switch) are disabled mocks that show the values in effect and cannot be changed (disabled 2026-12-05). Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake and reset have since been built, so both controls now work.
 - A successful save shows "Settings Applied".
 - After a failed save the visitor can leave Settings without a prompt.
 
@@ -240,7 +240,7 @@ The success message is shown only after a successful write, in the newly saved l
 | 2a | unit | A bad field takes its default; nothing is written |
 | 3a | widget | Selecting the current value leaves the draft clean |
 | 3b | widget | Spanish previews in Settings while other tabs stay English; focus stays on the language control; after Save the interface is Spanish |
-| 3c | widget | The voice speed and captions mocks change nothing (behavior deferred) |
+| 3c | widget | The voice speed and captions mocks are disabled (behavior deferred) |
 | 3d | widget | Retake is tested in `retake_survey_test.dart`, and [reset](#uc-pref-reset-preferences) in `reset_preferences_test.dart` |
 | 6a | widget | No write and no message |
 | 7a | widget | Values applied; failure message and no success message; old record intact; leaving does not prompt |

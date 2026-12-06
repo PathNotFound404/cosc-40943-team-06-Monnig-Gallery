@@ -173,9 +173,9 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => draft.change(values.copyWith(colorMode: v)),
                 ),
                 const Divider(),
-                // Mocks: they move, but nothing reads or saves their value.
-                const _MockVoiceSpeed(),
-                const _MockCaptions(),
+                // Disabled until built: they only show the values in effect.
+                _MockVoiceSpeed(speed: values.voiceSpeed),
+                _MockCaptions(on: values.captionsOn),
                 ListTile(
                   title: Text(l10n.retakeSurvey),
                   onTap: () => _retakeSurvey(screenContext),
@@ -320,16 +320,11 @@ class _Dropdown<T> extends StatelessWidget {
   }
 }
 
-/// A stand-in for `UC-TTS-voice-speed`. Its value is neither saved nor used.
-class _MockVoiceSpeed extends StatefulWidget {
-  const _MockVoiceSpeed();
+/// A disabled stand-in for `UC-TTS-voice-speed`.
+class _MockVoiceSpeed extends StatelessWidget {
+  const _MockVoiceSpeed({required this.speed});
 
-  @override
-  State<_MockVoiceSpeed> createState() => _MockVoiceSpeedState();
-}
-
-class _MockVoiceSpeedState extends State<_MockVoiceSpeed> {
-  double _speed = 1;
+  final double speed;
 
   @override
   Widget build(BuildContext context) {
@@ -340,41 +335,36 @@ class _MockVoiceSpeedState extends State<_MockVoiceSpeed> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            '$label: ${_speed}x',
+            '$label: ${speed}x',
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
         Slider(
-          value: _speed,
+          value: speed.clamp(0.75, 1.5),
           min: 0.75,
           max: 1.5,
           divisions: 3,
-          label: '${_speed}x',
+          label: '${speed}x',
           semanticFormatterCallback: (v) => '$label, ${v}x',
-          onChanged: (v) => setState(() => _speed = v),
+          onChanged: null,
         ),
       ],
     );
   }
 }
 
-/// A stand-in for the captions toggle. Its value is neither saved nor used.
-class _MockCaptions extends StatefulWidget {
-  const _MockCaptions();
+/// A disabled stand-in for the captions toggle.
+class _MockCaptions extends StatelessWidget {
+  const _MockCaptions({required this.on});
 
-  @override
-  State<_MockCaptions> createState() => _MockCaptionsState();
-}
-
-class _MockCaptionsState extends State<_MockCaptions> {
-  bool _on = false;
+  final bool on;
 
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
       title: Text(AppLocalizations.of(context).captions),
-      value: _on,
-      onChanged: (v) => setState(() => _on = v),
+      value: on,
+      onChanged: null,
     );
   }
 }

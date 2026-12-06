@@ -48,7 +48,7 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
   Future<void> _finish(VisitorPreferences answers) async {
     // A second tap while the first save is running does nothing.
     if (_finishing) return;
-    _finishing = true;
+    setState(() => _finishing = true);
     // Both are read now: saving replaces this screen with the tabs.
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -83,17 +83,21 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
 
     // Device Back on the second screen returns to the first (5b). On the first
     // screen it leaves the app on first launch, or cancels a retake (*a).
+    // While Finish is saving, nothing else may close the survey: it closes
+    // itself when the save ends.
     return PopScope(
-      canPop: _step == 0,
+      canPop: _step == 0 && !_finishing,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _step = 0);
+        if (!didPop && !_finishing) setState(() => _step = 0);
       },
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
           actions: [
             TextButton(
-              onPressed: isFirstLaunch
+              onPressed: _finishing
+                  ? null
+                  : isFirstLaunch
                   // Skip keeps answers already given, defaults for the rest
                   // (*a1).
                   ? () => _finish(_draft)
