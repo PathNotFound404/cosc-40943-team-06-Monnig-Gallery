@@ -69,6 +69,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveyDisplayTitle => 'Choose how the app looks';
 
   @override
+  String get surveySaveFailed =>
+      'Your preferences could not be saved. You may be asked again next time.';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -109,6 +113,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retakeSurvey => 'Retake setup survey';
+
+  @override
+  String get retakeConfirmTitle => 'Retake setup survey?';
+
+  @override
+  String get retakeConfirmMessage =>
+      'You will choose your language, text size, and color mode again.';
+
+  @override
+  String get retakeConfirm => 'Retake';
 
   @override
   String get resetPreferences => 'Reset preferences';
@@ -195,6 +209,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDateFound => 'Date found';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get notTranslated => 'Not translated';
+
+  @override
+  String get galleryMapLoadFailed => 'The gallery map could not be loaded.';
+
+  @override
+  String get galleryMapNotShown =>
+      'The map could not be shown. Choose a room from the list below.';
+
+  @override
+  String get galleryMapNotAvailable => 'The gallery map is not available.';
+
+  @override
+  String get galleryMapPictureLabel => 'Gallery floor plan';
+
+  @override
+  String get roomsLabel => 'Rooms';
+
+  @override
+  String get roomNoSections => 'No sections are listed for this room.';
+
+  @override
+  String get mapEntry => 'Entry';
+
+  @override
+  String get mapExit => 'Exit';
+
+  @override
+  String get mapTheater => 'Theater';
+
+  @override
+  String get sectionLoadFailed => 'This section could not be loaded.';
+
+  @override
+  String get sectionNoDisplays => 'No displays are listed for this section.';
+
+  @override
+  String get exhibitLoadFailed => 'This exhibit could not be loaded.';
+
+  @override
+  String get meteoritesLabel => 'Meteorites';
 
   @override
   String get listen => 'Listen';

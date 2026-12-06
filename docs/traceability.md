@@ -115,7 +115,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
-| `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
+| `UC-PREF-first-launch-survey` | ✅ Built | ✅ Verified | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/app.dart` | `app/test/preferences/`: main, 2a, 2b, 3a, 5a, 5b, \*a, \*b, 6a in `setup_survey_test.dart` and `preferences_store_test.dart`; \*c run by hand on an Android emulator. Not run: screen-reader pass, flags on iOS, Android reinstall |
 | `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
 | `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
 | `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
@@ -130,9 +130,9 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-TTS-stop-on-leave` | ✅ Built | ✅ Verified | `v0.2.0` | `design/tts.md` | `speech/listen_button.dart` | `test/speech/listen_button_test.dart`: Back, pushed screen, tab switch, after finish |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
 | `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |
-| `UC-TOUR-view-gallery-map` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
-| `UC-TOUR-browse-gallery-section` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
-| `UC-TOUR-view-exhibit` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
+| `UC-TOUR-view-gallery-map` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tour.md` | `app/lib/tour/screens/gallery_map_screen.dart`, `gallery_map_view.dart`, `room_screen.dart`; `app/lib/tour/gallery.dart`, `gallery_repository.dart`; `app/lib/shared/` | `app/test/tour/gallery_map_screen_test.dart` (main, 3a, 3b, 3c, 5b, 6a, 6b, 6d, 8a, *a, language, text size), `gallery_map_view_test.dart` (main, 3b, 4a labels and text size, 5a, 5b, dark mode), `gallery_repository_test.dart` (3a, 3b, bad data), `bundled_content_test.dart` (bundled content). Not run: the manual tap-size, dark-mode and VoiceOver/TalkBack passes. 2a and 6c cannot happen in 1.0 |
+| `UC-TOUR-browse-gallery-section` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tour.md` | `app/lib/tour/screens/section_screen.dart`, `section_details.dart`; `app/lib/tour/display_contents.dart`, `gallery.dart` | `app/test/tour/section_screen_test.dart` (main, 3a, no listed numbers, 4a, 4b, 4c, 4d, 5a, 6a, *a, *b, display names, text size), `display_contents_test.dart` (4d rule, bad data, bundled content). Not run: the manual VoiceOver and TalkBack pass. 2a cannot happen in 1.0 |
+| `UC-TOUR-view-exhibit` | ✅ Built | 🟡 Partial | `v1.0.0` | `design/tour.md` | `app/lib/tour/screens/exhibit_screen.dart`, `app/lib/tour/display_contents.dart`, `app/lib/collection/screens/meteorite_list_item.dart` | `app/test/tour/exhibit_screen_test.dart` (main, 2a, 3a, 4a, 4b, 4c, 5a including leaving by Back, a tab switch and opening a meteorite, 6a, *a, text size). Not run: the manual screen reader pass |
 | `UC-TOUR-take-self-guided-tour` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TOUR-view-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-TTS-voice-speed` | 📐 Designed |  | `v1.0.0` | `design/tts.md` |  |  |
@@ -141,7 +141,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-PLAN-contact-link` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `FR-PLAN-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
-| `UC-PREF-retake-setup-survey` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-PREF-retake-setup-survey` | ✅ Built | 🟡 Partial | `Spring` |  | `app/lib/preferences/screens/settings_screen.dart`, `setup_survey_screen.dart` | `app/test/preferences/retake_survey_test.dart` (main, 5b, 6a, *a by Back and Cancel). Built without a design; adds a confirmation before starting, which the use case does not have. `OI-49` still open |
 | `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-favorites` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-similar-meteorites` | ❌ Not started |  | `Spring` |  |  |  |
