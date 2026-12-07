@@ -83,6 +83,52 @@ void main() {
     }
   });
 
+  testWidgets('leaving the tab closes an open dropdown', (tester) async {
+    await openSettings(tester);
+    await tester.tap(find.byType(DropdownButton<TextSize>));
+    await tester.pumpAndSettle();
+    final open = find.byType(DropdownMenuItem<TextSize>).evaluate().length;
+
+    await tap(tester, 'Map');
+    await tap(tester, 'Settings');
+
+    expect(open, greaterThan(1));
+    // Only the closed button's selected item is left.
+    expect(
+      find.byType(DropdownMenuItem<TextSize>).evaluate().length,
+      lessThan(open),
+    );
+  });
+
+  for (final dirty in [false, true]) {
+    testWidgets('Back only closes an open dropdown (unsaved: $dirty)', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      if (dirty) await tap(tester, 'Dark');
+      final menu = find.byType(DropdownButton<TextSize>);
+      final items = find.byType(DropdownMenuItem<TextSize>);
+      await tester.ensureVisible(menu);
+      await tester.pumpAndSettle();
+      final closed = items.evaluate().length;
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(items.evaluate().length, greaterThan(closed));
+
+      await back(tester);
+
+      expect(items.evaluate().length, closed);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Save'), findsOneWidget);
+
+      // The next Back leaves, asking first if anything is unsaved.
+      await back(tester);
+
+      expect(find.byType(AlertDialog), dirty ? findsOneWidget : findsNothing);
+      expect(find.text('Save'), dirty ? findsOneWidget : findsNothing);
+    });
+  }
+
   testWidgets('*a: a new launch loads the saved values, not the draft', (
     tester,
   ) async {
