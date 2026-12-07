@@ -4,6 +4,7 @@
     "roomId": "room-1",
     "name": "Asteroids",
     "order": 1,
+    "description": "Asteroids section description",
     "displays": [
       {
         "number": 2,
@@ -46,6 +47,7 @@
     "roomId": "room-1",
     "name": "History",
     "order": 2,
+    "description": "History section description",
     "displays": [
       {
         "number": 4,
@@ -96,6 +98,7 @@
     "roomId": "room-1",
     "name": "Stones",
     "order": 3,
+    "description": "Stones section description",
     "displays": [
       {
         "number": 6,
@@ -143,6 +146,7 @@
     "roomId": "room-1",
     "name": "Irons",
     "order": 4,
+    "description": "Irons section description",
     "displays": [
       {
         "number": 8,
@@ -185,6 +189,7 @@
     "roomId": "room-1",
     "name": "Stony Irons",
     "order": 5,
+    "description": "Stony Irons section description",
     "displays": [
       {
         "number": 10,
@@ -227,6 +232,7 @@
     "roomId": "room-2",
     "name": "Impacts",
     "order": 1,
+    "description": "Impacts section description",
     "displays": [
       {
         "number": 13,
@@ -264,6 +270,7 @@
     "roomId": "room-2",
     "name": "Collisions",
     "order": 2,
+    "description": "Collisions section description",
     "displays": [
       {
         "number": 14,
@@ -306,6 +313,7 @@
     "roomId": "room-3",
     "name": "Texas Meteorites",
     "order": 1,
+    "description": "Texas Meteorites section description",
     "displays": [
       {
         "number": 16,

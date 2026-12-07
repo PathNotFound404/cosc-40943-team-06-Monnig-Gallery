@@ -245,6 +245,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get meteoritesLabel => 'Meteoritos';
 
   @override
+  String tourPlace(String room, int position, int count) {
+    return '$room, sección $position de $count';
+  }
+
+  @override
+  String tourEntering(String room) {
+    return 'Está entrando en $room';
+  }
+
+  @override
+  String tourResumeOffer(String section) {
+    return 'La última vez estaba en $section.';
+  }
+
+  @override
+  String get tourResume => 'Continuar el recorrido';
+
+  @override
+  String get tourStartOver => 'Empezar desde el principio';
+
+  @override
+  String get tourComplete => 'Ha llegado al final del recorrido.';
+
+  @override
+  String get returnHome => 'Volver al inicio';
+
+  @override
+  String get previous => 'Anterior';
+
+  @override
+  String get tourSectionListTitle => 'Salas y secciones';
+
+  @override
+  String get tourSectionListButton => 'Elegir una sección';
+
+  @override
+  String get currentSection => 'Sección actual';
+
+  @override
+  String get tourLoadFailed => 'No se pudo cargar el recorrido.';
+
+  @override
+  String get tourNotAvailable => 'El recorrido no está disponible.';
+
+  @override
   String get listen => 'Escuchar';
 
   @override

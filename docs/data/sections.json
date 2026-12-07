@@ -29,6 +29,7 @@
         {
           "id": "asteroids",
           "name": "Asteroids",
+          "description": "Asteroids section description",
           "order": 1,
           "displays": [
             {"number": 2, "description": "Display 2 description", "meteorites": []},
@@ -40,6 +41,7 @@
         {
           "id": "history",
           "name": "History",
+          "description": "History section description",
           "order": 2,
           "displays": [
             {"number": 4, "description": "Display 4 description", "meteorites": []},
@@ -51,6 +53,7 @@
         {
           "id": "stones",
           "name": "Stones",
+          "description": "Stones section description",
           "order": 3,
           "displays": [
             {"number": 6, "description": "Display 6 description", "meteorites": []},
@@ -63,6 +66,7 @@
         {
           "id": "irons",
           "name": "Irons",
+          "description": "Irons section description",
           "order": 4,
           "displays": [
             {"number": 8, "description": "Display 8 description", "meteorites": []},
@@ -74,6 +78,7 @@
         {
           "id": "stony-irons",
           "name": "Stony Irons",
+          "description": "Stony Irons section description",
           "order": 5,
           "displays": [
             {"number": 10, "description": "Display 10 description", "meteorites": []},
@@ -93,6 +98,7 @@
         {
           "id": "impacts",
           "name": "Impacts",
+          "description": "Impacts section description",
           "order": 1,
           "displays": [
             {"number": 13, "description": "Display 13 description", "meteorites": []}
@@ -103,6 +109,7 @@
         {
           "id": "collisions",
           "name": "Collisions",
+          "description": "Collisions section description",
           "order": 2,
           "displays": [
             {"number": 14, "description": "Display 14 description", "meteorites": []},
@@ -122,6 +129,7 @@
         {
           "id": "texas-meteorites",
           "name": "Texas Meteorites",
+          "description": "Texas Meteorites section description",
           "order": 1,
           "displays": [
             {"number": 16, "description": "Display 16 description", "meteorites": []},
