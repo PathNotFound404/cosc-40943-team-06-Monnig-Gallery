@@ -69,6 +69,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surveyDisplayTitle => 'Elige cómo se ve la aplicación';
 
   @override
+  String get surveySaveFailed =>
+      'No se pudieron guardar tus preferencias. Es posible que se te pregunten de nuevo la próxima vez.';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -109,6 +113,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get retakeSurvey => 'Repetir la encuesta inicial';
+
+  @override
+  String get retakeConfirmTitle => '¿Repetir la encuesta inicial?';
+
+  @override
+  String get retakeConfirmMessage =>
+      'Volverás a elegir el idioma, el tamaño del texto y el modo de color.';
+
+  @override
+  String get retakeConfirm => 'Repetir';
 
   @override
   String get resetPreferences => 'Restablecer preferencias';

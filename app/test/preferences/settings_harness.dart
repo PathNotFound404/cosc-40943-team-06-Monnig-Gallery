@@ -9,7 +9,7 @@ import 'package:monnig_gallery/tour/gallery_repository.dart';
 const start = VisitorPreferences(setupSurveyCompleted: true);
 
 class RecordingStore extends InMemoryPreferencesStore {
-  RecordingStore() : super(start);
+  RecordingStore([super.saved = start]);
 
   int writes = 0;
   bool failWrites = false;
@@ -23,8 +23,18 @@ class RecordingStore extends InMemoryPreferencesStore {
 }
 
 class App {
-  final store = RecordingStore();
-  late final preferences = Preferences(store);
+  App([VisitorPreferences saved = start]) : this.on(RecordingStore(saved));
+
+  /// An app on [deviceStore].
+  App.on(this.deviceStore);
+
+  final PreferencesStore deviceStore;
+  RecordingStore get store => deviceStore as RecordingStore;
+
+  /// A new launch on the same device.
+  App relaunch() => App.on(deviceStore);
+
+  late final preferences = Preferences(deviceStore);
   final speech = FakeSpeechService();
 
   Future<void> pump(WidgetTester tester) async {

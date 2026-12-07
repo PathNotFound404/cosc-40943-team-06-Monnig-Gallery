@@ -115,7 +115,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-CONTENT-no-visitor-account` | ❌ Not started |  | `v0.1.0` |  |  |  |
 | `UC-DAT-view-meteorite` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-view-meteorite-viewing-one-meteorite) |  |  |
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
-| `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
+| `UC-PREF-first-launch-survey` | ✅ Built | ✅ Verified | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/app.dart` | `app/test/preferences/`: main, 2a, 2b, 3a, 5a, 5b, \*a, \*b, 6a in `setup_survey_test.dart` and `preferences_store_test.dart`; \*c run by hand on an Android emulator. Not run: screen-reader pass, flags on iOS, Android reinstall |
 | `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
 | `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. 6a and \*b are covered under `UC-TTS-control-playback`. Gaps: 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no iOS run (Android emulator only) |
 | `UC-TTS-control-playback` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/reading_session.dart`, `speech/playback_controls.dart`, `speech/interruption_listener.dart` | `app/test/speech/`: main (1 to 11), 5a, 5b, 6a, 8a, 9a, 11a, \*a, \*b, \*d; \*c at the plugin wrapper. Android emulator run: main steps 1 to 4, 9 and 11, background and phone call (\*b). Gaps: `DeviceAudioInterruptions` (the `audio_session` wiring) has no automated test; other apps' audio and unplugged headphones not run; no iOS run; no screen reader run |
@@ -141,7 +141,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-PLAN-contact-link` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `FR-PLAN-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
-| `UC-PREF-retake-setup-survey` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-PREF-retake-setup-survey` | ✅ Built | 🟡 Partial | `Spring` |  | `app/lib/preferences/screens/settings_screen.dart`, `setup_survey_screen.dart` | `app/test/preferences/retake_survey_test.dart` (main, 5b, 6a, *a by Back and Cancel). Built without a design; adds a confirmation before starting, which the use case does not have. `OI-49` still open |
 | `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-favorites` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-similar-meteorites` | ❌ Not started |  | `Spring` |  |  |  |

@@ -6,6 +6,7 @@ import '../preferences.dart';
 import '../settings_draft.dart';
 import 'preference_labels.dart';
 import 'preference_preview.dart';
+import 'setup_survey_screen.dart';
 
 /// The Settings tab (`UC-PREF-customize-visual-preferences`). Choices are
 /// previewed here only, and reach the rest of the app on Save.
@@ -28,8 +29,48 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  /// `UC-PREF-retake-setup-survey`, after a confirmation. Unsaved changes are
+  /// lost only if the visitor agrees (`UC-PREF-customize-visual-preferences`
+  /// 3d).
+  Future<void> _retakeSurvey(BuildContext context) async {
+    final draft = context.read<SettingsDraft>();
+    final l10n = AppLocalizations.of(context);
+    final retake = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.retakeConfirmTitle),
+        content: Text(
+          draft.isDirty
+              ? '${l10n.retakeConfirmMessage}\n\n${l10n.discardMessage}'
+              : l10n.retakeConfirmMessage,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.retakeConfirm),
+          ),
+        ],
+      ),
+    );
+    if (retake != true || !context.mounted) return;
+    draft.discard();
+    // Over the whole app, so the bottom bar is not on the survey.
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SetupSurveyScreen(mode: SurveyMode.retake),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // The retake dialog uses the app's look, not the preview's.
+    final screenContext = context;
     context.watch<Preferences>();
     final draft = context.watch<SettingsDraft>();
     final values = draft.values;
@@ -70,8 +111,11 @@ class SettingsScreen extends StatelessWidget {
                 // Mocks: they move, but nothing reads or saves their value.
                 const _MockVoiceSpeed(),
                 const _MockCaptions(),
-                // Blank placeholders: their own use cases will build them.
-                ListTile(title: Text(l10n.retakeSurvey)),
+                ListTile(
+                  title: Text(l10n.retakeSurvey),
+                  onTap: () => _retakeSurvey(screenContext),
+                ),
+                // A blank placeholder: its own use case will build it.
                 ListTile(title: Text(l10n.resetPreferences)),
               ],
             ),

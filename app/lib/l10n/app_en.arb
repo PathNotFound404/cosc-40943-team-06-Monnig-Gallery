@@ -21,6 +21,7 @@
 
   "surveyLanguageTitle": "Choose your language",
   "surveyDisplayTitle": "Choose how the app looks",
+  "surveySaveFailed": "Your preferences could not be saved. You may be asked again next time.",
   "languageEnglish": "English",
   "languageSpanish": "Español",
   "language": "Language",
@@ -35,6 +36,9 @@
   "voiceSpeed": "Voice speed",
   "captions": "Captions",
   "retakeSurvey": "Retake setup survey",
+  "retakeConfirmTitle": "Retake setup survey?",
+  "retakeConfirmMessage": "You will choose your language, text size, and color mode again.",
+  "retakeConfirm": "Retake",
   "resetPreferences": "Reset preferences",
   "resetDone": "Preferences reset to defaults",
 

@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the mocks and placeholders change nothing', (
+  testWidgets('3c, 3d: the mocks and the placeholder change nothing', (
     tester,
   ) async {
     await openSettings(tester);
@@ -94,9 +94,7 @@ void main() {
       isTrue,
     );
     await tap(tester, 'Save');
-    for (final name in ['Retake setup survey', 'Reset preferences']) {
-      await tap(tester, name);
-    }
+    await tap(tester, 'Reset preferences');
 
     expect(find.byType(Dialog), findsNothing);
     expect(app.preferences.current, start);
