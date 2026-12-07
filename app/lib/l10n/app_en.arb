@@ -55,6 +55,13 @@
 
   "databaseTitle": "Meteorite Database",
   "searchHint": "Search meteorites",
+  "searchClear": "Clear search",
+  "meteoritesFound": "{count, plural, =1{1 meteorite found} other{{count} meteorites found}}",
+  "@meteoritesFound": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "noSearchMatches": "No meteorites match your search.",
+  "searchFailed": "The search could not be completed.",
   "filter": "Filter",
   "filterTitle": "Filter Meteorites",
   "favoritesTitle": "Favorites",

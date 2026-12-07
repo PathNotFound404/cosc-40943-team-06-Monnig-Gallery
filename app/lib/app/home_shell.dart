@@ -72,6 +72,10 @@ class _HomeShellState extends State<HomeShell> {
       _navigatorKeys[_index].currentState?.popUntil((r) => r is! PopupRoute);
       // Reading stops with the screen it was on (`FR-TTS-stop-on-leave`).
       context.read<SpeechService>().stop();
+      // The tabs stay mounted, so a focused text box (the Database screen's
+      // search box) would keep the keyboard typing into a hidden tab
+      // (UC-DAT-search-database *a).
+      FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _index = index);
     }
   }
