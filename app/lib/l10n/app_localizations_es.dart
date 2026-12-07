@@ -44,7 +44,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get save => 'Guardar';
 
   @override
-  String get settingsSaved => 'Ajustes guardados';
+  String get settingsSaved => 'Ajustes aplicados';
+
+  @override
+  String get settingsSaveFailed =>
+      'No se pudieron guardar los cambios. Se perderán al cerrar la aplicación.';
+
+  @override
+  String get discardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get discardMessage => 'Los cambios no se han guardado.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get keepEditing => 'Seguir editando';
 
   @override
   String get surveyLanguageTitle => 'Elige tu idioma';
@@ -179,6 +195,99 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldDateFound => 'Fecha del hallazgo';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get notTranslated => 'Sin traducir';
+
+  @override
+  String get galleryMapLoadFailed => 'No se pudo cargar el mapa de la galería.';
+
+  @override
+  String get galleryMapNotShown =>
+      'No se pudo mostrar el mapa. Elija una sala de la lista de abajo.';
+
+  @override
+  String get galleryMapNotAvailable =>
+      'El mapa de la galería no está disponible.';
+
+  @override
+  String get galleryMapPictureLabel => 'Plano de la galería';
+
+  @override
+  String get roomsLabel => 'Salas';
+
+  @override
+  String get roomNoSections => 'No hay secciones registradas para esta sala.';
+
+  @override
+  String get mapEntry => 'Entrada';
+
+  @override
+  String get mapExit => 'Salida';
+
+  @override
+  String get mapTheater => 'Teatro';
+
+  @override
+  String get sectionLoadFailed => 'No se pudo cargar esta sección.';
+
+  @override
+  String get sectionNoDisplays =>
+      'No hay vitrinas registradas para esta sección.';
+
+  @override
+  String get exhibitLoadFailed => 'No se pudo cargar esta exhibición.';
+
+  @override
+  String get meteoritesLabel => 'Meteoritos';
+
+  @override
+  String tourPlace(String room, int position, int count) {
+    return '$room, sección $position de $count';
+  }
+
+  @override
+  String tourEntering(String room) {
+    return 'Está entrando en $room';
+  }
+
+  @override
+  String tourResumeOffer(String section) {
+    return 'La última vez estaba en $section.';
+  }
+
+  @override
+  String get tourResume => 'Continuar el recorrido';
+
+  @override
+  String get tourStartOver => 'Empezar desde el principio';
+
+  @override
+  String get tourComplete => 'Ha llegado al final del recorrido.';
+
+  @override
+  String get returnHome => 'Volver al inicio';
+
+  @override
+  String get previous => 'Anterior';
+
+  @override
+  String get tourSectionListTitle => 'Salas y secciones';
+
+  @override
+  String get tourSectionListButton => 'Elegir una sección';
+
+  @override
+  String get currentSection => 'Sección actual';
+
+  @override
+  String get tourLoadFailed => 'No se pudo cargar el recorrido.';
+
+  @override
+  String get tourNotAvailable => 'El recorrido no está disponible.';
 
   @override
   String get listen => 'Escuchar';
