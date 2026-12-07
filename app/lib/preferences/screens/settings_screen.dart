@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../speech/voice_speed_selector.dart';
 import '../preferences.dart';
 import '../settings_draft.dart';
 import 'preference_labels.dart';
@@ -108,8 +109,8 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => draft.change(values.copyWith(colorMode: v)),
                 ),
                 const Divider(),
-                // Mocks: they move, but nothing reads or saves their value.
-                const _MockVoiceSpeed(),
+                const VoiceSpeedSelector(),
+                // A mock: it moves, but nothing reads or saves its value.
                 const _MockCaptions(),
                 ListTile(
                   title: Text(l10n.retakeSurvey),
@@ -250,44 +251,6 @@ class _Dropdown<T> extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A stand-in for `UC-TTS-voice-speed`. Its value is neither saved nor used.
-class _MockVoiceSpeed extends StatefulWidget {
-  const _MockVoiceSpeed();
-
-  @override
-  State<_MockVoiceSpeed> createState() => _MockVoiceSpeedState();
-}
-
-class _MockVoiceSpeedState extends State<_MockVoiceSpeed> {
-  double _speed = 1;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = AppLocalizations.of(context).voiceSpeed;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            '$label: ${_speed}x',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Slider(
-          value: _speed,
-          min: 0.75,
-          max: 1.5,
-          divisions: 3,
-          label: '${_speed}x',
-          semanticFormatterCallback: (v) => '$label, ${v}x',
-          onChanged: (v) => setState(() => _speed = v),
-        ),
-      ],
     );
   }
 }
