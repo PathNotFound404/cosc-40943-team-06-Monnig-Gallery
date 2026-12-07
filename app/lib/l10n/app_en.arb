@@ -108,6 +108,8 @@
   "pause": "Pause",
   "resume": "Resume",
   "replay": "Replay",
+  "skipBack": "Skip back",
+  "skipForward": "Skip forward",
   "listenReading": "Reading aloud…",
   "listenNotTranslated": "This description is not available in the selected language, so it cannot be read aloud.",
   "listenNoVoice": "A voice for this language is not available on this device.",

@@ -117,8 +117,8 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `UC-DAT-search-database` | 📐 Designed |  | `v0.2.0` | [design/dat.md](design/dat.md#uc-dat-search-database-searching-the-meteorite-list) |  |  |
 | `UC-PREF-first-launch-survey` | 📐 Designed |  | `v0.2.0` | `design/pref.md` |  |  |
 | `UC-PREF-customize-visual-preferences` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/pref.md` | `app/lib/preferences/`, `app/lib/app/home_shell.dart` | `app/test/preferences/`: main, 2a, 3a, 3b, 6a, 7a, 8a, 8b, \*a, \*b. Gaps: 3c and 3d are placeholders only; \*c (airplane mode) not run |
-| `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. Gaps: 6a and \*b wait on `UC-TTS-control-playback`; 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no real-engine run |
-| `UC-TTS-control-playback` | 📐 Designed |  | `v0.2.0` | `design/tts.md` |  |  |
+| `UC-TTS-listen-to-content` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`: main, 3a, 4a, 5a, 7a, \*a, \*d, PRE-2, one reader; 2a at `ListenButton` only; \*c at the plugin wrapper. 6a and \*b are covered under `UC-TTS-control-playback`. Gaps: 2a is not reachable from the meteorite screen until `FR-LANG-content-fallback`; no iOS run (Android emulator only) |
+| `UC-TTS-control-playback` | ✅ Built | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/reading_session.dart`, `speech/playback_controls.dart`, `speech/interruption_listener.dart` | `app/test/speech/`: main (1 to 11), 5a, 5b, 6a, 8a, 9a, 11a, \*a, \*b, \*d; \*c at the plugin wrapper. Android emulator run: main steps 1 to 4, 9 and 11, background and phone call (\*b). Gaps: `DeviceAudioInterruptions` (the `audio_session` wiring) has no automated test; other apps' audio and unplugged headphones not run; no iOS run; no screen reader run |
 | `UC-TTS-play-in-selected-language` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `speech/voice_chooser.dart`, `speech/reading_session.dart` | `app/test/speech/`: main, 3a, 4a, 4b, 4c, 5a, POST-2. Gaps: `*a` voice re-chosen only at session level; no real-engine run (`OI-60`) |
 | `FR-PREF-apply-everywhere` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-PREF-settings-reachable` | ❌ Not started |  | `v0.2.0` |  |  |  |
@@ -126,7 +126,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-LANG-supported-languages` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-interface-text` | ❌ Not started |  | `v0.2.0` |  |  |  |
 | `FR-LANG-content-fallback` | ❌ Not started |  | `v0.2.0` |  |  |  |
-| `FR-TTS-read-description` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`. Gaps: the visitor can stop only by leaving the screen until Pause (`UC-TTS-control-playback`); no real-engine run |
+| `FR-TTS-read-description` | 🟡 In progress | 🟡 Partial | `v0.2.0` | `design/tts.md` | `app/lib/speech/` | `app/test/speech/`, including Pause as the way to stop. Gaps: no iOS or physical-device run |
 | `FR-TTS-stop-on-leave` | ✅ Built | ✅ Verified | `v0.2.0` | `design/tts.md` | `speech/listen_button.dart` | `test/speech/listen_button_test.dart`: Back, pushed screen, tab switch, after finish |
 | `UC-DAT-filter-database` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-filter-database-filtering-the-meteorite-list) |  |  |
 | `UC-DAT-view-on-display-items` | 📐 Designed |  | `v1.0.0` | [design/dat.md](design/dat.md#uc-dat-view-on-display-items-narrowing-the-list-to-meteorites-on-display) |  |  |

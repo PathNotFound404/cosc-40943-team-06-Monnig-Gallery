@@ -52,8 +52,8 @@ Voice? voiceFromEngine(Object? entry) {
 class FlutterTtsSpeechService implements SpeechService {
   FlutterTtsSpeechService({FlutterTts? tts}) : _tts = tts ?? FlutterTts() {
     _tts.setStartHandler(() => _current?.started = true);
-    // A completion or cancel that arrives before the current paragraph has
-    // started belongs to an earlier one, so it is ignored.
+    // A completion, cancel or progress event that arrives before the current
+    // paragraph has started belongs to an earlier one, so it is ignored.
     _tts.setCompletionHandler(() => _endStarted(SpeechResult.completed));
     _tts.setCancelHandler(() => _endStarted(SpeechResult.cancelled));
     _tts.setErrorHandler((message) {
@@ -61,9 +61,10 @@ class FlutterTtsSpeechService implements SpeechService {
       final current = _current;
       if (current != null) _end(current, SpeechResult.engineError);
     });
-    _tts.setProgressHandler(
-      (text, start, end, word) => _current?.onProgress?.call(start),
-    );
+    _tts.setProgressHandler((text, start, end, word) {
+      final current = _current;
+      if (current != null && current.started) current.onProgress?.call(start);
+    });
   }
 
   final FlutterTts _tts;
