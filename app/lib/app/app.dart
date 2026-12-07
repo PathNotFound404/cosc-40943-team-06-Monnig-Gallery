@@ -5,6 +5,7 @@ import '../collection/meteorite_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../preferences/preferences.dart';
 import '../preferences/screens/setup_survey_screen.dart';
+import '../preferences/settings_draft.dart';
 import '../speech/speech_service.dart';
 import '../tour/gallery_repository.dart';
 import 'home_shell.dart';
@@ -62,16 +63,21 @@ class _PreferencesApp extends StatelessWidget {
       builder: (context, child) =>
           applyTextSize(context, prefs.textSize, child!),
       home: prefs.setupSurveyCompleted
-          ? const HomeShell()
+          ? ChangeNotifierProvider(
+              create: (context) => SettingsDraft(context.read<Preferences>()),
+              child: const HomeShell(),
+            )
           : const SetupSurveyScreen(mode: SurveyMode.firstLaunch),
     );
   }
 }
 
 /// Scales all text by the visitor's text size, on top of the device setting.
+/// The device scale is read from the view, so nesting never scales twice.
 Widget applyTextSize(BuildContext context, TextSize size, Widget child) {
   final media = MediaQuery.of(context);
-  final deviceScale = media.textScaler.scale(1);
+  final deviceScale = MediaQueryData.fromView(View.of(context)).textScaler
+      .scale(1);
   return MediaQuery(
     data: media.copyWith(
       textScaler: TextScaler.linear(deviceScale * size.scale),
