@@ -20,14 +20,17 @@ class MonnigApp extends StatelessWidget {
     super.key,
     required this.preferences,
     required this.speech,
-    required this.interruptions,
+    this.interruptions,
     required this.meteorites,
     required this.gallery,
   });
 
   final Preferences preferences;
   final SpeechService speech;
-  final AudioInterruptions interruptions;
+
+  /// The device's audio interruptions. Tests may leave it out: Listen then
+  /// just reads, with no interruption handling. `main.dart` always passes it.
+  final AudioInterruptions? interruptions;
   final MeteoriteRepository meteorites;
   final GalleryRepository gallery;
 
@@ -37,7 +40,8 @@ class MonnigApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: preferences),
         Provider<SpeechService>.value(value: speech),
-        Provider<AudioInterruptions>.value(value: interruptions),
+        if (interruptions case final audio?)
+          Provider<AudioInterruptions>.value(value: audio),
         Provider<MeteoriteRepository>.value(value: meteorites),
         Provider<GalleryRepository>.value(value: gallery),
       ],

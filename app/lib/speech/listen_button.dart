@@ -31,7 +31,7 @@ class ListenButton extends StatefulWidget {
 class _ListenButtonState extends State<ListenButton>
     with AutomaticKeepAliveClientMixin {
   late final ReadingSession _session;
-  late final InterruptionListener _interruptions;
+  late final InterruptionListener? _interruptions;
 
   /// Scrolling the button out of a lazy list is not leaving the screen, so
   /// the list must not dispose it and cut the reading off.
@@ -45,10 +45,10 @@ class _ListenButtonState extends State<ListenButton>
       context.read<SpeechService>(),
       preferences: () => context.read<Preferences>().current,
     );
-    _interruptions = InterruptionListener(
-      _session,
-      context.read<AudioInterruptions>(),
-    );
+    final audio = context.read<AudioInterruptions?>();
+    _interruptions = audio == null
+        ? null
+        : InterruptionListener(_session, audio);
   }
 
   @override
@@ -63,7 +63,7 @@ class _ListenButtonState extends State<ListenButton>
 
   @override
   void dispose() {
-    _interruptions.dispose();
+    _interruptions?.dispose();
     _session.stop();
     _session.dispose();
     super.dispose();
