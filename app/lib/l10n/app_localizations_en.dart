@@ -198,6 +198,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesTitle => 'Favorites';
 
   @override
+  String get favoriteSave => 'Save favorite';
+
+  @override
+  String get favoriteRemove => 'Remove favorite';
+
+  @override
+  String get favoriteSaved => 'Saved to favorites';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get favoriteSaveFailed => 'The favorite could not be saved.';
+
+  @override
+  String get favoriteRemoveFailed => 'The favorite could not be removed.';
+
+  @override
   String get onDisplayTitle => 'On Display';
 
   @override

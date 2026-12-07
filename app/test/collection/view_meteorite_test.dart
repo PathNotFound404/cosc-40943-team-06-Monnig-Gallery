@@ -381,17 +381,6 @@ void main() {
       expect(speech.spoken.single.text, 'It fell near a town.');
     });
 
-    testWidgets('5e: the favorite star is labeled and disabled', (
-      tester,
-    ) async {
-      await _open(tester, _full());
-      final star = find.ancestor(
-        of: find.byTooltip('Favorites'),
-        matching: find.byType(IconButton),
-      );
-      expect(tester.widget<IconButton>(star).onPressed, isNull);
-    });
-
     testWidgets('5c, 5f: the 3D model and Similar open, and coming back loads '
         'nothing again', (tester) async {
       final repo = CountingMeteorites([_full()]);
