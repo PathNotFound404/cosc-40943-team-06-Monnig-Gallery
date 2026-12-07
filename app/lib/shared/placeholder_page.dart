@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/app_localizations.dart';
-
-/// A temporary screen: a title, the use cases it will implement, and links
-/// to the screens it leads to. Replace each one when its use case is built.
+/// A temporary screen: a title, chips naming the use cases not yet built,
+/// and whatever the screen shows so far. Replace each one when its use case
+/// is built.
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({
     super.key,
@@ -15,8 +14,9 @@ class PlaceholderPage extends StatelessWidget {
 
   final String title;
 
-  /// The `UC-*` identifiers this screen implements. Developer-facing only,
-  /// so they are not localized; they disappear with the placeholder.
+  /// The `UC-*` identifiers this screen still waits on. List only use cases
+  /// that are not built yet. Developer-facing only, so they are not
+  /// localized; they disappear with the placeholder.
   final List<String> useCases;
   final List<Widget>? actions;
 
@@ -25,15 +25,12 @@ class PlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(title), actions: actions),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l10n.placeholderNotice, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,

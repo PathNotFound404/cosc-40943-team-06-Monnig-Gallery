@@ -49,7 +49,7 @@ Building for iOS needs a Mac with Xcode. On a Mac, run `open -a Simulator`, then
 ### What to expect right now
 
 - **The setup survey opens on every launch.** Preferences are kept in memory only until the real store is built, so they reset when the app restarts. Finish or Skip to reach the tabs.
-- **Map, Database and Settings tabs.** Most screens are placeholders: a title, the `UC-*` ids they will implement, and links to the next screen.
+- **Map, Database and Settings tabs.** Screens whose use cases are not built yet (Filter, On Display, meteorite details, Favorites, Similar, 3D model, Visitor information) still use `PlaceholderPage`, which shows chips with the `UC-*` ids still to build.
 - **Works with the real content:** browsing and searching the 2,245 meteorites of the gallery catalog, the on-display list, rooms and sections, and Settings (language, text size, color mode; press Save to apply). Content is bundled in the app; see [Content](#content).
 - **Listen makes no sound.** `FakeSpeechService` prints the text to the debug console instead (look for `FakeSpeechService:`), and the button still steps through Listen, Pause, Resume and Replay.
 - To try Spanish, pick Español in the survey or in Settings, then press Save.
