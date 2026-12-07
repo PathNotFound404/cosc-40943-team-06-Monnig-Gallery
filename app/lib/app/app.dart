@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../collection/favorites.dart';
 import '../collection/meteorite_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../preferences/preferences.dart';
@@ -19,6 +20,7 @@ class MonnigApp extends StatelessWidget {
   const MonnigApp({
     super.key,
     required this.preferences,
+    required this.favorites,
     required this.speech,
     this.interruptions,
     required this.meteorites,
@@ -26,6 +28,10 @@ class MonnigApp extends StatelessWidget {
   });
 
   final Preferences preferences;
+
+  /// The visitor's favorite meteorites (`UC-DAT-save-favorite`), already
+  /// loaded.
+  final Favorites favorites;
   final SpeechService speech;
 
   /// The device's audio interruptions. Tests may leave it out: Listen then
@@ -39,6 +45,7 @@ class MonnigApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: preferences),
+        ChangeNotifierProvider.value(value: favorites),
         Provider<SpeechService>.value(value: speech),
         if (interruptions case final audio?)
           Provider<AudioInterruptions>.value(value: audio),
