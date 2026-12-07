@@ -214,7 +214,7 @@ Release 1.0 has no network API (architecture-of-record 8.2.3). These are the on-
 | `PreferencesStore.save` | `Preferences` only | The full set | Every value written | 7a: fails, and the old record is intact |
 | Leave check | `HomeShell` | None | Leaving allowed (8b) | 8a: ask whether to discard or keep |
 
-The success message is shown only after a successful write, in the newly saved language. Save with no changes (6a) writes nothing and shows nothing; the button stays enabled.
+The success message is shown only after a successful write, in the newly saved language. Save with no changes (6a) writes nothing and shows nothing: the button is disabled while there are no unsaved changes, so it cannot be selected.
 
 ### Key decisions
 

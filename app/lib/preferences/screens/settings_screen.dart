@@ -78,8 +78,9 @@ class SettingsScreen extends StatelessWidget {
           ),
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.all(16),
+            // Enabled only while there are unsaved changes (6a).
             child: FilledButton(
-              onPressed: () => _save(context),
+              onPressed: draft.isDirty ? () => _save(context) : null,
               child: Text(l10n.save),
             ),
           ),
