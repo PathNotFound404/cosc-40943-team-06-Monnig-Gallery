@@ -5,7 +5,7 @@ import '../meteorite.dart';
 import 'meteorite_list_item.dart';
 
 /// A short list of meteorites, each a [MeteoriteListItem] that opens its
-/// detail screen. Used by the On Display placeholder until
+/// detail screen. Used by the On Display screen until
 /// `UC-DAT-view-on-display-items` removes it. The Database screen builds its
 /// own lazy list.
 class MeteoriteList extends StatelessWidget {

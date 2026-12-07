@@ -32,12 +32,7 @@ class MeteoriteDetailScreen extends StatelessWidget {
 
     return PlaceholderPage(
       title: meteorite.meteoriteName,
-      useCases: const [
-        'UC-DAT-view-meteorite',
-        'UC-DAT-save-favorite',
-        'UC-TTS-listen-to-content',
-        'UC-TTS-control-playback',
-      ],
+      useCases: const ['UC-DAT-view-meteorite', 'UC-DAT-save-favorite'],
       actions: [
         IconButton(
           tooltip: l10n.favoritesTitle,

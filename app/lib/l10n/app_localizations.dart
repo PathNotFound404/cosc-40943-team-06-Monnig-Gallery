@@ -122,12 +122,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @placeholderNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This screen is a placeholder. It will be built from its use case.'**
-  String get placeholderNotice;
-
   /// No description provided for @next.
   ///
   /// In en, this message translates to:

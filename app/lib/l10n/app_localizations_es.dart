@@ -22,10 +22,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSettings => 'Ajustes';
 
   @override
-  String get placeholderNotice =>
-      'Esta pantalla es provisional. Se construirá a partir de su caso de uso.';
-
-  @override
   String get next => 'Siguiente';
 
   @override

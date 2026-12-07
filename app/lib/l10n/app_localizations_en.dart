@@ -22,10 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get placeholderNotice =>
-      'This screen is a placeholder. It will be built from its use case.';
-
-  @override
   String get next => 'Next';
 
   @override
