@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your language, text size, and color mode will return to their defaults.'**
+  /// **'Your language, text size, and color mode will return to their defaults. Your favorites are kept.'**
   String get resetConfirmMessage;
 
   /// No description provided for @resetConfirm.

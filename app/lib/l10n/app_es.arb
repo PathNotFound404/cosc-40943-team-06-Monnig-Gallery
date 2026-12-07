@@ -40,7 +40,7 @@
   "retakeConfirm": "Repetir",
   "resetPreferences": "Restablecer preferencias",
   "resetConfirmTitle": "¿Restablecer las preferencias?",
-  "resetConfirmMessage": "El idioma, el tamaño del texto y el modo de color volverán a sus valores predeterminados.",
+  "resetConfirmMessage": "El idioma, el tamaño del texto y el modo de color volverán a sus valores predeterminados. Tus favoritos se conservan.",
   "resetConfirm": "Restablecer",
   "resetFailed": "No se completó el restablecimiento. Inténtalo de nuevo.",
   "resetDone": "Preferencias restablecidas",

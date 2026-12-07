@@ -128,7 +128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetConfirmMessage =>
-      'Your language, text size, and color mode will return to their defaults.';
+      'Your language, text size, and color mode will return to their defaults. Your favorites are kept.';
 
   @override
   String get resetConfirm => 'Reset';
