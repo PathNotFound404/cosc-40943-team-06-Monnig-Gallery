@@ -9,13 +9,16 @@ import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
+import 'package:monnig_gallery/speech/interruption_listener.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 
 /// A meteorite repository whose answers the test controls.
 ///
 /// - [fail]: the next loads throw [ContentLoadException] (3a).
-/// - [hold]: the next load waits until [release] is called.
+/// - [hold]: each next load waits until it is released: [release] lets
+///   every held load answer, oldest first; [releaseLatest] and
+///   [releaseOldest] let one answer, so a test can finish loads out of order.
 /// - [getAllCalls]: how many times a screen asked for the list.
 class ControllableMeteoriteRepository with ListMeteoriteQueries {
   ControllableMeteoriteRepository(List<Meteorite> meteorites)
@@ -27,10 +30,23 @@ class ControllableMeteoriteRepository with ListMeteoriteQueries {
   bool fail = false;
   bool hold = false;
   int getAllCalls = 0;
-  Completer<void>? _gate;
+  final List<Completer<void>> _gates = [];
 
-  /// Lets a held load answer.
-  void release() => _gate?.complete();
+  /// How many loads are waiting to be released.
+  int get heldLoads => _gates.length;
+
+  /// Lets every held load answer, oldest first.
+  void release() {
+    while (_gates.isNotEmpty) {
+      releaseOldest();
+    }
+  }
+
+  /// Lets the oldest held load answer.
+  void releaseOldest() => _gates.removeAt(0).complete();
+
+  /// Lets the newest held load answer.
+  void releaseLatest() => _gates.removeLast().complete();
 
   @override
   Future<List<Meteorite>> getAll() {
@@ -41,8 +57,9 @@ class ControllableMeteoriteRepository with ListMeteoriteQueries {
   @override
   Future<List<Meteorite>> records() async {
     if (hold) {
-      _gate = Completer<void>();
-      await _gate!.future;
+      final gate = Completer<void>();
+      _gates.add(gate);
+      await gate.future;
     }
     if (fail) throw const ContentLoadException('test');
     return _meteorites;
@@ -85,6 +102,7 @@ Future<void> pumpApp(
     MonnigApp(
       preferences: preferences,
       speech: FakeSpeechService(),
+      interruptions: FakeAudioInterruptions(),
       meteorites: meteorites,
       gallery: gallery ?? FakeGalleryRepository(),
     ),

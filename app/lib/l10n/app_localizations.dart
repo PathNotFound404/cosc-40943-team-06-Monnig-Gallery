@@ -410,6 +410,30 @@ abstract class AppLocalizations {
   /// **'Search meteorites'**
   String get searchHint;
 
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @meteoritesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 meteorite found} other{{count} meteorites found}}'**
+  String meteoritesFound(int count);
+
+  /// No description provided for @noSearchMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No meteorites match your search.'**
+  String get noSearchMatches;
+
+  /// No description provided for @searchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The search could not be completed.'**
+  String get searchFailed;
+
   /// No description provided for @filter.
   ///
   /// In en, this message translates to:
@@ -602,6 +626,84 @@ abstract class AppLocalizations {
   /// **'Meteorites'**
   String get meteoritesLabel;
 
+  /// No description provided for @tourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{room}, section {position} of {count}'**
+  String tourPlace(String room, int position, int count);
+
+  /// No description provided for @tourEntering.
+  ///
+  /// In en, this message translates to:
+  /// **'You are entering {room}'**
+  String tourEntering(String room);
+
+  /// No description provided for @tourResumeOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You were last at {section}.'**
+  String tourResumeOffer(String section);
+
+  /// No description provided for @tourResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume the tour'**
+  String get tourResume;
+
+  /// No description provided for @tourStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from the beginning'**
+  String get tourStartOver;
+
+  /// No description provided for @tourComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the end of the tour.'**
+  String get tourComplete;
+
+  /// No description provided for @returnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Home'**
+  String get returnHome;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @tourSectionListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms and sections'**
+  String get tourSectionListTitle;
+
+  /// No description provided for @tourSectionListButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section'**
+  String get tourSectionListButton;
+
+  /// No description provided for @currentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Current section'**
+  String get currentSection;
+
+  /// No description provided for @tourLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The tour could not be loaded.'**
+  String get tourLoadFailed;
+
+  /// No description provided for @tourNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The tour is not available.'**
+  String get tourNotAvailable;
+
   /// No description provided for @listen.
   ///
   /// In en, this message translates to:
@@ -625,6 +727,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay'**
   String get replay;
+
+  /// No description provided for @skipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip back'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip forward'**
+  String get skipForward;
 
   /// No description provided for @listenReading.
   ///

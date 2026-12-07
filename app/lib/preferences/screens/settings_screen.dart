@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../speech/speech_service.dart';
+import '../../speech/voice_speed_selector.dart';
 import '../preferences.dart';
 import '../settings_draft.dart';
 import 'preference_labels.dart';
@@ -173,8 +174,8 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => draft.change(values.copyWith(colorMode: v)),
                 ),
                 const Divider(),
-                // Disabled until built: they only show the values in effect.
-                _MockVoiceSpeed(speed: values.voiceSpeed),
+                const VoiceSpeedSelector(),
+                // A disabled mock: it only shows the value in effect.
                 _MockCaptions(on: values.captionsOn),
                 ListTile(
                   title: Text(l10n.retakeSurvey),
@@ -189,8 +190,9 @@ class SettingsScreen extends StatelessWidget {
           ),
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.all(16),
+            // Enabled only while there are unsaved changes (6a).
             child: FilledButton(
-              onPressed: () => _save(context),
+              onPressed: draft.isDirty ? () => _save(context) : null,
               child: Text(l10n.save),
             ),
           ),
@@ -316,39 +318,6 @@ class _Dropdown<T> extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A disabled stand-in for `UC-TTS-voice-speed`.
-class _MockVoiceSpeed extends StatelessWidget {
-  const _MockVoiceSpeed({required this.speed});
-
-  final double speed;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = AppLocalizations.of(context).voiceSpeed;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            '$label: ${speed}x',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Slider(
-          value: speed.clamp(0.75, 1.5),
-          min: 0.75,
-          max: 1.5,
-          divisions: 3,
-          label: '${speed}x',
-          semanticFormatterCallback: (v) => '$label, ${v}x',
-          onChanged: null,
-        ),
-      ],
     );
   }
 }

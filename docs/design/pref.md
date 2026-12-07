@@ -43,7 +43,7 @@ The app has no separate Home screen. Where either use case says "Home", this des
 Team decisions this design builds on (2026-12-01):
 
 - Four text sizes: Small, Medium, Large, Extra large. No font style.
-- The defaults are English, Medium, Light, voice speed 1.0x, and captions off (`OI-40`). A preference that cannot be read takes its default.
+- The defaults are English, Medium, Light, voice speed 1.0x, and captions off (`OI-40`). A preference that cannot be read takes its default, as does a stored voice speed that is not one of the four.
 - The app's text size scales on top of the device's own setting (`OI-50`).
 - Each language choice shows a flag beside the language's name: United States for English, Mexico for Spanish.
 - Android's automatic backup is turned off.
@@ -157,7 +157,7 @@ No change to the domain model ([specification](../requirements/software-requirem
 
 Decisions for this use case (2026-12-01):
 
-- Voice speed (a slider) and captions (a switch) are disabled mocks that show the values in effect and cannot be changed (disabled 2026-12-05). Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake and reset have since been built, so both controls now work.
+- Voice speed is the `VoiceSpeedSelector` of the [TTS design](tts.md), held in `SettingsDraft` and saved by the same Save. Captions (a switch) is a disabled mock that shows the value in effect and cannot be changed (disabled 2026-12-05). Retake setup survey and reset preferences appear as blank placeholders with no function. Their own use cases will design them. This removes the working versions in today's scaffold. Retake and reset have since been built, so both controls now work.
 - A successful save shows "Settings Applied".
 - After a failed save the visitor can leave Settings without a prompt.
 
@@ -216,7 +216,7 @@ Release 1.0 has no network API (architecture-of-record 8.2.3). These are the on-
 | `PreferencesStore.save` | `Preferences` only | The full set | Every value written | 7a: fails, and the old record is intact |
 | Leave check | `HomeShell` | None | Leaving allowed (8b) | 8a: ask whether to discard or keep |
 
-The success message is shown only after a successful write, in the newly saved language. Save with no changes (6a) writes nothing and shows nothing; the button stays enabled.
+The success message is shown only after a successful write, in the newly saved language. Save with no changes (6a) writes nothing and shows nothing: the button is disabled while there are no unsaved changes, so it cannot be selected.
 
 ### Key decisions
 
@@ -240,7 +240,7 @@ The success message is shown only after a successful write, in the newly saved l
 | 2a | unit | A bad field takes its default; nothing is written |
 | 3a | widget | Selecting the current value leaves the draft clean |
 | 3b | widget | Spanish previews in Settings while other tabs stay English; focus stays on the language control; after Save the interface is Spanish |
-| 3c | widget | The voice speed and captions mocks are disabled (behavior deferred) |
+| 3c | widget | Voice speed is covered by the [TTS design](tts.md#tests); the captions mock is disabled (behavior deferred) |
 | 3d | widget | Retake is tested in `retake_survey_test.dart`, and [reset](#uc-pref-reset-preferences) in `reset_preferences_test.dart` |
 | 6a | widget | No write and no message |
 | 7a | widget | Values applied; failure message and no success message; old record intact; leaving does not prompt |
@@ -259,7 +259,7 @@ The success message is shown only after a successful write, in the newly saved l
 - The use case lists three text sizes (minutes 2026-11-09). The specification (`USE-text-scaling`, data model), the code, and this design use four.
 - `FR-PREF-apply-everywhere`, the specification's data model, and the architecture-of-record section 5.2 still mention font style, which is not offered. The data model's use case step numbers are also out of date.
 - The use case assumes a Home screen. The app has a tab bar. `FR-PREF-settings-reachable` (one tap from every main screen) matches the app; the use case's note that it should be reworded does not.
-- The use case describes working voice speed, captions, and reset controls. Voice speed and captions are mocks here, so 3c is not yet met. Retake and reset work.
+- The use case describes working voice speed, captions, and reset controls. Captions is a mock here, so 3c (for captions) is not yet met. Voice speed, retake, and reset work.
 - POST-1 of the use case does not hold after 7a: the values in effect differ from the values on the device.
 
 ---

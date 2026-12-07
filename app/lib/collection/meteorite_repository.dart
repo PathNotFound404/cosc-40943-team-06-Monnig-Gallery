@@ -18,9 +18,8 @@ abstract class MeteoriteRepository {
   /// The meteorite with this Monnig number, or null if there is none.
   Future<Meteorite?> getByMonnigNumber(String monnigNumber);
 
-  /// Meteorites whose name or Monnig number contains [query], ignoring case
-  /// (`UC-DAT-search-database`).
-  Future<List<Meteorite>> search(String query);
+  // No search method: search narrows getAll() in memory with MeteoriteSearch
+  // (`UC-DAT-search-database`; dat.md, Key decisions).
 
   /// Meteorites currently on display in the gallery
   /// (`UC-DAT-view-on-display-items`).
@@ -43,19 +42,6 @@ mixin ListMeteoriteQueries implements MeteoriteRepository {
       if (m.monnigNumber == monnigNumber) return m;
     }
     return null;
-  }
-
-  @override
-  Future<List<Meteorite>> search(String query) async {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return getAll();
-    return (await records())
-        .where(
-          (m) =>
-              m.meteoriteName.toLowerCase().contains(q) ||
-              m.monnigNumber.toLowerCase().contains(q),
-        )
-        .toList();
   }
 
   @override
