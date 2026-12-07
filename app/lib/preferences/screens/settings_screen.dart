@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../speech/speech_service.dart';
 import '../../speech/voice_speed_selector.dart';
 import '../preferences.dart';
 import '../settings_draft.dart';
@@ -68,9 +69,73 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  /// `UC-PREF-reset-preferences`. Unsaved changes are discarded only if the
+  /// visitor agrees (`UC-PREF-customize-visual-preferences` 3d), and the
+  /// reset is confirmed separately.
+  Future<void> _reset(BuildContext context) async {
+    final draft = context.read<SettingsDraft>();
+    final preferences = context.read<Preferences>();
+    final speech = context.read<SpeechService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    if (draft.isDirty) {
+      final discard = await _ask(
+        context,
+        title: l10n.discardTitle,
+        message: l10n.discardMessage,
+        no: l10n.keepEditing,
+        yes: l10n.discard,
+      );
+      if (!discard || !context.mounted) return;
+      draft.discard();
+    }
+    final confirmed = await _ask(
+      context,
+      title: l10n.resetConfirmTitle,
+      message: l10n.resetConfirmMessage,
+      no: l10n.cancel,
+      yes: l10n.resetConfirm,
+    );
+    if (!confirmed) return;
+    // A draft equal to the old values would otherwise hide the defaults.
+    draft.discard();
+    await speech.stop();
+    if (await preferences.reset()) return;
+    messenger.showSnackBar(SnackBar(content: Text(l10n.resetFailed)));
+  }
+
+  /// A two-button question. Dismissing it counts as [no].
+  Future<bool> _ask(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String no,
+    required String yes,
+  }) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(no),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // The retake dialog uses the app's look, not the preview's.
+    // The retake and reset dialogs use the app's look, not the preview's.
     final screenContext = context;
     context.watch<Preferences>();
     final draft = context.watch<SettingsDraft>();
@@ -110,14 +175,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(),
                 const VoiceSpeedSelector(),
-                // A mock: it moves, but nothing reads or saves its value.
-                const _MockCaptions(),
+                // A disabled mock: it only shows the value in effect.
+                _MockCaptions(on: values.captionsOn),
                 ListTile(
                   title: Text(l10n.retakeSurvey),
                   onTap: () => _retakeSurvey(screenContext),
                 ),
-                // A blank placeholder: its own use case will build it.
-                ListTile(title: Text(l10n.resetPreferences)),
+                ListTile(
+                  title: Text(l10n.resetPreferences),
+                  onTap: () => _reset(screenContext),
+                ),
               ],
             ),
           ),
@@ -255,23 +322,18 @@ class _Dropdown<T> extends StatelessWidget {
   }
 }
 
-/// A stand-in for the captions toggle. Its value is neither saved nor used.
-class _MockCaptions extends StatefulWidget {
-  const _MockCaptions();
+/// A disabled stand-in for the captions toggle.
+class _MockCaptions extends StatelessWidget {
+  const _MockCaptions({required this.on});
 
-  @override
-  State<_MockCaptions> createState() => _MockCaptionsState();
-}
-
-class _MockCaptionsState extends State<_MockCaptions> {
-  bool _on = false;
+  final bool on;
 
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
       title: Text(AppLocalizations.of(context).captions),
-      value: _on,
-      onChanged: (v) => setState(() => _on = v),
+      value: on,
+      onChanged: null,
     );
   }
 }

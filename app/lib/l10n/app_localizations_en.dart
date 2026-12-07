@@ -128,6 +128,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPreferences => 'Reset preferences';
 
   @override
+  String get resetConfirmTitle => 'Reset preferences?';
+
+  @override
+  String get resetConfirmMessage =>
+      'Your language, text size, and color mode will return to their defaults.';
+
+  @override
+  String get resetConfirm => 'Reset';
+
+  @override
+  String get resetFailed => 'The reset did not complete. Please try again.';
+
+  @override
   String get resetDone => 'Preferences reset to defaults';
 
   @override

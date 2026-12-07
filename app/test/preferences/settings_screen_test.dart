@@ -79,20 +79,13 @@ void main() {
     expect(find.text('Ajustes aplicados'), findsOneWidget);
   });
 
-  testWidgets('3c, 3d: the captions mock and the reset placeholder change '
-      'nothing', (tester) async {
+  testWidgets('3c: the captions mock is disabled', (tester) async {
     await openSettings(tester);
-    await tap(tester, 'Captions');
-    expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-      isTrue,
-    );
-    await tap(tester, 'Save');
-    await tap(tester, 'Reset preferences');
 
-    expect(find.byType(Dialog), findsNothing);
-    expect(app.preferences.current, start);
-    expect(app.store.writes, 0);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      isNull,
+    );
   });
 
   testWidgets('7a: a failed save applies the values and reports it', (

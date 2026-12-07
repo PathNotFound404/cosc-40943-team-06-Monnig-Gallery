@@ -40,6 +40,10 @@
   "retakeConfirmMessage": "Volverás a elegir el idioma, el tamaño del texto y el modo de color.",
   "retakeConfirm": "Repetir",
   "resetPreferences": "Restablecer preferencias",
+  "resetConfirmTitle": "¿Restablecer las preferencias?",
+  "resetConfirmMessage": "El idioma, el tamaño del texto y el modo de color volverán a sus valores predeterminados.",
+  "resetConfirm": "Restablecer",
+  "resetFailed": "No se completó el restablecimiento. Inténtalo de nuevo.",
   "resetDone": "Preferencias restablecidas",
 
   "galleryMapTitle": "Mapa de la galería",

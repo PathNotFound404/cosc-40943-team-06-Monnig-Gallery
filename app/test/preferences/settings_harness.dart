@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
@@ -14,10 +16,14 @@ class RecordingStore extends InMemoryPreferencesStore {
   int writes = 0;
   bool failWrites = false;
 
+  /// While set, a save does not finish until this completes.
+  Completer<void>? hold;
+
   @override
   Future<void> save(VisitorPreferences preferences) async {
     if (failWrites) throw Exception('storage full');
     writes++;
+    await hold?.future;
     await super.save(preferences);
   }
 }

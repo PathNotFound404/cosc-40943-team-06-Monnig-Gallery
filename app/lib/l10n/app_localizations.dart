@@ -326,6 +326,30 @@ abstract class AppLocalizations {
   /// **'Reset preferences'**
   String get resetPreferences;
 
+  /// No description provided for @resetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset preferences?'**
+  String get resetConfirmTitle;
+
+  /// No description provided for @resetConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your language, text size, and color mode will return to their defaults.'**
+  String get resetConfirmMessage;
+
+  /// No description provided for @resetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetConfirm;
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset did not complete. Please try again.'**
+  String get resetFailed;
+
   /// No description provided for @resetDone.
   ///
   /// In en, this message translates to:

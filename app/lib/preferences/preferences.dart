@@ -152,8 +152,20 @@ class Preferences extends ChangeNotifier {
       update(answers.copyWith(setupSurveyCompleted: true));
 
   /// Returns every preference to its default but keeps the survey-complete
-  /// record (`UC-PREF-reset-preferences`).
-  Future<void> reset() => update(
-    VisitorPreferences(setupSurveyCompleted: _current.setupSurveyCompleted),
-  );
+  /// record (`UC-PREF-reset-preferences`). Saves first: returns false if the
+  /// save failed, and then nothing has changed (5a).
+  Future<bool> reset() async {
+    final defaults = VisitorPreferences(
+      setupSurveyCompleted: _current.setupSurveyCompleted,
+    );
+    try {
+      await _store.save(defaults);
+    } catch (error) {
+      debugPrint('Preferences: cannot reset: $error');
+      return false;
+    }
+    _current = defaults;
+    notifyListeners();
+    return true;
+  }
 }

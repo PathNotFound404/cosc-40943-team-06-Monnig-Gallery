@@ -40,6 +40,10 @@
   "retakeConfirmMessage": "You will choose your language, text size, and color mode again.",
   "retakeConfirm": "Retake",
   "resetPreferences": "Reset preferences",
+  "resetConfirmTitle": "Reset preferences?",
+  "resetConfirmMessage": "Your language, text size, and color mode will return to their defaults.",
+  "resetConfirm": "Reset",
+  "resetFailed": "The reset did not complete. Please try again.",
   "resetDone": "Preferences reset to defaults",
 
   "galleryMapTitle": "Gallery Map",
