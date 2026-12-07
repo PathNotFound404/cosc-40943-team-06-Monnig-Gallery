@@ -167,8 +167,38 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSaved.
   ///
   /// In en, this message translates to:
-  /// **'Settings saved'**
+  /// **'Settings Applied'**
   String get settingsSaved;
+
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes could not be saved. They will be lost when the app closes.'**
+  String get settingsSaveFailed;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes have not been saved.'**
+  String get discardMessage;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
 
   /// No description provided for @surveyLanguageTitle.
   ///
@@ -181,6 +211,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose how the app looks'**
   String get surveyDisplayTitle;
+
+  /// No description provided for @surveySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your preferences could not be saved. You may be asked again next time.'**
+  String get surveySaveFailed;
 
   /// No description provided for @languageEnglish.
   ///
@@ -265,6 +301,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retake setup survey'**
   String get retakeSurvey;
+
+  /// No description provided for @retakeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake setup survey?'**
+  String get retakeConfirmTitle;
+
+  /// No description provided for @retakeConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will choose your language, text size, and color mode again.'**
+  String get retakeConfirmMessage;
+
+  /// No description provided for @retakeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retakeConfirm;
 
   /// No description provided for @resetPreferences.
   ///
@@ -458,6 +512,174 @@ abstract class AppLocalizations {
   /// **'Date found'**
   String get fieldDateFound;
 
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @notTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not translated'**
+  String get notTranslated;
+
+  /// No description provided for @galleryMapLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery map could not be loaded.'**
+  String get galleryMapLoadFailed;
+
+  /// No description provided for @galleryMapNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be shown. Choose a room from the list below.'**
+  String get galleryMapNotShown;
+
+  /// No description provided for @galleryMapNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery map is not available.'**
+  String get galleryMapNotAvailable;
+
+  /// No description provided for @galleryMapPictureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery floor plan'**
+  String get galleryMapPictureLabel;
+
+  /// No description provided for @roomsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get roomsLabel;
+
+  /// No description provided for @roomNoSections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections are listed for this room.'**
+  String get roomNoSections;
+
+  /// No description provided for @mapEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get mapEntry;
+
+  /// No description provided for @mapExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get mapExit;
+
+  /// No description provided for @mapTheater.
+  ///
+  /// In en, this message translates to:
+  /// **'Theater'**
+  String get mapTheater;
+
+  /// No description provided for @sectionLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This section could not be loaded.'**
+  String get sectionLoadFailed;
+
+  /// No description provided for @sectionNoDisplays.
+  ///
+  /// In en, this message translates to:
+  /// **'No displays are listed for this section.'**
+  String get sectionNoDisplays;
+
+  /// No description provided for @exhibitLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This exhibit could not be loaded.'**
+  String get exhibitLoadFailed;
+
+  /// No description provided for @meteoritesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Meteorites'**
+  String get meteoritesLabel;
+
+  /// No description provided for @tourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{room}, section {position} of {count}'**
+  String tourPlace(String room, int position, int count);
+
+  /// No description provided for @tourEntering.
+  ///
+  /// In en, this message translates to:
+  /// **'You are entering {room}'**
+  String tourEntering(String room);
+
+  /// No description provided for @tourResumeOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You were last at {section}.'**
+  String tourResumeOffer(String section);
+
+  /// No description provided for @tourResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume the tour'**
+  String get tourResume;
+
+  /// No description provided for @tourStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from the beginning'**
+  String get tourStartOver;
+
+  /// No description provided for @tourComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the end of the tour.'**
+  String get tourComplete;
+
+  /// No description provided for @returnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Home'**
+  String get returnHome;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @tourSectionListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms and sections'**
+  String get tourSectionListTitle;
+
+  /// No description provided for @tourSectionListButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section'**
+  String get tourSectionListButton;
+
+  /// No description provided for @currentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Current section'**
+  String get currentSection;
+
+  /// No description provided for @tourLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The tour could not be loaded.'**
+  String get tourLoadFailed;
+
+  /// No description provided for @tourNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The tour is not available.'**
+  String get tourNotAvailable;
+
   /// No description provided for @listen.
   ///
   /// In en, this message translates to:
@@ -481,6 +703,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay'**
   String get replay;
+
+  /// No description provided for @skipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip back'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip forward'**
+  String get skipForward;
 
   /// No description provided for @listenReading.
   ///

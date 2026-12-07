@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/app.dart';
-import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../preferences.dart';
 import 'preference_labels.dart';
+import 'preference_preview.dart';
 
 enum SurveyMode {
   /// `UC-PREF-first-launch-survey`: shown instead of Home; has Skip.
@@ -19,7 +18,7 @@ enum SurveyMode {
 ///
 /// Answers are previewed on the survey itself as soon as they are chosen,
 /// but reach the rest of the app only on Finish (or Skip on first launch).
-/// Placeholder: the flow works, the layout and extensions are not built yet.
+/// A first launch that cannot save still opens the tabs, and says so (6a).
 class SetupSurveyScreen extends StatefulWidget {
   const SetupSurveyScreen({super.key, required this.mode});
 
@@ -32,6 +31,7 @@ class SetupSurveyScreen extends StatefulWidget {
 class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
   late VisitorPreferences _draft;
   int _step = 0;
+  bool _finishing = false;
 
   @override
   void initState() {
@@ -46,72 +46,112 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
   }
 
   Future<void> _finish(VisitorPreferences answers) async {
+    // A second tap while the first save is running does nothing.
+    if (_finishing) return;
+    _finishing = true;
+    // Both are read now: saving replaces this screen with the tabs.
     final navigator = Navigator.of(context);
-    await context.read<Preferences>().completeSetupSurvey(answers);
-    if (widget.mode == SurveyMode.retake) navigator.pop();
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await context.read<Preferences>().completeSetupSurvey(
+      answers,
+    );
+    final isRetake = widget.mode == SurveyMode.retake;
+    if (isRetake) navigator.pop();
+    if (!saved) {
+      // In the language just chosen (6a2).
+      final l10n = lookupAppLocalizations(Locale(answers.language.code));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isRetake ? l10n.settingsSaveFailed : l10n.surveySaveFailed,
+          ),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Live preview: this screen alone uses the draft's language, theme and
-    // text size (`UC-PREF-first-launch-survey`, "Live preview").
-    return Localizations.override(
-      context: context,
-      locale: Locale(_draft.language.code),
-      child: Theme(
-        data: _draft.colorMode == ColorMode.dark
-            ? AppTheme.dark
-            : AppTheme.light,
-        child: Builder(
-          builder: (context) =>
-              applyTextSize(context, _draft.textSize, _buildSurvey(context)),
-        ),
-      ),
-    );
+    // Live preview: this screen alone shows the choices before they are saved
+    // (`UC-PREF-first-launch-survey`, "Live preview").
+    return PreferencePreview(preferences: _draft, builder: _buildSurvey);
   }
 
   Widget _buildSurvey(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isFirstLaunch = widget.mode == SurveyMode.firstLaunch;
 
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(
-          _step == 0 ? l10n.surveyLanguageTitle : l10n.surveyDisplayTitle,
+    // Device Back on the second screen returns to the first (5b). On the first
+    // screen it leaves the app on first launch, or cancels a retake (*a).
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _step = 0);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          actions: [
+            TextButton(
+              onPressed: isFirstLaunch
+                  // Skip keeps answers already given, defaults for the rest
+                  // (*a1).
+                  ? () => _finish(_draft)
+                  : () => Navigator.of(context).pop(),
+              child: Text(isFirstLaunch ? l10n.skip : l10n.cancel),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: isFirstLaunch
-                // Skip keeps answers already given, defaults for the rest (*a1).
-                ? () => _finish(_draft)
-                : () => Navigator.of(context).pop(),
-            child: Text(isFirstLaunch ? l10n.skip : l10n.cancel),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: _step == 0 ? _languageStep(l10n) : _displayStep(l10n),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
+        // The title scrolls with the choices so large text is never cut off
+        // (`USE-text-scaling`).
+        body: SingleChildScrollView(
+          // Each step starts at the top.
+          key: ValueKey(_step),
           padding: const EdgeInsets.all(16),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_step == 1)
-                OutlinedButton(
-                  onPressed: () => setState(() => _step = 0),
-                  child: Text(l10n.back),
+              Semantics(
+                header: true,
+                child: Text(
+                  _step == 0
+                      ? l10n.surveyLanguageTitle
+                      : l10n.surveyDisplayTitle,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              const Spacer(),
-              FilledButton(
-                onPressed: _step == 0
-                    ? () => setState(() => _step = 1)
-                    : () => _finish(_draft),
-                child: Text(_step == 0 ? l10n.next : l10n.finish),
               ),
+              const SizedBox(height: 16),
+              ...(_step == 0
+                  ? _languageStep(l10n)
+                  : _displayStep(context, l10n)),
             ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            // The buttons stack when large text leaves no room side by side.
+            child: OverflowBar(
+              alignment: _step == 0
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
+              overflowSpacing: 8,
+              children: [
+                if (_step == 1)
+                  OutlinedButton(
+                    onPressed: () => setState(() => _step = 0),
+                    child: Text(l10n.back),
+                  ),
+                FilledButton(
+                  onPressed: _step == 0
+                      ? () => setState(() => _step = 1)
+                      : () => _finish(_draft),
+                  child: Text(_step == 0 ? l10n.next : l10n.finish),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -127,14 +167,23 @@ class _SetupSurveyScreenState extends State<SetupSurveyScreen> {
           for (final language in AppLanguage.values)
             RadioListTile<AppLanguage>(
               value: language,
-              title: Text(l10n.languageName(language)),
+              title: Row(
+                children: [
+                  // Decoration: only the name is read (`UI-language-picker`).
+                  ExcludeSemantics(child: Text(l10n.languageFlag(language))),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text(l10n.languageName(language))),
+                ],
+              ),
             ),
         ],
       ),
     ),
   ];
 
-  List<Widget> _displayStep(AppLocalizations l10n) => [
+  /// [context] is the survey's own, under the previewed theme, so the
+  /// headings follow the chosen color mode, not the app's current one.
+  List<Widget> _displayStep(BuildContext context, AppLocalizations l10n) => [
     Text(l10n.textSize, style: Theme.of(context).textTheme.titleMedium),
     RadioGroup<TextSize>(
       groupValue: _draft.textSize,

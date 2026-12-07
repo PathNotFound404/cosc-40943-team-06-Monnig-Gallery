@@ -1,10 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monnig_gallery/app/theme.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
+import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
+
+import '../tool/build_dark_map.dart' as dark_map;
 
 /// An asset bundle holding the given files as text; any other key is missing.
 class _MemoryBundle extends CachingAssetBundle {
@@ -88,7 +94,10 @@ void main() {
             'roomId': 'room-1',
             'name': 'Stones',
             'order': 1,
-            'displayNumbers': [6, 7],
+            'displays': [
+              {'number': 6},
+              {'number': 7},
+            ],
           },
           {'id': 'impacts', 'roomId': 'room-2', 'name': 'Impacts', 'order': 1},
           {'id': 'orphan', 'roomId': 'room-9', 'name': 'Orphan', 'order': 1},
@@ -98,12 +107,18 @@ void main() {
       final rooms = await r.getRooms();
       expect(rooms.map((x) => x.id), ['room-1', 'room-2']);
       expect(rooms.first.sections.map((s) => s.id), ['stones', 'irons']);
-      expect((await r.getSection('stones'))!.displayNumbers, [6, 7]);
+      expect(
+        (await r.getSection('stones'))!.displays.map((d) => d.number),
+        [6, 7],
+      );
       expect(await r.getSection('orphan'), isNull);
     });
 
-    test('a broken file gives no rooms', () async {
-      expect(await repo('oops', '[]').getRooms(), isEmpty);
+    test('a broken file throws ContentLoadException (map 3a)', () async {
+      await expectLater(
+        repo('oops', '[]').getRooms(),
+        throwsA(isA<ContentLoadException>()),
+      );
     });
   });
 
@@ -118,6 +133,109 @@ void main() {
       expect(rooms.map((r) => r.id), ['room-1', 'room-2', 'room-3']);
       expect(rooms.first.sections.first.id, 'asteroids');
       expect(rooms.expand((r) => r.sections), hasLength(8));
+    });
+
+    // UC-TOUR-view-gallery-map, "Bundled content" in docs/design/tour.md.
+    test('the map has an area for every room and section', () async {
+      final repo = BundledGalleryRepository();
+      final rooms = await repo.getRooms();
+      final map = await repo.getMap();
+      expect(map.canShow, isTrue);
+      expect(map.entry, isNotNull);
+      expect(map.exit, isNotNull);
+      expect(map.theater?.area, isNotNull);
+
+      final sections = rooms.expand((r) => r.sections).toList();
+      expect(rooms.map((r) => r.order).toSet(), hasLength(rooms.length));
+      for (final room in rooms) {
+        expect(room.buttonArea, isNotNull, reason: room.id);
+        expect(
+          room.sections.map((s) => s.order).toSet(),
+          hasLength(room.sections.length),
+          reason: 'orders unique in ${room.id}',
+        );
+      }
+      expect(sections.map((s) => s.id).toSet(), hasLength(sections.length));
+      for (final s in sections) {
+        expect(s.region, isNotNull, reason: s.id);
+        final box = s.labelBox!;
+        for (final corner in [
+          box.topLeft,
+          box.topRight,
+          box.bottomLeft,
+          box.bottomRight,
+        ]) {
+          // Just inside each corner, so a shared edge does not count.
+          final p = corner + (box.center - corner) / 1000;
+          expect(s.region!.contains(p), isTrue, reason: '${s.id} label box');
+        }
+      }
+
+      // No two section regions or room buttons share a point.
+      final areas = {
+        for (final s in sections) s.id: s.region!,
+        for (final r in rooms) r.id: r.buttonArea!,
+      };
+      for (var x = 0.5; x < map.size!.width; x += 5) {
+        for (var y = 0.5; y < map.size!.height; y += 5) {
+          final hits = areas.entries
+              .where((e) => e.value.contains(ui.Offset(x, y)))
+              .map((e) => e.key)
+              .toList();
+          expect(hits.length, lessThanOrEqualTo(1), reason: '$x, $y: $hits');
+        }
+      }
+    });
+
+    testWidgets('the map picture exists and is opaque white at its corners', (
+      tester,
+    ) async {
+      final map = await BundledGalleryRepository().getMap();
+      final bytes = File(map.picture!).readAsBytesSync();
+      final image = await tester.runAsync(() async {
+        final codec = await ui.instantiateImageCodec(bytes);
+        return (await codec.getNextFrame()).image;
+      });
+      expect(image!.width, 2 * map.size!.width);
+      expect(image.height, 2 * map.size!.height);
+      final pixels = (await tester.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
+      for (final (x, y) in [
+        (0, 0),
+        (image.width - 1, 0),
+        (0, image.height - 1),
+        (image.width - 1, image.height - 1),
+      ]) {
+        final i = (y * image.width + x) * 4;
+        expect(
+          [for (var k = 0; k < 4; k++) pixels.getUint8(i + k)],
+          [255, 255, 255, 255],
+          reason: 'pixel $x, $y',
+        );
+      }
+    });
+
+    test('the dark map picture is the light one as tool/build_dark_map.dart '
+        'turns it, on the dark theme background', () async {
+      final map = await BundledGalleryRepository().getMap();
+      final light = dark_map.decodePng(File(map.picture!).readAsBytesSync());
+      final dark = dark_map.decodePng(File(map.darkPicture!).readAsBytesSync());
+      expect(
+        listEquals(dark.pixels, dark_map.darkenPicture(light).pixels),
+        isTrue,
+        reason: 'run `dart run tool/build_dark_map.dart` and commit the output',
+      );
+      // The dark theme and the tool still agree, so the picture shows no box
+      // and the names match its walls.
+      final surface = AppTheme.dark.colorScheme.surface.toARGB32();
+      expect(dark.pixels.first, surface);
+      expect(dark_map.darkMapBackground, surface);
+      expect(GalleryMapColors.dark.buttonFill.toARGB32(), surface);
+      expect(
+        GalleryMapColors.dark.label.toARGB32(),
+        dark_map.darkMapColor(GalleryMapColors.standard.label.toARGB32()),
+      );
     });
   });
 }

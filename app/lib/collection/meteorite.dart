@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../shared/whole_number.dart';
+
 /// One meteorite in the Monnig collection. Field names follow the data
 /// dictionary (SRS §7.2) and the content files (architecture §8.2.3).
 ///
@@ -17,6 +19,8 @@ class Meteorite {
     this.dateFound,
     this.fall,
     this.onDisplay = false,
+    this.section,
+    this.displayNumber,
     this.descriptions = const {},
     this.images = const [],
   });
@@ -37,6 +41,12 @@ class Meteorite {
   /// Whether the fall was observed.
   final bool? fall;
   final bool onDisplay;
+
+  /// Where an on-display meteorite is: the id of its gallery section (as in
+  /// `sections.json`) and its display case number. The tour lists a
+  /// display's meteorites from these (docs/design/tour.md, Key decisions).
+  final String? section;
+  final int? displayNumber;
 
   /// Description by language code ("en", "es").
   final Map<String, String> descriptions;
@@ -88,6 +98,10 @@ class Meteorite {
       dateFound: text('dateFound'),
       fall: json['fall'] is bool ? json['fall'] as bool : null,
       onDisplay: json['onDisplay'] == true,
+      section: text('section'),
+      // A whole number, also when the file gives it as text ("6").
+      // The same rule as a display's own number (TOUR), so they match.
+      displayNumber: wholeNumberFromJson(json['displayNumber']),
       descriptions: rawDescriptions is Map
           ? {
               for (final e in rawDescriptions.entries)
