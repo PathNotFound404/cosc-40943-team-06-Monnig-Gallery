@@ -59,12 +59,17 @@ List<Meteorite> syntheticMeteorites(int count) => [
     ),
 ];
 
-/// Pumps the whole app, past the survey, with [meteorites] as the content.
+/// Pumps the whole app, past the survey, with [meteorites] as the content
+/// and [gallery] (by default the fake gallery) as the tour.
+///
+/// Every test that needs the whole app builds it here, so a change to
+/// [MonnigApp]'s arguments is made once.
 Future<void> pumpApp(
   WidgetTester tester,
   MeteoriteRepository meteorites, {
   AppLanguage language = AppLanguage.english,
   TextSize textSize = TextSize.medium,
+  GalleryRepository? gallery,
 }) async {
   final preferences = Preferences(
     InMemoryPreferencesStore(
@@ -81,7 +86,7 @@ Future<void> pumpApp(
       preferences: preferences,
       speech: FakeSpeechService(),
       meteorites: meteorites,
-      gallery: FakeGalleryRepository(),
+      gallery: gallery ?? FakeGalleryRepository(),
     ),
   );
   await tester.pump();
