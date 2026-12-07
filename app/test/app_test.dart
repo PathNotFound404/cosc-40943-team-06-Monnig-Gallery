@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
+import 'package:monnig_gallery/speech/interruption_listener.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
 import 'package:monnig_gallery/tour/gallery_repository.dart';
 
@@ -24,6 +25,7 @@ void main() {
         MonnigApp(
           preferences: preferences,
           speech: FakeSpeechService(),
+          interruptions: FakeAudioInterruptions(),
           meteorites: FakeMeteoriteRepository(),
           gallery: FakeGalleryRepository(),
         ),

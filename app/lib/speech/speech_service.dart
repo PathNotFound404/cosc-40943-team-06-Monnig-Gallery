@@ -123,6 +123,7 @@ class FakeSpeechService implements SpeechService {
   int stopCount = 0;
 
   Completer<SpeechResult>? _pending;
+  void Function(int offset)? _onProgress;
 
   @override
   Future<VoiceResult> chooseVoice(String languageCode) async {
@@ -141,6 +142,7 @@ class FakeSpeechService implements SpeechService {
     void Function(int offset)? onProgress,
   }) {
     spoken.add(SpokenParagraph(text, voice, speed));
+    _onProgress = onProgress;
     if (speakResults.isNotEmpty) {
       return Future.value(speakResults.removeAt(0));
     }
@@ -156,6 +158,10 @@ class FakeSpeechService implements SpeechService {
     _pending = null;
     pending?.complete(result);
   }
+
+  /// Reports that reading reached the word at [offset] of the last paragraph
+  /// asked for, as the engine's progress events do.
+  void progress(int offset) => _onProgress?.call(offset);
 
   @override
   Future<void> stop() async {

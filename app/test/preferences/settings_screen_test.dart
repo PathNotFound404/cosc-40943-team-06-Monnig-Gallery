@@ -32,14 +32,35 @@ void main() {
     expect(reloaded.current, start.copyWith(colorMode: ColorMode.dark));
   });
 
-  testWidgets('3a, 6a: choosing the current value, then Save, writes and '
+  bool saveEnabled(WidgetTester tester) => tester
+      .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+      .enabled;
+
+  testWidgets('3a, 6a: with no changes Save is disabled, writes nothing, and '
       'says nothing', (tester) async {
     await openSettings(tester);
+    expect(saveEnabled(tester), isFalse);
+
     await tap(tester, 'Light');
+    expect(saveEnabled(tester), isFalse);
     await tap(tester, 'Save');
 
     expect(app.store.writes, 0);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('6a: Save is enabled by a change and disabled again when the '
+      'change is undone or saved', (tester) async {
+    await openSettings(tester);
+    await tap(tester, 'Dark');
+    expect(saveEnabled(tester), isTrue);
+
+    await tap(tester, 'Light');
+    expect(saveEnabled(tester), isFalse);
+
+    await tap(tester, 'Dark');
+    await tap(tester, 'Save');
+    expect(saveEnabled(tester), isFalse);
   });
 
   testWidgets('3b: Spanish previews in Settings only, and Save applies it', (

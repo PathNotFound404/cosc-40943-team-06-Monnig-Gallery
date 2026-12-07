@@ -5,6 +5,7 @@ import 'collection/meteorite_repository.dart';
 import 'preferences/preferences.dart';
 import 'preferences/shared_preferences_store.dart';
 import 'speech/flutter_tts_speech_service.dart';
+import 'speech/interruption_listener.dart';
 import 'tour/gallery_repository.dart';
 
 Future<void> main() async {
@@ -19,6 +20,7 @@ Future<void> main() async {
     MonnigApp(
       preferences: preferences,
       speech: FlutterTtsSpeechService(),
+      interruptions: DeviceAudioInterruptions(),
       meteorites: BundledMeteoriteRepository(),
       gallery: BundledGalleryRepository(),
     ),

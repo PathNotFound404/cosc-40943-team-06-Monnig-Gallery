@@ -257,6 +257,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meteoritesLabel => 'Meteorites';
 
   @override
+  String tourPlace(String room, int position, int count) {
+    return '$room, section $position of $count';
+  }
+
+  @override
+  String tourEntering(String room) {
+    return 'You are entering $room';
+  }
+
+  @override
+  String tourResumeOffer(String section) {
+    return 'You were last at $section.';
+  }
+
+  @override
+  String get tourResume => 'Resume the tour';
+
+  @override
+  String get tourStartOver => 'Start from the beginning';
+
+  @override
+  String get tourComplete => 'You have reached the end of the tour.';
+
+  @override
+  String get returnHome => 'Return Home';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get tourSectionListTitle => 'Rooms and sections';
+
+  @override
+  String get tourSectionListButton => 'Choose a section';
+
+  @override
+  String get currentSection => 'Current section';
+
+  @override
+  String get tourLoadFailed => 'The tour could not be loaded.';
+
+  @override
+  String get tourNotAvailable => 'The tour is not available.';
+
+  @override
   String get listen => 'Listen';
 
   @override
@@ -267,6 +312,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replay => 'Replay';
+
+  @override
+  String get skipBack => 'Skip back';
+
+  @override
+  String get skipForward => 'Skip forward';
 
   @override
   String get listenReading => 'Reading aloud…';
