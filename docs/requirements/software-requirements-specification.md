@@ -49,6 +49,7 @@ The `CI-` space (communications interfaces) is not used in release 1.0; see §8.
 | 2026-12-02 | 0.8 | From the `UC-DAT-filter-database` design ([dat.md](../design/dat.md)): §7.2's "Used by" cells name the current filters (class, group, country, year found); `locationFound` is no longer filtered, and the step numbers of the 2022 filter draft are gone | Cody Pinkston |
 | 2026-12-02 | 0.9 | From the `UC-TOUR-view-gallery-map` design ([tour.md](../design/tour.md)): `UI-room-selection` is no longer Proposed and a room lists its sections; §7.1 adds Section between Room and Display | Koen Dolezar |
 | 2026-12-02 | 0.10 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new `SI-device-maps`; `UI-visitor-views` names Visitor Information | Koen Dolezar |
+| 2026-12-07 | 0.11 | From the `UC-DAT-save-favorite` design ([dat.md](../design/dat.md)): `DI-preferences-on-device` covers favorites too, which only uninstalling or a "new visitor" reset clears; `FR-PREF-reset-for-new-visitor` clears favorites as well as preferences (developer's decision) | Cody Pinkston (drafted with Claude) |
 
 ---
 
@@ -218,7 +219,7 @@ _**Every requirement here needs an oracle.** If you cannot say how a tester woul
   _Oracle:_ change each preference, then visit every screen in `UI-visitor-views`.
 - `FR-PREF-settings-reachable`: The app shall make Settings reachable in one tap from every main screen (decision, minutes 2026-11-06: preferences live in one Settings tab, not a floating control).
 - `FR-PREF-persist`: When the app is closed and reopened on the same device, the app shall restore the visitor's last confirmed preferences and shall not show the first-launch language screen again. Settled in `OI-8` (2026-11-20): preferences are kept across launches. `UC-PREF-first-launch-survey`, which replaced the use case that said otherwise, follows this.
-- `FR-PREF-reset-for-new-visitor`: Where the app runs on a gallery-owned device, when a "new visitor" reset is chosen, the app shall clear all preferences and return to the first-launch language screen (decision, minutes 2026-11-02 and 2026-11-04; the general reset use case is not yet written). Required only if `OI-7` confirms gallery devices.
+- `FR-PREF-reset-for-new-visitor`: Where the app runs on a gallery-owned device, when a "new visitor" reset is chosen, the app shall clear all preferences and favorites and return to the first-launch language screen (decision, minutes 2026-11-02 and 2026-11-04; the general reset use case is not yet written). Required only if `OI-7` confirms gallery devices.
 
 #### Language
 
@@ -356,7 +357,7 @@ _[Where the data comes from, how it is kept correct, how long it is kept, and ho
 
 - **Acquisition.** Meteorite data comes from the gallery's catalog (`DE-monnig-catalog`). Descriptions and pictures that are not in the catalog may come from the 2021–22 app (`AS-prior-assets-from-asa`) or be written by the gallery (minutes, 2026-11-04). Translations come from the team, a translation service, or the gallery, and are reviewed per `DE-gallery-content-review`.
 - `DI-catalog-source-of-truth`: The app shall treat the gallery's catalog (or the database the client designates in its place, `OI-4`) as the only source of meteorite data, and shall never write to it (`FR-CONTENT-visitor-read-only`).
-- `DI-preferences-on-device`: The app shall store visitor preferences only on the visitor's device, and shall delete them when the app is uninstalled or reset (`FR-PREF-reset-for-new-visitor`).
+- `DI-preferences-on-device`: The app shall store visitor preferences and favorites only on the visitor's device, and shall delete them when the app is uninstalled or a "new visitor" reset is chosen (`FR-PREF-reset-for-new-visitor`). The general reset (`UC-PREF-reset-preferences`) returns preferences to their defaults and keeps favorites (`OI-41`).
 - `DI-no-personal-data`: Release 1.0 shall collect no personal information about visitors: no name, email, account, precise location, or photo. **Proposed**; if the survey is added, what it collects, how long it is kept, and how it is disposed of must come from the grant's terms (`BR-visitor-survey-data`, `OI-10`), and collecting anything from children under 13 brings in federal children's-privacy rules and both stores' rules for children's apps (`OI-16`).
 - **Retention and disposal of meteorite data** are the gallery's, not the app's. In release 1.0 the app carries its own copy, bundled in the package (`KD-bundled-content`), and that copy changes only with a new release (`TD-content-needs-release` in [architectural-design.md](../design/architectural-design.md) §11). From the Spring the copy lives in Firestore and is updated there (`KD-firestore`, `MNT-content-update`).
 
