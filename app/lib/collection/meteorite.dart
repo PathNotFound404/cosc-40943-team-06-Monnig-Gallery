@@ -14,6 +14,7 @@ class Meteorite {
     required this.meteoriteName,
     this.meteoriteClass,
     this.group,
+    this.composition,
     this.country,
     this.locationFound,
     this.dateFound,
@@ -32,6 +33,9 @@ class Meteorite {
   /// `class` in the data dictionary (renamed: `class` is a Dart keyword).
   final String? meteoriteClass;
   final String? group;
+
+  /// No source column holds it yet (`OI-56`), so today it is always missing.
+  final String? composition;
   final String? country;
   final String? locationFound;
 
@@ -93,6 +97,7 @@ class Meteorite {
       meteoriteName: text('meteoriteName') ?? '',
       meteoriteClass: text('class'),
       group: text('group'),
+      composition: text('composition'),
       country: text('country'),
       locationFound: text('locationFound'),
       dateFound: text('dateFound'),

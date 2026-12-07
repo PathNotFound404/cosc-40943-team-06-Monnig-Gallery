@@ -74,6 +74,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byType(MeteoriteListItem), findsNothing);
 
+      repo.hold = false; // View meteorite reads the record again below.
       repo.release();
       await tester.pumpAndSettle();
 
