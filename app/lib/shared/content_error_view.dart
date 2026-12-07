@@ -48,3 +48,20 @@ class ContentErrorView extends StatelessWidget {
     );
   }
 }
+
+/// The shared loading state, with a label for the screen reader.
+class ContentLoadingView extends StatelessWidget {
+  const ContentLoadingView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: AppLocalizations.of(context).loading,
+        ),
+      ),
+    );
+  }
+}

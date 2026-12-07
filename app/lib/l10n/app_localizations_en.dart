@@ -44,13 +44,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get settingsSaved => 'Settings saved';
+  String get settingsSaved => 'Settings Applied';
+
+  @override
+  String get settingsSaveFailed =>
+      'Your changes could not be saved. They will be lost when the app closes.';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardMessage => 'Your changes have not been saved.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
 
   @override
   String get surveyLanguageTitle => 'Choose your language';
 
   @override
   String get surveyDisplayTitle => 'Choose how the app looks';
+
+  @override
+  String get surveySaveFailed =>
+      'Your preferences could not be saved. You may be asked again next time.';
 
   @override
   String get languageEnglish => 'English';
@@ -93,6 +113,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retakeSurvey => 'Retake setup survey';
+
+  @override
+  String get retakeConfirmTitle => 'Retake setup survey?';
+
+  @override
+  String get retakeConfirmMessage =>
+      'You will choose your language, text size, and color mode again.';
+
+  @override
+  String get retakeConfirm => 'Retake';
 
   @override
   String get resetPreferences => 'Reset preferences';
@@ -181,6 +211,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDateFound => 'Date found';
 
   @override
+  String get loading => 'Loading';
+
+  @override
+  String get notTranslated => 'Not translated';
+
+  @override
+  String get galleryMapLoadFailed => 'The gallery map could not be loaded.';
+
+  @override
+  String get galleryMapNotShown =>
+      'The map could not be shown. Choose a room from the list below.';
+
+  @override
+  String get galleryMapNotAvailable => 'The gallery map is not available.';
+
+  @override
+  String get galleryMapPictureLabel => 'Gallery floor plan';
+
+  @override
+  String get roomsLabel => 'Rooms';
+
+  @override
+  String get roomNoSections => 'No sections are listed for this room.';
+
+  @override
+  String get mapEntry => 'Entry';
+
+  @override
+  String get mapExit => 'Exit';
+
+  @override
+  String get mapTheater => 'Theater';
+
+  @override
+  String get sectionLoadFailed => 'This section could not be loaded.';
+
+  @override
+  String get sectionNoDisplays => 'No displays are listed for this section.';
+
+  @override
+  String get exhibitLoadFailed => 'This exhibit could not be loaded.';
+
+  @override
+  String get meteoritesLabel => 'Meteorites';
+
+  @override
+  String tourPlace(String room, int position, int count) {
+    return '$room, section $position of $count';
+  }
+
+  @override
+  String tourEntering(String room) {
+    return 'You are entering $room';
+  }
+
+  @override
+  String tourResumeOffer(String section) {
+    return 'You were last at $section.';
+  }
+
+  @override
+  String get tourResume => 'Resume the tour';
+
+  @override
+  String get tourStartOver => 'Start from the beginning';
+
+  @override
+  String get tourComplete => 'You have reached the end of the tour.';
+
+  @override
+  String get returnHome => 'Return Home';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get tourSectionListTitle => 'Rooms and sections';
+
+  @override
+  String get tourSectionListButton => 'Choose a section';
+
+  @override
+  String get currentSection => 'Current section';
+
+  @override
+  String get tourLoadFailed => 'The tour could not be loaded.';
+
+  @override
+  String get tourNotAvailable => 'The tour is not available.';
+
+  @override
   String get listen => 'Listen';
 
   @override
@@ -191,6 +312,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replay => 'Replay';
+
+  @override
+  String get skipBack => 'Skip back';
+
+  @override
+  String get skipForward => 'Skip forward';
 
   @override
   String get listenReading => 'Reading aloud…';

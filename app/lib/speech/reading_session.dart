@@ -4,9 +4,8 @@ import '../preferences/preferences.dart';
 import 'speech_service.dart';
 
 /// Where reading aloud is (`playbackState` in `UC-TTS-listen-to-content`).
-/// [idle] means nothing is being read on this screen. `UC-TTS-control-playback`
-/// adds the paused state.
-enum PlaybackState { idle, reading, finished }
+/// [idle] means nothing is being read on this screen.
+enum PlaybackState { idle, reading, paused, finished }
 
 /// Why reading did not happen or did not finish. The screen shows a message
 /// in the selected language for each (architecture §8.2.1).
@@ -29,7 +28,8 @@ List<String> splitParagraphs(String text) => text
     .where((p) => p.isNotEmpty)
     .toList();
 
-/// One reading, for one screen (`UC-TTS-listen-to-content`). Held in memory
+/// One reading, for one screen (`UC-TTS-listen-to-content`), and the controls
+/// over it (`UC-TTS-control-playback`). Held in memory
 /// only and dropped when the screen is left (POST-2). One shared
 /// [SpeechService] serves every screen, so the reading state lives here.
 class ReadingSession extends ChangeNotifier {
@@ -43,6 +43,10 @@ class ReadingSession extends ChangeNotifier {
   List<String> _paragraphs = const [];
   Voice? _voice;
   int _currentParagraph = 0;
+
+  /// The offset in the current paragraph of the last word the engine reached.
+  int _position = 0;
+  int? _pausedAt;
   PlaybackState _state = PlaybackState.idle;
   ReadingFailure? _failure;
 
@@ -56,6 +60,10 @@ class ReadingSession extends ChangeNotifier {
 
   List<String> get paragraphs => _paragraphs;
   int get currentParagraph => _currentParagraph;
+
+  /// While paused, the character offset in the current paragraph that Resume
+  /// reads from. Null after a skip or Replay, which start at the beginning.
+  int? get pausedAt => _pausedAt;
   PlaybackState get playbackState => _state;
 
   /// The reason reading did not start or did not finish, if any. Shown with
@@ -70,6 +78,8 @@ class ReadingSession extends ChangeNotifier {
     _paragraphs = const [];
     _voice = null;
     _currentParagraph = 0;
+    _position = 0;
+    _pausedAt = null;
 
     final paragraphs = text == null ? const <String>[] : splitParagraphs(text);
     if (paragraphs.isEmpty) {
@@ -97,18 +107,108 @@ class ReadingSession extends ChangeNotifier {
     await _readFrom(0, run, startingNow: true);
   }
 
-  /// Reads again from the first paragraph (step 7a, `UC-TTS-control-playback`
-  /// step 10).
-  Future<void> replay() async {
-    if (_paragraphs.isEmpty) return;
-    final run = ++_run;
-    _busy = true;
+  /// Silences reading where it is (`UC-TTS-control-playback` step 2). Only
+  /// while reading. The engine is stopped, not paused: its own pause differs
+  /// by platform and reports no position.
+  Future<void> pause() async {
+    if (_state != PlaybackState.reading) return;
+    _run++;
+    _pausedAt = _position;
+    _busy = false;
+    _state = PlaybackState.paused;
+    _notify();
     await _speech.stop();
-    if (run != _run) return;
-    _failure = null;
+  }
+
+  /// Something interrupted reading: the app was backgrounded, the screen
+  /// locked, other audio started or the output was disconnected (`*b`).
+  /// Reading pauses and is never resumed by the session itself (`*b2`).
+  /// One that arrives while a new reading is still starting leaves it paused
+  /// with nothing spoken.
+  Future<void> interrupt() async {
+    if (_state != PlaybackState.idle || !_busy) return pause();
+    _run++;
+    _busy = false;
+    _state = PlaybackState.paused;
+    _notify();
+  }
+
+  /// Reads on from where reading was paused (step 4), or from the start of
+  /// the paragraph if the engine reported no progress (`OI-22`).
+  Future<void> resume() async {
+    if (_state != PlaybackState.paused) return;
+    final run = ++_run;
+    final from = _pausedAt ?? 0;
+    _pausedAt = null;
+    _busy = true;
     _state = PlaybackState.reading;
     _notify();
-    await _readFrom(0, run, startingNow: false);
+    await _readFrom(_currentParagraph, run, from: from);
+  }
+
+  /// Moves to the next paragraph (step 6), staying paused if paused (5a).
+  /// From the last paragraph, reading is finished (5b, 6a).
+  Future<void> skipForward() async {
+    if (!_canSkip) return;
+    if (_currentParagraph < _paragraphs.length - 1) {
+      await _skipTo(_currentParagraph + 1);
+      return;
+    }
+    _run++;
+    final wasBusy = _busy;
+    _busy = false;
+    _position = 0;
+    _pausedAt = null;
+    _state = PlaybackState.finished;
+    _notify();
+    if (wasBusy) await _speech.stop();
+  }
+
+  /// Moves to the previous paragraph (step 8), or to the start of the first
+  /// one when already on it (8a), staying paused if paused (5a).
+  Future<void> skipBack() async {
+    if (!_canSkip) return;
+    await _skipTo(_currentParagraph > 0 ? _currentParagraph - 1 : 0);
+  }
+
+  /// Reads again from the first paragraph, from any state that shows controls
+  /// (step 10, 9a, `UC-TTS-listen-to-content` 7a).
+  Future<void> replay() async {
+    if (_paragraphs.isEmpty) return;
+    await _restartAt(0);
+  }
+
+  /// Skipping is not available before reading starts or after it finishes
+  /// (11a).
+  bool get _canSkip =>
+      _state == PlaybackState.reading || _state == PlaybackState.paused;
+
+  Future<void> _skipTo(int index) async {
+    if (_state == PlaybackState.reading) {
+      await _restartAt(index);
+      return;
+    }
+    _currentParagraph = index;
+    _position = 0;
+    _pausedAt = null;
+    _notify();
+  }
+
+  /// Leaves whatever is being read and reads from the start of paragraph
+  /// [index]. The new position is set before waiting on the engine, so a
+  /// control selected meanwhile acts on it.
+  Future<void> _restartAt(int index) async {
+    final run = ++_run;
+    _currentParagraph = index;
+    _position = 0;
+    _pausedAt = null;
+    _failure = null;
+    _busy = true;
+    _state = PlaybackState.reading;
+    _notify();
+    await _speech.stop();
+    if (run != _run) return;
+    await _readFrom(index, run);
   }
 
   /// Stops reading and forgets everything: the visitor left the screen
@@ -118,6 +218,8 @@ class ReadingSession extends ChangeNotifier {
     _paragraphs = const [];
     _voice = null;
     _currentParagraph = 0;
+    _position = 0;
+    _pausedAt = null;
     _failure = null;
     final wasIdle = _state == PlaybackState.idle;
     final wasBusy = _busy;
@@ -137,15 +239,20 @@ class ReadingSession extends ChangeNotifier {
   Future<VoiceResult> _chooseVoice() =>
       _speech.chooseVoice(_preferences().language.code);
 
-  /// Reads paragraphs from [index] to the end. [startingNow] is true while
-  /// the first paragraph is the start of a new reading, where a failure means
+  /// Reads paragraphs from [index] to the end, the first of them from the
+  /// character offset [from]. [startingNow] is true for a new reading, where
+  /// a failure before the engine reaches a word of the first paragraph means
   /// reading never started (5a) and no controls are shown.
   Future<void> _readFrom(
     int index,
     int run, {
-    required bool startingNow,
+    int from = 0,
+    bool startingNow = false,
   }) async {
     for (var i = index; i < _paragraphs.length; i++) {
+      final offset = i == index && from < _paragraphs[i].length ? from : 0;
+      _currentParagraph = i;
+      _position = offset;
       final prefs = _preferences();
       // POST-2: a voice for another language is never used; choose again.
       if (_voice == null || _voice!.languageCode != prefs.language.code) {
@@ -164,14 +271,22 @@ class ReadingSession extends ChangeNotifier {
         }
       }
 
-      _currentParagraph = i;
       _notify();
+      var heard = false;
       final result = await _speech.speakParagraph(
-        _paragraphs[i],
+        _paragraphs[i].substring(offset),
         voice: _voice!,
         speed: prefs.voiceSpeed,
+        // The engine counts from the start of the text it was given.
+        onProgress: (reached) {
+          if (run == _run && i == _currentParagraph) {
+            _position = offset + reached;
+            heard = true;
+          }
+        },
       );
       if (run != _run) return;
+      final neverStarted = startingNow && i == 0 && !heard;
       switch (result) {
         case SpeechResult.completed:
           continue;
@@ -183,14 +298,13 @@ class ReadingSession extends ChangeNotifier {
         case SpeechResult.noVoice:
           // A chosen voice that cannot start is "could not start"
           // (`UC-TTS-play-in-selected-language` 5a1), not 4a's "no voice".
-          final neverStarted = startingNow && i == 0;
           _failReading(
             neverStarted ? ReadingFailure.engineError : ReadingFailure.noVoice,
             neverStarted,
           );
           return;
         case SpeechResult.engineError:
-          _failReading(ReadingFailure.engineError, startingNow && i == 0);
+          _failReading(ReadingFailure.engineError, neverStarted);
           return;
       }
     }
