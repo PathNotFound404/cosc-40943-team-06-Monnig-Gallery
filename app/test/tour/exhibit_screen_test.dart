@@ -346,7 +346,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(tester.state<ScrollableState>(list).position.pixels, offset);
-    expect(meteorites.calls, calls);
+    // The meteorite view reads its own record; the exhibit did not reload.
+    expect(meteorites.calls, calls + 1);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

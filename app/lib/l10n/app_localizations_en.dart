@@ -225,9 +225,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try again';
 
   @override
-  String get fieldMonnigNumber => 'Monnig #';
-
-  @override
   String get fieldClass => 'Class';
 
   @override
@@ -238,6 +235,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDateFound => 'Date found';
+
+  @override
+  String get fieldComposition => 'Composition';
+
+  @override
+  String get fieldCountry => 'Country';
+
+  @override
+  String get fieldObservedFall => 'Observed fall';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get meteoriteLoadFailed =>
+      'This meteorite\'s details could not be loaded.';
+
+  @override
+  String get meteoriteNotAvailable => 'This meteorite is no longer available.';
+
+  @override
+  String get noPhoto => 'No photo available';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String photoPosition(int position, int count) {
+    return 'Photo $position of $count';
+  }
+
+  @override
+  String photoLabel(String name, int position, int count) {
+    return '$name, photo $position of $count';
+  }
+
+  @override
+  String get termOrdinaryChondrite => 'Ordinary Chondrite';
+
+  @override
+  String get termCarbonaceousChondrite => 'Carbonaceous Chondrite';
+
+  @override
+  String get termEnstatiteChondrite => 'Enstatite Chondrite';
+
+  @override
+  String get termChondrite => 'Chondrite';
+
+  @override
+  String get termAchondrite => 'Achondrite';
+
+  @override
+  String get termPrimitiveAchondrite => 'Primitive Achondrite';
+
+  @override
+  String get termDifferentiatedAchondrite => 'Differentiated Achondrite';
+
+  @override
+  String get termEnstatiteAchondrite => 'Enstatite Achondrite';
+
+  @override
+  String get termIron => 'Iron';
+
+  @override
+  String get termEucrite => 'Eucrite';
+
+  @override
+  String get termDiogenite => 'Diogenite';
+
+  @override
+  String get termHowardite => 'Howardite';
+
+  @override
+  String get termUreilite => 'Ureilite';
+
+  @override
+  String get termMesosiderite => 'Mesosiderite';
+
+  @override
+  String get termPallasite => 'Pallasite';
+
+  @override
+  String get termAubrite => 'Aubrite';
+
+  @override
+  String get termAngrite => 'Angrite';
+
+  @override
+  String get termShergottite => 'Shergottite';
+
+  @override
+  String get termNakhlite => 'Nakhlite';
+
+  @override
+  String get termChassignite => 'Chassignite';
+
+  @override
+  String get termAcapulcoite => 'Acapulcoite';
+
+  @override
+  String get termLodranite => 'Lodranite';
+
+  @override
+  String get termWinonaite => 'Winonaite';
+
+  @override
+  String get termBrachinite => 'Brachinite';
+
+  @override
+  String get termRumuruti => 'Rumuruti';
+
+  @override
+  String get termLunar => 'Lunar';
+
+  @override
+  String get termUngrouped => 'Ungrouped';
+
+  @override
+  String get termRChondrite => 'R Chondrite';
 
   @override
   String get loading => 'Loading';

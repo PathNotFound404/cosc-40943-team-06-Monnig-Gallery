@@ -500,12 +500,6 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get tryAgain;
 
-  /// No description provided for @fieldMonnigNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Monnig #'**
-  String get fieldMonnigNumber;
-
   /// No description provided for @fieldClass.
   ///
   /// In en, this message translates to:
@@ -529,6 +523,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date found'**
   String get fieldDateFound;
+
+  /// No description provided for @fieldComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Composition'**
+  String get fieldComposition;
+
+  /// No description provided for @fieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get fieldCountry;
+
+  /// No description provided for @fieldObservedFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed fall'**
+  String get fieldObservedFall;
+
+  /// No description provided for @fieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @meteoriteLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This meteorite\'s details could not be loaded.'**
+  String get meteoriteLoadFailed;
+
+  /// No description provided for @meteoriteNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This meteorite is no longer available.'**
+  String get meteoriteNotAvailable;
+
+  /// No description provided for @noPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo available'**
+  String get noPhoto;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @photoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {position} of {count}'**
+  String photoPosition(int position, int count);
+
+  /// No description provided for @photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, photo {position} of {count}'**
+  String photoLabel(String name, int position, int count);
+
+  /// No description provided for @termOrdinaryChondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinary Chondrite'**
+  String get termOrdinaryChondrite;
+
+  /// No description provided for @termCarbonaceousChondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbonaceous Chondrite'**
+  String get termCarbonaceousChondrite;
+
+  /// No description provided for @termEnstatiteChondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Enstatite Chondrite'**
+  String get termEnstatiteChondrite;
+
+  /// No description provided for @termChondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Chondrite'**
+  String get termChondrite;
+
+  /// No description provided for @termAchondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Achondrite'**
+  String get termAchondrite;
+
+  /// No description provided for @termPrimitiveAchondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Primitive Achondrite'**
+  String get termPrimitiveAchondrite;
+
+  /// No description provided for @termDifferentiatedAchondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Differentiated Achondrite'**
+  String get termDifferentiatedAchondrite;
+
+  /// No description provided for @termEnstatiteAchondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Enstatite Achondrite'**
+  String get termEnstatiteAchondrite;
+
+  /// No description provided for @termIron.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron'**
+  String get termIron;
+
+  /// No description provided for @termEucrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Eucrite'**
+  String get termEucrite;
+
+  /// No description provided for @termDiogenite.
+  ///
+  /// In en, this message translates to:
+  /// **'Diogenite'**
+  String get termDiogenite;
+
+  /// No description provided for @termHowardite.
+  ///
+  /// In en, this message translates to:
+  /// **'Howardite'**
+  String get termHowardite;
+
+  /// No description provided for @termUreilite.
+  ///
+  /// In en, this message translates to:
+  /// **'Ureilite'**
+  String get termUreilite;
+
+  /// No description provided for @termMesosiderite.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesosiderite'**
+  String get termMesosiderite;
+
+  /// No description provided for @termPallasite.
+  ///
+  /// In en, this message translates to:
+  /// **'Pallasite'**
+  String get termPallasite;
+
+  /// No description provided for @termAubrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Aubrite'**
+  String get termAubrite;
+
+  /// No description provided for @termAngrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Angrite'**
+  String get termAngrite;
+
+  /// No description provided for @termShergottite.
+  ///
+  /// In en, this message translates to:
+  /// **'Shergottite'**
+  String get termShergottite;
+
+  /// No description provided for @termNakhlite.
+  ///
+  /// In en, this message translates to:
+  /// **'Nakhlite'**
+  String get termNakhlite;
+
+  /// No description provided for @termChassignite.
+  ///
+  /// In en, this message translates to:
+  /// **'Chassignite'**
+  String get termChassignite;
+
+  /// No description provided for @termAcapulcoite.
+  ///
+  /// In en, this message translates to:
+  /// **'Acapulcoite'**
+  String get termAcapulcoite;
+
+  /// No description provided for @termLodranite.
+  ///
+  /// In en, this message translates to:
+  /// **'Lodranite'**
+  String get termLodranite;
+
+  /// No description provided for @termWinonaite.
+  ///
+  /// In en, this message translates to:
+  /// **'Winonaite'**
+  String get termWinonaite;
+
+  /// No description provided for @termBrachinite.
+  ///
+  /// In en, this message translates to:
+  /// **'Brachinite'**
+  String get termBrachinite;
+
+  /// No description provided for @termRumuruti.
+  ///
+  /// In en, this message translates to:
+  /// **'Rumuruti'**
+  String get termRumuruti;
+
+  /// No description provided for @termLunar.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar'**
+  String get termLunar;
+
+  /// No description provided for @termUngrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungrouped'**
+  String get termUngrouped;
+
+  /// No description provided for @termRChondrite.
+  ///
+  /// In en, this message translates to:
+  /// **'R Chondrite'**
+  String get termRChondrite;
 
   /// No description provided for @loading.
   ///
