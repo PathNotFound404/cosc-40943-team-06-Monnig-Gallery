@@ -1,5 +1,5 @@
 {
-  "about": "The gallery's rooms and the sections in each, in the order a visitor walks them. Rooms are in walking order (room.order), and so are the sections within each room (section.order). Taken from the gallery floor plan, docs/data/mmgMap.png, and checked against the client's walk-through in docs/requirements/client-interview-2026-10-30.md section 2. displayNumbers are the numbered display cases drawn on the floor plan, assigned to the section each sits in; they are not catalog numbers, and which meteorites each case holds is not recorded here (OI-56). Answers OI-23; what is still to confirm with the gallery is OI-61. The map fields (map, buttonArea, region, labelBox) are in the units of the drawing docs/data/modern-monning-map.svg, 1470 x 830; boxes are [left, top, right, bottom] and areas are lists of [x, y] corners (docs/design/tour.md, Content rules).",
+  "about": "The gallery's rooms and the sections in each, in the order a visitor walks them. Rooms are in walking order (room.order), and so are the sections within each room (section.order). Taken from the gallery floor plan, docs/data/mmgMap.png, and checked against the client's walk-through in docs/requirements/client-interview-2026-10-30.md section 2. displays are the numbered display cases drawn on the floor plan (number), assigned to the section each sits in; they are not catalog numbers, and which meteorites each case holds is not recorded here (OI-56). Answers OI-23; what is still to confirm with the gallery is OI-61. The map fields (map, buttonArea, region, labelBox) are in the units of the drawing docs/data/modern-monning-map.svg, 1470 x 830; boxes are [left, top, right, bottom] and areas are lists of [x, y] corners (docs/design/tour.md, Content rules).",
   "entry": "room-1",
   "exit": "room-3",
   "map": {
@@ -30,7 +30,10 @@
           "id": "asteroids",
           "name": "Asteroids",
           "order": 1,
-          "displayNumbers": [2, 3],
+          "displays": [
+            {"number": 2, "description": "Display 2 description", "meteorites": []},
+            {"number": 3, "description": "Display 3 description", "meteorites": []}
+          ],
           "region": [[545, 410], [757, 410], [757, 750], [545, 750]],
           "labelBox": [550, 420, 752, 740]
         },
@@ -38,7 +41,10 @@
           "id": "history",
           "name": "History",
           "order": 2,
-          "displayNumbers": [4, 5],
+          "displays": [
+            {"number": 4, "description": "Display 4 description", "meteorites": []},
+            {"number": 5, "description": "Display 5 description", "meteorites": []}
+          ],
           "region": [[22, 330], [525, 330], [525, 410], [545, 410], [545, 585], [22, 585]],
           "labelBox": [32, 480, 535, 575]
         },
@@ -46,10 +52,10 @@
           "id": "stones",
           "name": "Stones",
           "order": 3,
-          "displayNumbers": [
-            6,
-            7,
-            9
+          "displays": [
+            {"number": 6, "description": "Display 6 description", "meteorites": []},
+            {"number": 7, "description": "Display 7 description", "meteorites": []},
+            {"number": 9, "description": "Display 9 description", "meteorites": []}
           ],
           "region": [[22, 38], [440, 38], [440, 330], [22, 330]],
           "labelBox": [32, 48, 430, 205]
@@ -58,7 +64,10 @@
           "id": "irons",
           "name": "Irons",
           "order": 4,
-          "displayNumbers": [8, 11],
+          "displays": [
+            {"number": 8, "description": "Display 8 description", "meteorites": []},
+            {"number": 11, "description": "Display 11 description", "meteorites": []}
+          ],
           "region": [[440, 38], [757, 38], [757, 262], [440, 262]],
           "labelBox": [450, 48, 747, 205]
         },
@@ -66,7 +75,10 @@
           "id": "stony-irons",
           "name": "Stony Irons",
           "order": 5,
-          "displayNumbers": [10, 12],
+          "displays": [
+            {"number": 10, "description": "Display 10 description", "meteorites": []},
+            {"number": 12, "description": "Display 12 description", "meteorites": []}
+          ],
           "region": [[525, 262], [757, 262], [757, 410], [525, 410]],
           "labelBox": [535, 270, 747, 400]
         }
@@ -82,8 +94,8 @@
           "id": "impacts",
           "name": "Impacts",
           "order": 1,
-          "displayNumbers": [
-            13
+          "displays": [
+            {"number": 13, "description": "Display 13 description", "meteorites": []}
           ],
           "region": [[757, 262], [1105, 262], [1105, 562], [757, 562]],
           "labelBox": [767, 272, 1095, 410]
@@ -92,7 +104,10 @@
           "id": "collisions",
           "name": "Collisions",
           "order": 2,
-          "displayNumbers": [14, 15],
+          "displays": [
+            {"number": 14, "description": "Display 14 description", "meteorites": []},
+            {"number": 15, "description": "Display 15 description", "meteorites": []}
+          ],
           "region": [[757, 562], [1105, 562], [1105, 750], [757, 750]],
           "labelBox": [767, 572, 1095, 740]
         }
@@ -108,7 +123,10 @@
           "id": "texas-meteorites",
           "name": "Texas Meteorites",
           "order": 1,
-          "displayNumbers": [16, 17],
+          "displays": [
+            {"number": 16, "description": "Display 16 description", "meteorites": []},
+            {"number": 17, "description": "Display 17 description", "meteorites": []}
+          ],
           "region": [[1105, 262], [1435, 262], [1435, 750], [1105, 750]],
           "labelBox": [1115, 272, 1425, 436]
         }
