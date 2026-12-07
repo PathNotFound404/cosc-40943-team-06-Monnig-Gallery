@@ -203,11 +203,7 @@ void main() {
 
   testWidgets('3b: no record for the number shows that it is no longer '
       'available, and no fields', (tester) async {
-    await _open(
-      tester,
-      _full(),
-      repository: FakeMeteoriteRepository(const []),
-    );
+    await _open(tester, _full(), repository: FakeMeteoriteRepository(const []));
     expect(find.text(_notAvailable), findsOneWidget);
     expect(find.text('Class'), findsNothing);
     expect(find.text('Try again'), findsNothing);
