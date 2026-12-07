@@ -50,6 +50,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.16 | From the `UC-TOUR-take-self-guided-tour` design ([tour.md](../design/tour.md)): 2a2 rejoins at step 2; new 2b (no sections); Finish on the last section; what leaves the tour and when it offers to resume (\*a); resolved `OI-23` and `OI-47` replaced by `OI-61` | Koen Dolezar |
 | 12/2/26 | 2.17 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new 2b (cannot be loaded), 2c (missing field), 3b (maps cannot be opened) and \*a; a *Language* note; Secondary Actors named; directions kept and cited as `SI-device-maps`; hours checked against the gallery's website | Koen Dolezar |
 | 12/2/26 | 2.18 | From the questions tests of the `TOUR` designs ([tour.md](../design/tour.md)): `UC-TOUR-view-exhibit` 4a1 says Listen is still offered when an exhibit holds no meteorites | Koen Dolezar |
+| 12/7/26 | 2.19 | From the `UC-DAT-save-favorite` design ([dat.md](../design/dat.md)): POST-3 and the *Persistence* note say a "new visitor" reset (`FR-PREF-reset-for-new-visitor`) also clears favorites, as the 2026-11-13 review said (developer's decision) | Cody Pinkston |
 
 ---
 
@@ -1716,7 +1717,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 - POST-1. If the meteorite was not a favorite, its `monnigNumber` is now in the device's favorites list. If it was a favorite, its `monnigNumber` is no longer in the list.
 - POST-2. The Save favorite control shows the meteorite's new state (saved or not saved).
-- POST-3. The change is kept on the device across app launches until the visitor changes it again or the app is uninstalled.
+- POST-3. The change is kept on the device across app launches until the visitor changes it again, the app is uninstalled, or a "new visitor" reset clears it (`FR-PREF-reset-for-new-visitor`, only on gallery devices, `OI-7`).
 - POST-4. Nothing in the catalog has changed (`FR-CONTENT-visitor-read-only`).
 
 **Main Success Scenario:**
@@ -1755,7 +1756,7 @@ _Data fields (stored on the device only; no account, no server):_
 |---|---|---|---|---|
 | `favorites` | list of `monnigNumber` | Starts empty. Each `monnigNumber` appears at most once. No limit on the number of favorites (team decision, 2026-11-20). Only the `monnigNumber` is stored; anything View favorites shows about a meteorite (name, photos, description) comes from the database (team decision, 2026-11-20). | Device-local. Never sent off the device (`DI-no-personal-data`). | Monnig # |
 
-- **Persistence.** Favorites are kept across app launches. Only uninstalling the app clears them; the one general reset (`UC-PREF-reset-preferences`) returns only preferences and settings to their defaults and leaves favorites untouched (team decision, 2026-11-20, resolving `OI-41`). `DI-preferences-on-device` mentions only preferences, so the SRS needs to add favorites to it.
+- **Persistence.** Favorites are kept across app launches. Only uninstalling the app, or a "new visitor" reset on a gallery device (`FR-PREF-reset-for-new-visitor`, `OI-7`; minutes, 2026-11-13), clears them; the one general reset (`UC-PREF-reset-preferences`) returns only preferences and settings to their defaults and leaves favorites untouched (team decision, 2026-11-20, resolving `OI-41`). `DI-preferences-on-device` mentions only preferences, so the SRS needs to add favorites to it.
 - **Hidden meteorites.** If an administrator hides a favorited meteorite (`UC-ADM-update-content` 1b), its `monnigNumber` stays in the list, but View favorites does not show it. If it is restored, it shows again.
 - **Control.** The Save favorite control is a star icon with no visible text on or around it: filled when the meteorite is a favorite, outlined when it is not (author's decision, 2026-11-15). The filled-versus-outlined shape shows the state without relying on color alone (`USE-accessibility-standard`). The star has a screen-reader label that is never shown on screen, "Save favorite" or "Remove favorite" in the selected language (`USE-screen-reader`, `FR-LANG-interface-text`). Its placement is left to the design.
 

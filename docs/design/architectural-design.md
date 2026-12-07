@@ -37,6 +37,7 @@ _[These are slugs, like every other identifier in your project, so an inserted d
 | 0.1 | 2026-11-30 | Cody Pinkston (drafted with Claude) | Initial draft for Checkpoint 1: sections 1–5, 8 and 9, and two seed rows in section 11. Release 1.0 has no database: content ships inside the app, and Firestore is planned for Spring. Subsections marked **Draft** are proposals the team has not yet agreed. |
 | 0.2 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §8.2.3: displays are in the same file as their sections, and the gallery map has its own file, from the `UC-TOUR-view-gallery-map` and `UC-TOUR-browse-gallery-section` designs ([tour.md](tour.md)) |
 | 0.3 | 2026-12-02 | Koen Dolezar (drafted with Claude) | §3, §5.1, §5.2 and §8.1: the device maps app, opened by Directions, from the `UC-TOUR-view-visitor-info` design ([tour.md](tour.md)) |
+| 0.4 | 2026-12-07 | Cody Pinkston (drafted with Claude) | §5.1, §5.2, §8.1 and §8.2.8: the Favorites Store, a third store on the device written on each star tap, from the `UC-DAT-save-favorite` design ([dat.md](dat.md)) |
 
 ---
 
@@ -175,6 +176,7 @@ C4Container
         Container(app, "Visitor App", "Flutter / Dart on iOS and Android", "Every screen and every rule; shared state held in Provider ChangeNotifiers")
         ContainerDb(content, "Bundled Content", "JSON files and images in the app's asset bundle", "Meteorites, rooms, sections, displays, visitor information; read-only")
         ContainerDb(prefs, "Preferences Store", "shared_preferences on the device", "This device's visitor preferences; nothing else")
+        ContainerDb(favorites, "Favorites Store", "shared_preferences on the device, its own key", "This device's favorite meteorites, as Monnig #s; nothing else")
     }
 
     System_Ext(speech, "Device speech engine", "iOS and Android built-in text-to-speech")
@@ -187,6 +189,7 @@ C4Container
     Rel(visitor, stores, "Installs the app from", "HTTPS")
     Rel(app, content, "Loads content", "Flutter asset bundle, in process")
     Rel(app, prefs, "Reads and saves preferences", "shared_preferences, on device")
+    Rel(app, favorites, "Reads and saves favorites", "shared_preferences, on device")
     Rel(app, speech, "Speaks text", "flutter_tts platform channel, on device")
     Rel(app, website, "Opens the contact page", "HTTPS in the device browser")
     Rel(app, maps, "Opens the gallery's address", "maps link, on device")
@@ -195,7 +198,7 @@ C4Container
     Rel(maintainer, stores, "Publishes builds", "App Store Connect, Play Console")
 ```
 
-The whole system is one deployable, the app package: the Bundled Content is compiled into it, and the Preferences Store is the device's own key-value storage (`KD-deployment-shape`). The two data stores are separate containers only because they are stored separately and change in different ways. Content changes only when a new release ships (`KD-bundled-content`), while preferences change whenever a visitor confirms Settings. In Spring, Cloud Firestore and Firebase Storage are planned to replace the Bundled Content as a managed service outside the package (`KD-firestore`). They are not drawn here because release 1.0 does not have them.
+The whole system is one deployable, the app package: the Bundled Content is compiled into it, and the Preferences Store and Favorites Store are the device's own key-value storage (`KD-deployment-shape`). The three data stores are separate containers only because they are stored separately and change in different ways. Content changes only when a new release ships (`KD-bundled-content`), preferences change whenever a visitor confirms Settings, and favorites change whenever a visitor selects the star in the meteorite view (`UC-DAT-save-favorite`). The Favorites Store is kept apart from the Preferences Store so that no preferences save or reset can overwrite it (`OI-41`). In Spring, Cloud Firestore and Firebase Storage are planned to replace the Bundled Content as a managed service outside the package (`KD-firestore`). They are not drawn here because release 1.0 does not have them.
 
 ### 5.2 Use case areas and components
 
@@ -211,7 +214,7 @@ _Example:]_
 |---|---|---|---|---|
 | `PREF` | Preferences | Owns the visitor's language, text size, font style, color mode, voice speed and captions setting: their defaults, the first-launch setup, saving, and reset | Preferences Store | provisional |
 | `TTS` | Speech | The only component that talks to the device speech engine: reads text aloud in the selected language and at the selected speed, and handles stopping, pausing, skipping and "no voice" | Preferences, Device speech engine, the `audio_session` plugin (call, audio-focus and headphone events) | provisional |
-| `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list | Content Repository, Speech, Preferences, Localization | provisional |
+| `DAT` | Collection | Owns browsing, searching, filtering and viewing meteorites, including the on-display list, and the visitor's favorites | Content Repository, Favorites Store, Speech, Preferences, Localization | provisional |
 | `TOUR` | Tour | Owns the gallery map, rooms, sections, exhibits, the self-guided tour, and visitor information with its "Plan a visit" link | Content Repository, Speech, Preferences, Localization, Gallery website, Device maps app | provisional |
 | `ADM` | _(none in release 1.0)_ | The admin portal is out of scope, and when it is built it will be a separate system (`OI-11`). Until then, content changes go through the maintainer (section 3). | n/a | n/a |
 | (cross-cutting) | Content Repository | The only component that reads meteorite and gallery content. In release 1.0 it reads the Bundled Content, and in Spring it will read Firestore (`KD-firestore`). | Bundled Content | provisional |
@@ -260,7 +263,7 @@ _Secrets (passwords, API keys, connection strings) never appear in this document
 
 **Authorization.** There is one role, Visitor, and it is read-only (`FR-CONTENT-visitor-read-only`). This is enforced by structure, not by a check. The content is read-only assets inside the package, and the app holds no credential that can write to any content source, because no such source exists in 1.0 (`SEC-no-write-credentials`). No visitor can see another visitor's data, because no visitor data ever leaves its own device. When Firestore arrives in Spring, its security rules must allow public reads only and refuse every write from the app (`KD-firestore`).
 
-**Sensitive data.** None is collected (`DI-no-personal-data`, settled for 1.0 in `OI-16`). The only data the app stores is the visitor's preferences, kept in the Preferences Store on the device (`DI-preferences-on-device`), and it is deleted with the app. No external system receives any visitor data. The text sent to the speech engine is gallery content, not visitor data. Release 1.0 has no secrets. In Spring, the Firebase app configuration identifies the project but is not a secret, and any administrator or service-account credential stays out of the app and the repository (`SEC-no-write-credentials`).
+**Sensitive data.** None is collected (`DI-no-personal-data`, settled for 1.0 in `OI-16`). The only data the app stores is the visitor's preferences, kept in the Preferences Store, and their favorites, a list of Monnig #s kept in the Favorites Store, both on the device (`DI-preferences-on-device`) and deleted with the app. No external system receives any visitor data. The text sent to the speech engine is gallery content, not visitor data. Release 1.0 has no secrets. In Spring, the Firebase app configuration identifies the project but is not a secret, and any administrator or service-account credential stays out of the app and the repository (`SEC-no-write-credentials`).
 
 ### 8.2 Other concepts
 
@@ -319,7 +322,7 @@ Use `debugPrint` or `dart:developer` `log` for development diagnostics. Release 
 
 #### 8.2.8 Persistence and concurrency (Draft)
 
-Content is read-only and loaded once per launch into memory. The full collection is about 3,000 records and about 1.5 MB of JSON (`SCA-full-collection`). Preferences are written to the Preferences Store only when the visitor confirms Settings (`OI-35`), and a write replaces the whole set. There is one visitor per device, so there are no concurrent edits. **Why:** with read-only content and per-device preferences, there is no shared record to protect. **Shown in:** not yet.
+Content is read-only and loaded once per launch into memory. The full collection is about 3,000 records and about 1.5 MB of JSON (`SCA-full-collection`). Preferences are written to the Preferences Store only when the visitor confirms Settings (`OI-35`), and a write replaces the whole set. Favorites are written to the Favorites Store each time the visitor selects the star, the whole list each time, and only after the write succeeds does the screen change (`UC-DAT-save-favorite` \*a). No preferences save or reset writes favorites. There is one visitor per device, so there are no concurrent edits. **Why:** with read-only content and per-device preferences, there is no shared record to protect. **Shown in:** not yet.
 
 #### 8.2.9 Auditing (Draft)
 

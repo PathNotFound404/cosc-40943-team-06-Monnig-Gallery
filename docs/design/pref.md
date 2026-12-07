@@ -428,7 +428,7 @@ sequenceDiagram
 
 **"As they were" (5a1) means the values in effect,** including any applied only for this session after an earlier failed save. Rejected: reloading from the device, which would change the screen after a failed reset.
 
-**The confirmation names only settings the visitor can see and change.** Voice speed, captions, and favorites are named once their controls exist; all five preferences are reset regardless. Rejected: naming all of them from the start, which tells the visitor about things the app does not have.
+**The confirmation names only settings the visitor can see and change.** Voice speed, captions, and favorites are named once their controls exist; all five preferences are reset regardless. Rejected: naming all of them from the start, which tells the visitor about things the app does not have. **Favorites:** the `UC-DAT-save-favorite` design ([dat.md](dat.md)) adds "Your favorites are kept." to the confirmation.
 
 **Two dialogs when there are unsaved changes:** discard, then confirm. Rejected: one combined dialog, which merges two choices the use cases keep separate. Cancelling the confirmation does not bring discarded changes back.
 
@@ -446,7 +446,7 @@ sequenceDiagram
 | `USE-text-scaling` | widget | The dialogs do not overflow or cut off text at all four sizes, in both languages |
 | `USE-screen-reader` | widget | The reset control and dialog buttons are labelled |
 
-Favorites do not exist yet, so POST-3 has no test. The use case that adds them must keep it true.
+POST-3 is tested with `UC-DAT-save-favorite` ([dat.md](dat.md), Tests): a reset leaves the favorites unchanged. Favorites are in their own store, which reset never writes.
 
 ### Discrepancies
 

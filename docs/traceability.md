@@ -142,7 +142,7 @@ _Project Pulse's worked example was removed when this table was filled in.]_
 | `FR-PLAN-visitor-info` | 📐 Designed |  | `v1.0.0` | `design/tour.md` |  |  |
 | `UC-PREF-toggle-captions` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-PREF-retake-setup-survey` | ✅ Built | 🟡 Partial | `Spring` |  | `app/lib/preferences/screens/settings_screen.dart`, `setup_survey_screen.dart` | `app/test/preferences/retake_survey_test.dart` (main, 5b, 6a, *a by Back and Cancel, and neither closes the survey while Finish is saving). Built without a design; adds a confirmation before starting, which the use case does not have. `OI-49` still open |
-| `UC-DAT-save-favorite` | ❌ Not started |  | `Spring` |  |  |  |
+| `UC-DAT-save-favorite` | 📐 Designed |  | `Spring` | [design/dat.md](design/dat.md#uc-dat-save-favorite-saving-and-removing-a-favorite) |  |  |
 | `UC-DAT-view-favorites` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-similar-meteorites` | ❌ Not started |  | `Spring` |  |  |  |
 | `UC-DAT-view-3d-model` | ❌ Not started |  | `Spring` |  |  |  |
