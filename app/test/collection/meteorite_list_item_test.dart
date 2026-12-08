@@ -173,4 +173,49 @@ void main() {
       },
     );
   });
+
+  group('UC-DAT-view-favorites: a trailing control', () {
+    Future<void> pumpRow(WidgetTester tester, {Widget? trailing}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: MeteoriteListItem(meteorite: _noImages, trailing: trailing),
+            ),
+          ),
+        );
+
+    testWidgets('without one, the row keeps its chevron and one node', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpRow(tester);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.bySemanticsLabel('Abee'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('with one, it replaces the chevron and is its own control', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var tapped = false;
+      await pumpRow(
+        tester,
+        trailing: IconButton(
+          icon: const Icon(Icons.star, semanticLabel: 'Remove Abee'),
+          onPressed: () => tapped = true,
+        ),
+      );
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(find.bySemanticsLabel('Abee'), findsOneWidget);
+      expect(find.bySemanticsLabel('Remove Abee'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.star));
+      expect(tapped, isTrue);
+      // The control is not part of the row's node.
+      expect(tester.getSemantics(find.bySemanticsLabel('Abee')).label, 'Abee');
+      handle.dispose();
+    });
+  });
 }

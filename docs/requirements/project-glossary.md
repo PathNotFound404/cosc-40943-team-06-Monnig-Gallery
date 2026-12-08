@@ -53,6 +53,7 @@ _Rules:_
 | Date | Version | Description | Author |
 |---|---|---|---|
 | 10/10/21 | Alpha 1.0 | Initial Definition of Terms | Alex Matthews |
+| 12/7/26 | Alpha 1.1 | Add Favorite, from the `UC-DAT-view-favorites` design | Cody Pinkston |
 
 ---
 
@@ -111,6 +112,10 @@ The country the meteorite was found in
 ### Fall
 
 Whether or not a fall was observed
+
+### Favorite
+
+A meteorite record the visitor has saved on this device, by its Monnig #, to find again later (`UC-DAT-save-favorite`, `UC-DAT-view-favorites`). Favorites belong to the device, not to a person, and are never sent off it.
 
 ### Font
 

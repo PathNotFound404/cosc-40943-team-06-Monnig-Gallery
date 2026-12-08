@@ -4,10 +4,10 @@
 **Team:** Team 06
 **Area:** `DAT`
 
-> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `UC-DAT-view-on-display-items`, `UC-DAT-save-favorite`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-DATA-no-results`
-> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`, `PER-filter-response` (search, filter), `DI-no-personal-data` (search), `SCA-group-concurrency`, `AS-catalog-data-sufficient` (filter), `MNT-content-update` (filter, on display), `OI-44` (filter and on display, `onDisplay`), `BR-permanent-exhibit` (on display), `DI-preferences-on-device` (save favorite), `DI-no-personal-data` (save favorite), `OI-41` (save favorite), `OI-56` (save favorite, what one favorite is)
-> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database), [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite), [search](../requirements/use-cases.md#uc-dat-search-database-search-the-meteorite-database), [filter](../requirements/use-cases.md#uc-dat-filter-database-filter-the-meteorite-database) [on display](../requirements/use-cases.md#uc-dat-view-on-display-items-view-meteorites-on-display) and [save favorite](../requirements/use-cases.md#uc-dat-save-favorite-save-a-favorite-meteorite), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
-> **Designed against:** `b4d1488`; `UC-DAT-save-favorite` against `3efc10d`
+> **Realizes:** `UC-DAT-browse-database`, `UC-DAT-view-meteorite`, `UC-DAT-search-database`, `UC-DAT-filter-database`, `UC-DAT-view-on-display-items`, `UC-DAT-save-favorite`, `UC-DAT-view-favorites`, `FR-DATA-load-failure`, `FR-DATA-missing-field`, `FR-DATA-no-results`
+> **Depends on:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`, `FR-CONTENT-visitor-read-only`, `DI-catalog-source-of-truth`, `ROB-no-crash-on-bad-data`, `SCA-full-collection`, `PER-database-list`, `USE-screen-reader`, `USE-text-scaling`, `USE-accessibility-standard`, `PER-detail-load`, `ROB-offline` (Spring), `FR-LANG-content-fallback` (Proposed), `FR-LANG-interface-text`, `FR-TTS-stop-on-leave`, `KD-bundled-content`, `KD-firestore`, `KD-state-provider`, `PER-filter-response` (search, filter), `DI-no-personal-data` (search), `SCA-group-concurrency`, `AS-catalog-data-sufficient` (filter), `MNT-content-update` (filter, on display), `OI-44` (filter and on display, `onDisplay`), `BR-permanent-exhibit` (on display), `DI-preferences-on-device` (save favorite), `DI-no-personal-data` (save favorite), `OI-41` (save favorite, view favorites), `OI-56` (save favorite, what one favorite is), `OI-39` (view favorites), `ROB-offline` (view favorites 3a)
+> **See:** use cases [browse](../requirements/use-cases.md#uc-dat-browse-database-browse-the-meteorite-database), [view](../requirements/use-cases.md#uc-dat-view-meteorite-view-a-meteorite), [search](../requirements/use-cases.md#uc-dat-search-database-search-the-meteorite-database), [filter](../requirements/use-cases.md#uc-dat-filter-database-filter-the-meteorite-database) [on display](../requirements/use-cases.md#uc-dat-view-on-display-items-view-meteorites-on-display) [save favorite](../requirements/use-cases.md#uc-dat-save-favorite-save-a-favorite-meteorite) and [view favorites](../requirements/use-cases.md#uc-dat-view-favorites-view-favorite-meteorites), [specification](../requirements/software-requirements-specification.md) (§7.2 data dictionary), [business rules](../requirements/business-rules.md), [architecture-of-record](architectural-design.md)
+> **Designed against:** `b4d1488`; `UC-DAT-save-favorite` against `3efc10d`; `UC-DAT-view-favorites` against `ef73a3a` (`main` `9d9eba2` plus the Save favorite build, PR #88)
 
 ---
 
@@ -29,13 +29,15 @@ The **meteorite view** (`UC-DAT-view-meteorite`) shows one meteorite. It is open
 
 **On Display** (`UC-DAT-view-on-display-items`) is not a screen. It is a toggle tile in the Database screen's header that turns the applied filters' `onDisplayOnly` on or off and runs the query, exactly as Apply in the filter panel does. So the on-display list *is* the filtered list: the same count, badge, no-match message, Clear filters, search and place-keeping. The scaffold's `OnDisplayScreen` and the repository's `getOnDisplay()` are removed.
 
-**Save favorite** (`UC-DAT-save-favorite`) is the first data the visitor writes that is not a preference. A new `Favorites` `ChangeNotifier` (`KD-state-provider`), provided above the app like `Preferences`, holds the saved `monnigNumber`s in memory as a set. It saves the whole list through a `FavoritesStore` to the **Favorites Store**, a container of its own in the architecture-of-record (§5.1): one `shared_preferences` key, `favorites`, apart from the preferences record, so neither a confirmed Settings change nor a reset can touch it (`OI-41`). The meteorite view's star, `FavoriteStar`, watches `Favorites`. View favorites (`UC-DAT-view-favorites`) will read the same notifier. Nothing in it uses the network (\*b).
+**Save favorite** (`UC-DAT-save-favorite`) is the first data the visitor writes that is not a preference. A new `Favorites` `ChangeNotifier` (`KD-state-provider`), provided above the app like `Preferences`, holds the saved `monnigNumber`s in memory as a set. It saves the whole list through a `FavoritesStore` to the **Favorites Store**, a container of its own in the architecture-of-record (§5.1): one `shared_preferences` key, `favorites`, apart from the preferences record, so neither a confirmed Settings change nor a reset can touch it (`OI-41`). The meteorite view's star, `FavoriteStar`, watches `Favorites`. View favorites (`UC-DAT-view-favorites`) reads the same notifier. Nothing in it uses the network (\*b).
+
+**View favorites** (`UC-DAT-view-favorites`) is `FavoritesScreen`, pushed on the Database tab's navigator by the existing Favorites tile (Trigger, step 1). It keeps no list of its own. It watches `Favorites`, so step 2 is a check in memory, as Save favorite's step 2 is, and it narrows the cached `getAll()` list to the records whose `monnigNumber` is saved (step 3). The rows therefore come in the database list's order (`compareForList`), a saved number with no record drops out by itself (3b), and a change made anywhere, including the star in a meteorite view opened from this list, updates the list at once. Each row is a `MeteoriteListItem` with a filled star at its end, and selecting the star removes the favorite through `Favorites.toggle` and offers Undo (5a). Nothing is written to the catalog, and nothing uses the network.
 
 The bundled file is built before each release by an import tool (`app/tool/import_meteorites.dart`) from the team's copy of the old app's data in `docs/data` (§8.2.3, §8.2.5). The import never runs in the app.
 
 > **As built (`UC-DAT-browse-database`).** `import_meteorites.dart` was **not** built. After this design merged, `main` gained `app/tool/build_content.dart` (PR #64), and the committed `meteorites.json` was then replaced by hand with the online-catalog copy (`docs/data/meteoriteCatalogCombined.json`). That file keeps every column, stores `onDisplay` and `fall` as `"Yes"`/`"No"` text, and has 3,075 entries, one with no `monnigNumber` and no duplicates. Browse reads only `monnigNumber`, `meteoriteName` and `images`, which that file already holds correctly, so browse was built against it as it is. Which tool owns the file, and how `onDisplay`, `fall` and `description` reach the app as the view and on-display rows below require, is an open question (Open questions).
 
-Until `UC-DAT-save-favorite`, this design did not change the architecture-of-record. Save favorite adds the Favorites Store (Changes to the architecture-of-record).
+Until `UC-DAT-save-favorite`, this design did not change the architecture-of-record. Save favorite adds the Favorites Store (Changes to the architecture-of-record). View favorites changes nothing there.
 
 ## Components & classes
 
@@ -192,6 +194,18 @@ classDiagram
     Favorites --> FavoritesStore
     FavoritesStore <|.. SharedPreferencesFavoritesStore
     FavoritesStore <|.. InMemoryFavoritesStore
+    class FavoritesScreen {
+        <<changed, replaces placeholder>>
+        -remove(meteorite)
+        -undo(monnigNumber)
+    }
+    Favorites : +isEmpty bool
+    Favorites : +isUnreadable bool
+    DatabaseScreen --> FavoritesScreen : Favorites tile
+    FavoritesScreen --> Favorites
+    FavoritesScreen --> MeteoriteRepository
+    FavoritesScreen --> MeteoriteListItem : trailing star
+    FavoritesScreen --> ContentErrorView
 ```
 
 - [`app/lib/collection/bundled_meteorite_repository.dart`](../../app/lib/collection/bundled_meteorite_repository.dart) (new): the release 1.0 Content Repository for meteorites. It loads the asset through an injected `AssetBundle` (so tests can feed it bad files), parses it, leaves out unreadable entries (3c2), sorts it with `Meteorite.compareForList`, and keeps the result, as an unmodifiable list, for the rest of the launch (§8.2.8). It caches **only a successful load**. A call that arrives while a load is running gets that same load, so the file is never parsed twice at once, and a failed load is forgotten so that the next call reads again. Any load failure becomes a `ContentLoadException` (§8.2.1), and its cause is logged with `debugPrint` only (§8.2.7). These count as failures (3a): the asset is missing; it is not valid JSON, which is also what a truncated (partial) file is, because the array never closes; the top level is not an array; or the array has entries but none of them is readable. An empty array is 3b, not a failure. `getByMonnigNumber` works over the same cached list, and its own use case revises it. `getOnDisplay` is removed (on display, below). It has no `search` method (search, below).
@@ -327,6 +341,7 @@ classDiagram
   - It is an `IconButton` with `Icons.star` when `Favorites.contains` is true and `Icons.star_outline` when not. The two differ in shape, not only color (`USE-accessibility-standard`). Both use the app bar's own icon color from the theme (§8.2.4), with no color of their own: the shape carries the state, and the app bar's colors are already the theme's (`CO-monnig-branding`). It is the **last** of the app bar's actions.
   - It has **no tooltip**, because a tooltip shows text on a long press, and the use case shows no text. Its screen-reader label is the action, "Save favorite" or "Remove favorite", in the selected language (the use case's *Control* note).
   - On `added` or `removed` it sends one announcement, "Saved to favorites" or "Removed from favorites", with `SemanticsService.sendAnnouncement`, as `DatabaseScreen` does (step 4, 2a2).
+  - **The bulge (developer's request, after the design merged).** On `added` or `removed`, while the view is still open, the star grows to 1.3 times its size and settles back, in 300 ms (`ScaleTransition`). It plays only when the star changed, never on `failed` or `ignored` (\*a2), and not at all when the device asks for reduced motion (`MediaQuery.disableAnimationsOf`). It shows no text and does not change the star's tap target or semantics.
   - On `failed` it shows a `SnackBar` (\*a1): "The favorite could not be removed." if the star was filled, and otherwise "The favorite could not be saved." (that includes a failed re-read, when the true state is unknown). It shows no exception text (§8.2.1).
   - **Where the snack bar appears.** `ScaffoldMessenger.of(context)` shows it in the **outermost** `Scaffold`, which is `HomeShell`'s, above the bottom tab bar, as Settings' messages already are. The view's `AppBar` is a plain, pinned `AppBar` in the view's own `Scaffold`, never a collapsing sliver, so the star stays at the top and the snack bar at the bottom never covers it. It uses the default duration with no action. Whether a timed message meets the gallery's standard waits on `OI-3` (Open questions).
   - **The view closes during a save.** The star takes the `ScaffoldMessenger` before awaiting `toggle`, as Settings does. If the view has closed by the time the result arrives, a `failed` result still shows its snack bar, so a failure is never silent, but no announcement is sent for `added` or `removed`, because the visitor has left the meteorite it is about.
@@ -334,8 +349,41 @@ classDiagram
 - [`app/lib/collection/screens/meteorite_detail_screen.dart`](../../app/lib/collection/screens/meteorite_detail_screen.dart) (changed, for save favorite): the disabled `IconButton` with the `favoritesTitle` tooltip is replaced by `FavoriteStar(monnigNumber)`. The star is in the app bar's actions **only in the loaded state** (PRE-1). It is absent while loading, after a load failure (view 3a) and when the meteorite is no longer available (view 3b). Selecting it changes nothing else on the screen, so the view stays at the same place (step 5).
 - [`app/lib/app/app.dart`](../../app/lib/app/app.dart) (changed): `MonnigApp` takes a required `favorites` and provides it with `ChangeNotifierProvider.value`, beside `Preferences`.
 - [`app/lib/main.dart`](../../app/lib/main.dart) (changed, for save favorite): builds `Favorites(SharedPreferencesFavoritesStore())`, awaits its `load()`, and passes it to `MonnigApp`. This is the only place the real store is wired.
-- Test support (changed): every test that builds `MonnigApp` passes `Favorites(InMemoryFavoritesStore())`: [`collection_harness.dart`](../../app/test/support/collection_harness.dart), [`settings_harness.dart`](../../app/test/preferences/settings_harness.dart), [`app_test.dart`](../../app/test/app_test.dart) and [`listen_button_test.dart`](../../app/test/speech/listen_button_test.dart). The harnesses accept a store, so a test can start with saved favorites or a failing store.
+- Test support (changed): every test that builds `MonnigApp` passes `Favorites(InMemoryFavoritesStore())`: [`collection_harness.dart`](../../app/test/support/collection_harness.dart), [`settings_harness.dart`](../../app/test/preferences/settings_harness.dart), [`app_test.dart`](../../app/test/app_test.dart) and [`listen_button_test.dart`](../../app/test/speech/listen_button_test.dart). The harnesses accept a store, so a test can start with saved favorites or a failing store. **As built:** [`tour_harness.dart`](../../app/test/tour/tour_harness.dart)'s `tourApp` also provides a `Favorites` (optionally passed in), because the meteorite view tests build the view through it, without `MonnigApp`. `InMemoryFavoritesStore`'s `failReads` and `failSaves` keep failing until they are turned off, rather than failing only the next call, so a test can fail the launch read and the re-read alike.
 - l10n, `app_en.arb` and `app_es.arb` (changed, for save favorite): "Save favorite", "Remove favorite", "Saved to favorites", "Removed from favorites", "The favorite could not be saved.", "The favorite could not be removed." `favoritesTitle` stays, for the Favorites tile. **`resetConfirmMessage` (PREF) changes**: "Your favorites are kept." is added as its own last sentence (`UC-PREF-reset-preferences` step 2; [pref.md](pref.md) deferred it until favorites existed). The Spanish is drafted for the `OI-9` reviewer.
+
+**View favorites** (`UC-DAT-view-favorites`):
+
+- [`app/lib/collection/screens/favorites_screen.dart`](../../app/lib/collection/screens/favorites_screen.dart) (changed): stops using `PlaceholderPage`. It becomes a `StatefulWidget` with a plain `AppBar` titled `favoritesTitle`. Below it is **exactly one of five states**, decided in this order:
+  1. **unreadable** (2b): `Favorites.isUnreadable`. `ContentErrorView` (reused unchanged; it already takes a message) with "Your favorites could not be read." Try again calls `Favorites.load()` (2b2). The screen never shows 2a while the list is unreadable.
+  2. **no favorites** (2a): `Favorites.isEmpty`. The message "You have no favorites yet." and, below it, the how-to line "Open a meteorite and select the star to save it.": two centered `Text`s, padded like the Database screen's no-meteorites message, with no icon. Both wrap at every size.
+  3. **loading**: the content has not arrived yet. `ContentLoadingView` (reused, labeled "Loading"), as the meteorite view shows.
+  4. **load failed** (3a): `ContentErrorView` with "Your favorites could not be loaded." Try again calls `getAll()` again (3a2).
+
+  **Try again, in 2b and 3a.** While a retry is running, another Try again does nothing, so a double tap starts one read. If the retry fails again, the screen sends its message again with `SemanticsService.sendAnnouncement`, so a screen reader user hears that it failed. Otherwise nothing on screen would change.
+  5. **the list** (step 4): the loaded records whose `monnigNumber` `Favorites.contains`, in the order `getAll()` returns them. If that leaves nothing (every saved number left out, 3b), the screen shows state 2's message.
+
+  States 1 and 2 come from `Favorites` alone, so they never wait on content.
+  - **Loading content.** `initState` calls `getAll()` once, whatever the favorites, so the content is ready if a favorite is saved elsewhere while the screen is open. Try again calls it again. The repository caches the list (§8.2.8), so in practice it arrives at once. The loaded list and its load state live in the screen's `State` (`KD-state-provider`). The narrowed list is computed in `build` from `context.watch<Favorites>()` and is never stored, so it can never disagree with the star in a meteorite view.
+  - **3a in release 1.0.** The repository keeps only a whole successful load, so the details are either all in memory or none are. "Show those the app already has" is the full list or the error view (Key decisions).
+  - **3b.** A saved number with no record is left out with no placeholder and **stays stored**, so it shows again if the record returns. In 1.0 no record is hidden, so this happens only after a release's content drops a record.
+  - **Rows.** `MeteoriteListItem(meteorite, trailing: the remove star)`. Selecting the row opens the meteorite view, unchanged (step 5). Back returns to the list at the same place (the route stays), without the meteorite if the visitor un-starred it there.
+  - **The remove star (5a).** A standard `IconButton` (48 dp tap target) with `Icons.star`, filled because every row is a favorite. It sets no color of its own and takes the theme's default icon color in a list row, as the row's chevron does today, so every visual preference applies to it (§8.2.4, `FR-PREF-apply-everywhere`). It has **no tooltip**, as in the view. Its semantics label is "Remove ⟨name⟩ from favorites", a new l10n string with a placeholder, because a list of stars labeled only "Remove favorite" would not say which one; the name goes through `NotIndicated`. Two saved specimens with one name (`OI-56`) read alike, as their rows already do. It has no bulge, because the row leaves.
+  - **Removing (5a1, 5a2, 5a4).** Before awaiting, the screen takes the `ScaffoldMessenger`, `View`, `Directionality`, l10n and `Favorites` (`context.read`), as `FavoriteStar` does. It then calls `Favorites.toggle(monnigNumber)`. Every visible row is in the set, because the list is built from it, so the toggle removes.
+    - `removed`: `notifyListeners` has already taken the row away (5a1). Screen-reader focus is left to Flutter, which moves it off the removed row; the snack bar is what is spoken. The screen calls `hideCurrentSnackBar()` (so an older message, including another removal's Undo, gives way) and shows "Removed from favorites" (`favoriteRemoved`, reused) with an **Undo** action (5a2). The snack bar is read as a live region and **is** the spoken message: there is no separate `sendAnnouncement`, which a screen reader would speak twice. Removing the last favorite shows state 2.
+    - `failed`: the snack bar "The favorite could not be removed." (`favoriteRemoveFailed`, reused) with no action, and the row stays with its filled star (5a4). No exception text is shown (§8.2.1).
+    - `ignored`: nothing.
+  - **Undo (5a3).** The action's closure holds the `monnigNumber`, the `Favorites`, the messenger, the `View`, the `Directionality` and l10n taken above, so it works, and speaks, even if the visitor has left the screen: the visitor asked for it. If the number is already saved again (from a view), it does nothing, so Undo can never *remove* a favorite. Otherwise it calls `toggle`. On `added`, the row returns in its place in the order, and the app announces "Saved to favorites" (`favoriteSaved`, reused) with `SemanticsService.sendAnnouncement`, because the snack bar has closed. On `failed`, it shows "The favorite could not be saved." (`favoriteSaveFailed`, reused). On `ignored` (another save was running), nothing happens. Only the latest removal can be undone, because each removal replaces the snack bar.
+  - **Where the snack bar shows, and for how long.** `HomeShell`'s outer scaffold, above the tab bar, as for the star (\*a there). In the Flutter in use (3.47), a snack bar with an action stays open by default (`persist`), whether or not a screen reader is on. So the Undo snack bar sets `persist` and `showCloseIcon` to `MediaQuery.accessibleNavigationOf(context)`. With a screen reader on, it stays until Undo, its close control or the next message, so Undo can always be reached. Otherwise it closes itself after the default duration (4 s), like the star's messages, and never sits over the tab bar indefinitely. The failure snack bars have no action and close themselves.
+- [`app/lib/collection/screens/meteorite_list_item.dart`](../../app/lib/collection/screens/meteorite_list_item.dart) (changed): an optional `trailing` widget. When it is given, it replaces the chevron and sits **outside** the row's merged semantics node, so the row is still one node labeled with the name (opening the meteorite), and the trailing control is a separate node with its own label. Without `trailing`, the row is exactly as today, so browse, search and filter do not change.
+- [`app/lib/collection/favorites.dart`](../../app/lib/collection/favorites.dart) (changed):
+  - `bool get isEmpty`: whether the in-memory set is empty.
+  - `bool get isUnreadable`: whether the last read failed. Both are read in `build` under `watch`.
+  - **One busy flag for `load()` and `toggle`.** A `load()` while a toggle is saving returns at once and reads nothing, because that toggle reads and writes the list itself. A `toggle` while a `load()` is reading returns `ignored`, like a second tap. So Try again (2b2) and a star on another tab can never overwrite each other's list. The launch `load()` in `main.dart` runs before any star exists, so it is never refused.
+  - `toggle` is reused unchanged: its API contract row already allowed View favorites to call it.
+- [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart): **unchanged**. Its Favorites `NavTile` already pushes `FavoritesScreen` (Trigger).
+- l10n, `app_en.arb` and `app_es.arb` (changed, for view favorites): "You have no favorites yet.", "Open a meteorite and select the star to save it.", "Your favorites could not be read.", "Your favorites could not be loaded.", "Remove {name} from favorites", and "Undo". It reuses `favoritesTitle`, `favoriteRemoved`, `favoriteSaved`, `favoriteRemoveFailed` and `favoriteSaveFailed`. The Spanish is drafted for the `OI-9` reviewer.
+- Test support: unchanged. The harnesses already accept a `FavoritesStore`, and `InMemoryFavoritesStore` can fail reads and saves. **As built:** the "kept current" test saves a favorite through `Favorites` itself while the screen is open, which is what a star on the Map tab does, rather than driving a view on the Map tab.
 
 ## Sequence
 
@@ -605,6 +653,63 @@ Not drawn:
 - **\*a, the list cannot be read.** If `load()` failed at launch, `toggle` first reads again. If that read fails too, it returns `failed` before any save, and the screen does as in the `failed` branch above. If it succeeds, the read list replaces the set, and the tap is a save: a number already in the list stays and returns `added` with no write.
 - **\*b** has no interaction: nothing above uses the network.
 
+### UC-DAT-view-favorites: viewing and removing favorites
+
+All participants are inside the Visitor App. `Store` is the Favorites Store (architecture §5.1). `getAll()` starts when the screen opens, but states 2b and 2a never wait for it.
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant DS as DatabaseScreen
+    participant FS as FavoritesScreen
+    participant F as Favorites
+    participant CR as BundledMeteoriteRepository
+    participant P as SharedPreferencesFavoritesStore
+    V->>DS: Select the Favorites tile (step 1)
+    DS->>FS: Push on the Database tab's navigator (step 1)
+    FS->>CR: getAll() (step 3)
+    FS->>F: isUnreadable, isEmpty (step 2, in memory)
+    alt unreadable (2b)
+        FS-->>V: "Your favorites could not be read." with Try again (2b1)
+        V->>FS: Try again (2b2)
+        FS->>F: load(), then step 2 again
+    else no favorites (2a)
+        FS-->>V: "You have no favorites yet." and how to save one (2a1)
+    else has favorites
+        alt getAll() fails (3a)
+            CR-->>FS: ContentLoadException
+            FS-->>V: "Your favorites could not be loaded." with Try again (3a1), back to step 3 (3a2)
+        else
+            CR-->>FS: cached sorted list (step 3)
+            FS->>F: contains(monnigNumber) for each record; the rest are left out (3b)
+            FS-->>V: Rows: name or [NOT INDICATED], first photo or placeholder, filled star (step 4)
+            V->>FS: Select a row (step 5)
+            FS->>V: Push MeteoriteDetailScreen (UC-DAT-view-meteorite)
+            V->>FS: Select a row's star (5a)
+            FS->>F: toggle(monnigNumber) (5a1)
+            F->>P: save(list without it) (5a1)
+            alt the save succeeds
+                F-->>FS: removed, after notifyListeners took the row away (5a1)
+                FS-->>V: Snack bar "Removed from favorites" with Undo (5a2)
+                opt Undo (5a3)
+                    FS->>F: toggle(monnigNumber), only if not saved again meanwhile
+                    F->>P: save(list with it)
+                    F-->>FS: added; the row returns in its place
+                    FS-->>V: Announce "Saved to favorites"
+                end
+            else the save throws (5a4)
+                F-->>FS: failed
+                FS-->>V: Snack bar "The favorite could not be removed."; the row stays
+            end
+        end
+    end
+```
+
+Not drawn:
+- **Every saved number left out (3b)** shows 2a's message.
+- **A favorite saved or removed elsewhere** while the screen is open, for example in a view on the Map tab, changes the list at once, because the screen watches `Favorites`.
+- **Undo failing** shows "The favorite could not be saved."
+
 ## API contract
 
 Release 1.0 calls no API (§8.2.3). This area's contracts are the repository method the screens call, the content file the repository reads, and the pre-release import job that writes that file. The error shape is §8.2.1's: one typed `ContentLoadException`, shown through `ContentErrorView`.
@@ -632,6 +737,10 @@ Release 1.0 calls no API (§8.2.3). This area's contracts are the repository met
 | `Favorites.toggle(monnigNumber)` (save favorite) | `FavoriteStar` only, in this use case. The meteorite view is the only place a favorite is saved (the use case's *Description*). Later, `UC-DAT-view-favorites` 5a may call it to remove; its own design decides | A `monnigNumber` exactly as the repository returned it: the specimen number such as `M398.1` (`OI-56`), as `getByMonnigNumber` requires | `added` (step 3) or `removed` (2a1), after the whole list is saved; listeners are then notified (POST-1, POST-2) | \*a: `failed` when the save throws, or when the list is unreadable and a second read throws too. The set, the device list and the star are unchanged (\*a2), except that a successful re-read replaces the set with the true list. `ignored`: another toggle is saving. After an unreadable launch, a toggle whose re-read finds the number already saved returns `added` with no save |
 | `FavoritesStore.save(monnigNumbers)` (save favorite) | `Favorites` only | The whole list, in the order saved, each number once. No limit on its length (the use case's *Associated Information*) | Stored, replacing the previous list | Throws on a failed write (\*a). Its exception text never reaches the screen (§8.2.1) |
 | `shared_preferences` key `favorites` (save favorite) | `SharedPreferencesFavoritesStore` only. Never `SharedPreferencesStore`, so no preferences save or reset writes it | n/a | One string, a JSON array of `monnigNumber` strings. Nothing else is stored: no name, no time, nothing about the visitor (`DI-no-personal-data`) | n/a |
+| `Favorites.isEmpty`, `Favorites.isUnreadable` (view favorites) | `FavoritesScreen` | None | Whether the in-memory set is empty, and whether the last read failed (step 2, in memory) | 2b: `isUnreadable` is true; the set is then empty too, and the screen must not show 2a |
+| `Favorites.load()` (view favorites reuses it) | `main.dart` once at launch; `FavoritesScreen`'s Try again (2b2) | None | The set replaced by the stored list, `isUnreadable` false, listeners notified | Never throws. A failed read leaves `isUnreadable` true and the set empty (2b again). While a toggle is saving, it returns at once and reads nothing; while it reads, a `toggle` returns `ignored` |
+| `Favorites.toggle(monnigNumber)` (view favorites 5a) | `FavoriteStar`; `FavoritesScreen`'s row star (remove) and Undo (re-add, only when `contains` is false) | A `monnigNumber` from a listed record, as the repository returned it (`OI-56`) | `removed` (5a1) for the row star, `added` (5a3) for Undo, after the whole list is saved | `failed`: nothing changes, and a snack bar with no exception text (5a4, or a failed Undo). `ignored`: nothing |
+| `MeteoriteRepository.getAll()` (view favorites reuses it) | `FavoritesScreen`, once when it opens and on Try again | None | The cached sorted list (§8.2.8). The screen keeps the records whose `monnigNumber` is saved (step 3), in this order (step 4) | 3a: throws `ContentLoadException`, shown with `ContentErrorView`, and Try again calls it again. A saved number with no record is left out, never an error (3b) |
 
 **What the import leaves out, and why the list still meets `SCA-full-collection`.** The import follows §8.2.5: a record with no number, no name, or a duplicated number is not bundled. These are data errors to fix at the source, not specimens the app may hide by choice. Today they are five records (`OI-56`): both copies of `M453.1` and of `M976.1`, and the Canyon Diablo record with no number. No record in the old data lacks a name, so the import's name rule rejects nothing today, while the app still shows a nameless record as missing (3c1) for later sources such as Firestore. The use case's *Scale* note now says that rejected records are left out until they are corrected (use cases v2.7). The import prints every rejected record so the maintainer can correct it.
 
@@ -732,7 +841,27 @@ The browse rows map only the fields browse and the on-display flag need. `UC-DAT
 
 **The star exists only while the details are showing (save favorite, PRE-1).** Rejected: the disabled star the view had until now, which was a control that does nothing. While loading, after view 3a and in view 3b, there is no star. A favorite whose meteorite is no longer available is removed from View favorites (its 5a), not from this view.
 
+**A short bulge confirms a change (save favorite, developer's request).** The shape change alone was easy to miss, so a 300 ms bulge on the star confirms the tap without any text (the use case's *Control* note). It is skipped under reduced motion, because a motion that only decorates must not be forced on a visitor who turned animations off (`USE-accessibility-standard`, `OI-3`). Rejected: a bulge on every tap, which would show a failed save as if it had worked (\*a2).
+
 **The \*a message is a snack bar (save favorite).** It appears at the bottom and is read by screen readers as a live region. The star is in the app bar, so the message never covers it (\*a1). Rejected: a dialog, which covers the screen and needs dismissing for a rare failure.
+
+**Narrow `getAll()` by the favorites, rather than call `getByMonnigNumber` once per favorite (view favorites).** One cached read gives the rows in the database list's order with no sort of its own, and 3b falls out because a number with no record matches nothing. With `KD-firestore` it is still one read per launch. Rejected: one lookup per favorite, which needs its own ordering and a state for "some lookups failed".
+
+**The database list's order, not the order saved (view favorites, developer's decision).** It matches every other list in the app (`compareForList`). Rejected: most recently saved first. Step 4 was edited to say so (use cases v2.20).
+
+**Step 2 reads memory, not the device (view favorites).** The same rule as Save favorite's step 2: the set is loaded once per launch and kept current by every toggle. Rejected: reading the store each time the screen opens.
+
+**A failed read is an error with Try again, never "no favorites" (view favorites 2b, developer's decision).** After a failed read at launch the set is empty, and showing 2a would tell a visitor who has favorites that they have none. Rejected: showing 2a. The use case gained 2b (use cases v2.20).
+
+**3a is all or nothing in release 1.0 (view favorites).** Bundled content either loaded this launch or did not, so the favorites whose details "the app already has" are all of them or none. Rejected: a per-favorite cache of names and pictures, which nothing in 1.0 could fill and which the use case's *Associated Information* rules out (nothing but the `monnigNumber` is stored).
+
+**Remove with a filled star and offer Undo (view favorites 5a, developer's decision).** The star keeps the view's meaning (filled is saved, selecting it removes), and §8.2.8's "written each time the visitor selects the star" stays true. Undo guards against a slip, because the row leaves the list at once and the meteorite may be hard to find again among 3,000. Rejected: no Undo, for that reason; swipe to remove, which competes with scrolling and still needs a non-gesture control; and a confirmation dialog, which costs a step every time. 5a was edited to add Undo and a failed save (use cases v2.20).
+
+**The snack bar is the only spoken message on removal (view favorites).** It is a live region, so a screen reader reads it. Rejected: also calling `sendAnnouncement`, which would be spoken twice. Undo's result is announced, because by then the snack bar has closed.
+
+**The screen handles removal, not `FavoriteStar` (view favorites).** `FavoriteStar` says nothing when its widget is gone by the time `toggle` returns, which is right in a closed view. In this list a successful removal takes the row, and the star with it, away before `toggle` returns, so the visitor would hear nothing. The screen stays mounted. Rejected: changing `FavoriteStar`'s rule, which would make a closed view speak.
+
+**The row star names the meteorite (view favorites).** "Remove ⟨name⟩ from favorites", where the view's star says "Remove favorite" (the save use case's *Control* note), because in a list the label must say which row. Rejected: the bare label, which reads the same on every row.
 
 ## Data model
 
@@ -748,6 +877,8 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 
 `UC-DAT-save-favorite` changes nothing in the catalog, the content file or the import (POST-4, `FR-CONTENT-visitor-read-only`). It adds one device-only record in the new Favorites Store: `favorites`, a list of `monnigNumber`s, each once, with no limit, as the use case's *Associated Information* defines. It is never sent off the device (`DI-no-personal-data`). It is kept across launches (POST-3), and it is cleared only by uninstalling the app or a "new visitor" reset (`DI-preferences-on-device`, `FR-PREF-reset-for-new-visitor`). That reset is not built (`OI-7`), so `FavoritesStore` has no `clear()` yet. The ordinary reset never touches it (`OI-41`). A favorite names one record, a specimen such as `M398.1` (`OI-56`).
 
+`UC-DAT-view-favorites` changes nothing in the catalog, the content file, the import or the Favorites Store. It reads `favorites` (above) and each record's `meteoriteName` and `images` from the cached list, as the use case's *Associated Information* says. Undo holds the removed `monnigNumber` in memory only, until the snack bar's closure is dropped.
+
 ## Reuse & cross-cutting
 
 - **Error handling (§8.2.1):** `ContentLoadException` and `ContentErrorView` are its first instance, and `NotIndicated` its missing-field formatter.
@@ -757,6 +888,7 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 - **Persistence (§8.2.8):** load once per launch, held in memory.
 - **Testing (§8.2.10):** widget tests pass fakes to `MonnigApp`, as [`app/test/app_test.dart`](../../app/test/app_test.dart) already does.
 - **Save favorite:** reuses `shared_preferences` (no new dependency), `KD-state-provider`'s `ChangeNotifier` pattern from `Preferences`, `SemanticsService.sendAnnouncement` as `DatabaseScreen` uses it, and the snack bar that Settings uses for its failures. Error handling (§8.2.1): `toggle` returns a typed result, and no exception text is shown. Validation (§8.2.5): bad stored content never throws. Logging (§8.2.7): `debugPrint` only. Persistence (§8.2.8): the favorites list is written on each toggle, whole, to its own key (architecture §8.2.8, as changed). Testing (§8.2.10): `InMemoryFavoritesStore` is passed to `MonnigApp`.
+- **View favorites:** reuses `Favorites` and `toggle`, `getAll()`, `MeteoriteListItem` (with a new `trailing`), `ContentErrorView` (2b and 3a, §8.2.1), `NotIndicated` (names), the snack bar pattern and l10n strings from Save favorite, and `SemanticsService.sendAnnouncement` (Undo). Error handling (§8.2.1): `toggle`'s typed result, with no exception text shown. Persistence (§8.2.8): unchanged; each star tap and Undo writes the whole list. Testing (§8.2.10): `MonnigApp` with `FakeMeteoriteRepository` and `InMemoryFavoritesStore`.
 - **Time (§8.2.2):** `FoundDate` formats a stored date to the precision held, for the selected language. It never reads the clock.
 - **Reused:** `HomeShell` (tab navigation and keeping each tab's place), `MeteoriteDetailScreen`, `Meteorite.fromJson` and `descriptionFor`, the `MeteoriteRepository` interface, and from Speech, `ListenButton` and `SpeechService`. Filter reuses `getAll()`, `MeteoriteSearch.fold` (to narrow the choice lists), `CatalogTerms` (class and group labels), `ContentErrorView` (6a) and `compareForList` (step 7).
 - **Validation, visitor input (§8.2.5):** the filter panel takes no typed values except the narrowing text, which only narrows a list. Every choice comes from a list of valid values, so there is nothing to reject.
@@ -770,6 +902,8 @@ No change to the domain model ([SRS §7.2](../requirements/software-requirements
 **Accessibility in filter (filter).** Every filter control has a screen-reader label made of the filter's name and its current value, for example "Country found, Mexico, Chile" or "Class, All" (the use case's *Accessibility* note; the requirement sets no wording). The Filter button's label carries the active count. The year range is chosen from two lists, so it never needs a drag. The no-matches message is words, announced like search's messages, and a new result set announces its count as search does. The sections between the pinned bars scroll, and every label and value wraps at every text size. The panel meets `USE-screen-reader` and `USE-text-scaling`, and claims no standard until one is named (`BR-accessibility-standard`, `OI-3`).
 
 **Accessibility in save favorite (save favorite).** The star shows its state by shape, filled or outlined, never by color alone (`USE-accessibility-standard`). Its label, "Save favorite" or "Remove favorite", is in semantics only and never shown (`USE-screen-reader`). Each change sends one announcement in the selected language (step 4, 2a2), and a failure's snack bar is read as a live region. The tap target is the `IconButton`'s 48 dp. The star is an icon, so the text size does not change it, and the snack bar's text wraps at every text size.
+
+**Accessibility in view favorites (view favorites).** Each row is one semantics node labeled with the meteorite's name (or the missing-field text), as on every list, and its star is a separate node labeled "Remove ⟨name⟩ from favorites" in the selected language, with no tooltip. A removal is spoken once, by the snack bar, and Undo's result is announced. With a screen reader on, the Undo snack bar stays until dismissed, so Undo can be reached. A failed Try again is announced. The empty and error messages are text that wraps at every size, and rows grow with the text size as on the Database screen.
 
 **Accessibility on display (on display).** The On Display tile is a switch with toggled semantics, so the screen reader says "On Display" and on or off when it is focused. A change made with the tile is announced once, state and result together, in the selected language (on display, Components). The switch itself shows the state, never color alone. The tile's label wraps at every text size, in the existing header layout.
 
@@ -886,7 +1020,29 @@ Flows of `UC-DAT-save-favorite`. *Widget* tests run `MonnigApp` with the fake re
 | UC-DAT-save-favorite, one state | widget | With the same meteorite's view open on the Database tab and on the Map tab (from an exhibit), favoriting it on one tab shows a filled star on the other |
 | `UC-PREF-reset-preferences` POST-3 (`OI-41`) | widget | With favorites saved, resetting preferences leaves the favorites store unchanged and the star still filled. The reset confirmation says the favorites are kept, in English and in Spanish |
 | Accessibility (save favorite) | widget | The star's semantics label is "Save favorite" when outlined and "Remove favorite" when filled, in English and in Spanish. It has no tooltip, and no text appears on screen when it is selected or long-pressed. The two states use different icons (`Icons.star_outline`, `Icons.star`) |
+| UC-DAT-save-favorite, the bulge | widget | Saving and removing each make the star grow above 1.2 times its size and return to 1.0. A failed save, and any tap while the device asks for reduced motion, leave it at 1.0 |
 | UC-DAT-save-favorite POST-4 | none | Nothing in the flow calls the repository except the view's own load, and the repository has no write method (`FR-CONTENT-visitor-read-only`) |
+
+Flows of `UC-DAT-view-favorites`. *Widget* tests run `MonnigApp` with `FakeMeteoriteRepository` and an `InMemoryFavoritesStore` holding the saved numbers, and open the screen from the Database tab's Favorites tile. *Unit* tests run `Favorites` against `InMemoryFavoritesStore`.
+
+| Use case, flow | Level | Asserts |
+|---|---|---|
+| UC-DAT-view-favorites main (steps 1–5), POST-1 | widget | The Favorites tile opens the screen. With three saved numbers, it shows exactly those three records, in `compareForList` order, each by name with its photo or the placeholder and a filled star, and no Monnig #. Selecting a row opens View meteorite for its `monnigNumber`. Back returns to the list at the same offset, with no further `getAll()` call |
+| UC-DAT-view-favorites 2a | widget | An empty store shows "You have no favorites yet." and the how-to line, in English and Spanish. They show while a `getAll()` held open by the test has not completed |
+| UC-DAT-view-favorites 2b | widget | With a store whose read fails at launch, the screen shows "Your favorites could not be read." with Try again and no exception text, never the 2a message. Try again while the store still fails keeps the error and announces the message again. Try again after the store recovers shows the list |
+| UC-DAT-view-favorites 3a | widget | With saved favorites and a `getAll()` that fails, the screen shows "Your favorites could not be loaded." with Try again and no exception text. A second Try again while the test holds the first open makes one `getAll()` call. Try again that fails again announces the message again. Try again after the fake recovers shows the list |
+| UC-DAT-view-favorites 3b | widget | A saved number with no record is not listed and has no placeholder row, and the store still holds it. If no saved number has a record, the 2a message shows |
+| UC-DAT-view-favorites 5a (5a1, 5a2) | widget | Selecting a row's star removes the row, and the store no longer holds that number while keeping the others. A snack bar "Removed from favorites" with Undo appears above the tab bar, and no separate announcement is sent. Removing a second favorite replaces the first snack bar. Removing the last favorite shows the 2a message |
+| UC-DAT-view-favorites 5a2, how long Undo stays | widget | Without accessible navigation, the Undo snack bar is gone after its 4 s duration. With `MediaQuery.accessibleNavigation` true, it is still showing after 10 s, with a close control, and closing it keeps the favorite removed |
+| UC-DAT-view-favorites 5a3 Undo | widget | Undo puts the number back in the store and the row back in its place in the order, and announces "Saved to favorites". Undo after the same meteorite was saved again in a view leaves it saved and calls no save. Undo whose save fails shows "The favorite could not be saved." and no row returns. Undo after going Back from the screen still restores the number in the store |
+| UC-DAT-view-favorites 5a4 | widget | With a store whose save throws, selecting a row's star leaves the row with its filled star and the store unchanged, and shows "The favorite could not be removed." with no Undo and no exception text, in English and Spanish |
+| UC-DAT-view-favorites 5a, two quick taps | widget | A second star tap, on any row, during a held save makes no second save and shows no second snack bar |
+| UC-DAT-view-favorites, kept current | widget | Opening a favorite, removing it with the view's star and going Back shows the list without it. With the screen open on the Database tab, saving a meteorite in a view on the Map tab adds its row |
+| UC-DAT-view-favorites, load and toggle together | unit | `isEmpty` and `isUnreadable` are right after a good load, an empty load, a failed load, and a later successful `load()`. A `load()` called while a toggle is saving reads nothing and leaves the toggle's result in place. A `toggle` called while a held `load()` is reading returns `ignored` and saves nothing |
+| UC-DAT-view-favorites, `MeteoriteListItem` unchanged without `trailing` | widget | Without `trailing`, a row still has its chevron and one semantics node, so the browse rows' tests pass unchanged |
+| Accessibility (view favorites) | widget | Each row is one node labeled with the name, and its star is a separate node labeled "Remove ⟨name⟩ from favorites" (and its Spanish), with no tooltip. A row with no name uses the missing-field text in both labels. At the largest preference size with a device scale of 2.0, the rows, the messages and the snack bar do not overflow |
+| UC-DAT-view-favorites offline (`ROB-offline`) | manual | Viewing, removing and undoing work in airplane mode on a device |
+| `OI-41` | none | Already covered by the `UC-PREF-reset-preferences` POST-3 row under Save favorite |
 
 ## Changes to the architecture-of-record
 
@@ -895,6 +1051,8 @@ None for browse, view, search, filter or on display. `UC-DAT-save-favorite` chan
 - **§5.2:** Collection's *Depends on* gains the Favorites Store.
 - **§8.1 Sensitive data:** favorites, `monnigNumber`s only, are stored on the device beside preferences.
 - **§8.2.8:** favorites are written on each toggle, the whole list each time, and never by a preferences save or reset.
+
+`UC-DAT-view-favorites` changes nothing: it reads the Favorites Store through `Favorites` and writes it only through the star and its Undo, which §8.2.8 already covers.
 
 ## Open questions & risks
 
@@ -910,7 +1068,7 @@ None for browse, view, search, filter or on display. `UC-DAT-save-favorite` chan
   Some names are garbled by an encoding problem ("Vouill�", "Urua�u", "Villalbeto de la Pe�a"), and the import does not repair them. Whether `monnigNumber` is the specimen number (`M398.1`) or the meteorite's catalog number (`M398`) is also open. The import uses the specimen number because it is the only per-record identifier the data has.
 - **The 3D model tile opens a separate screen (view 5c).** The use case's *Hero* note and the team decision of 2026-11-20 say there is no separate 3D screen. The tile is kept as it is, by the developer's decision for v0.2.0. `UC-DAT-view-3d-model` (Spring) must replace it with the model as the hero, and add a `model3D` field once its format is known (`OI-27`).
 - **The Similar tile** stays until `UC-DAT-view-similar-meteorites`. (The disabled Favorites star that was kept with it is replaced by `UC-DAT-save-favorite`.)
-- **Saved, but not yet seen (save favorite).** Until `UC-DAT-view-favorites` is built, a visitor can save favorites, but the Favorites tile still opens a placeholder. The two should ship in the same release.
+- **Saved, but not yet seen (save favorite).** Until `UC-DAT-view-favorites` is built, a visitor can save favorites, but the Favorites tile still opens a placeholder. The two should ship in the same release. View favorites is designed below.
 - **What one favorite refers to (save favorite, `OI-56`).** A favorite is one specimen (`M398.1`). If the Monnig # becomes the meteorite's number (`M398`), saved favorites need a one-time migration in `SharedPreferencesFavoritesStore`.
 - **The "new visitor" reset clears favorites (save favorite, developer's decision).** It is written into `DI-preferences-on-device`, `FR-PREF-reset-for-new-visitor` and the use case's POST-3, but nothing is built, because that reset waits on `OI-7`. Whoever designs it adds `FavoritesStore.clear()`.
 - **Hidden meteorites (save favorite).** None in release 1.0. A favorite of a hidden meteorite stays stored, and View favorites leaves it out (its 3b).
@@ -918,6 +1076,14 @@ None for browse, view, search, filter or on display. `UC-DAT-save-favorite` chan
 - **A message that closes itself (save favorite, `OI-3`).** The \*a snack bar uses Flutter's default duration and has no action. If the gallery picks a standard such as WCAG 2.2, its Timing Adjustable rule may need the message to stay until it is dismissed. That is a change inside `FavoriteStar`.
 - **Documents already changed (save favorite).** The architecture, SRS, use case and `pref.md` edits listed in this design are made in its own pull request. `/implement` changes only code, tests, l10n and the traceability row.
 - **Shipping order (save favorite).** The star is built now. Whether it is released before `UC-DAT-view-favorites` is a team decision.
+- **Stacked on Save favorite (view favorites).** This design and its build sit on PR #88 (the Save favorite build), which is not merged yet. They merge after it.
+- **Only the latest removal can be undone (view favorites).** Each removal replaces the snack bar. A visitor who removes three in a row can undo only the third, and must save the others again from their views.
+- **Undo after the snack bar closes (view favorites).** Without a screen reader, the snack bar closes after 4 s, and Undo is gone. If gallery testing shows visitors miss it, a longer duration, or `persist` for everyone, is a change inside `FavoritesScreen`. Whether a timed message meets the gallery's standard waits on `OI-3`, as for the star. A visitor who uses Switch Access or another aid that does not set accessible navigation gets the timed message.
+- **Focus after a removal (view favorites).** Flutter decides where screen-reader focus goes when the focused row leaves. The manual VoiceOver and TalkBack pass (§8.2.10) checks that the visitor keeps their place reasonably; if not, moving focus to the next row is a change inside `FavoritesScreen`.
+- **When every saved favorite is left out (3b),** the screen says "You have no favorites yet." while numbers are still stored. That is true of what the visitor can see, and the numbers come back if their records do.
+- **One row per saved specimen (view favorites, `OI-56`).** A meteorite with many samples (Toluca) appears once for each sample the visitor saved.
+- **No hidden meteorites in 1.0 (view favorites 3b).** 3b happens only when a release's content drops a record a visitor had saved. Hiding arrives with `UC-ADM-update-content`, and needs no change here as long as the repository leaves hidden records out of `getAll()`.
+- **The new Spanish strings (view favorites)** are drafted, not reviewed (`OI-9`).
 - **Listen for an English fallback description** (`UC-TTS-listen-to-content` 2a) is not designed here. Until the TTS design adds it, Listen is hidden for a fallback description, so Spanish visitors cannot hear any description in 1.0, because none is translated yet.
 - **`PER-detail-load` has no threshold (`OI-13`).** The view reads from memory, and images never hold up the text, so the risk is low in 1.0.
 - **The Spanish class and group terms** need the native or fluent reviewer that Monnig provides (`OI-9`).
@@ -944,6 +1110,6 @@ None for browse, view, search, filter or on display. `UC-DAT-save-favorite` chan
 
 _[Start a **fresh** agent session in plan mode. Give it only the use case, the business rules it cites, the architecture-of-record's section 8, and this document, and ask:_
 
-> _List every point you would still have to guess to implement `UC-DAT-save-favorite` (or, for the earlier designs, `UC-DAT-view-on-display-items`, `UC-DAT-filter-database`, `UC-DAT-search-database`, `UC-DAT-view-meteorite` or `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
+> _List every point you would still have to guess to implement `UC-DAT-view-favorites` (or, for the earlier designs, `UC-DAT-save-favorite`, `UC-DAT-view-on-display-items`, `UC-DAT-filter-database`, `UC-DAT-search-database`, `UC-DAT-view-meteorite` or `UC-DAT-browse-database`). For each, say what you would guess and whether a wrong guess could violate a requirement. Do not write code._
 
 _For each item, either fix this document or keep the guess with one line on why a wrong guess breaks no requirement. Paste the list and answers into the pull request under How it was verified, in a collapsed `<details><summary>Questions test</summary> … </details>` block.]_

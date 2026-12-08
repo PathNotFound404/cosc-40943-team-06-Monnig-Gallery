@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/speech/speech_service.dart';
@@ -32,22 +33,29 @@ class App {
   App([VisitorPreferences saved = start]) : this.on(RecordingStore(saved));
 
   /// An app on [deviceStore].
-  App.on(this.deviceStore);
+  App.on(this.deviceStore, [FavoritesStore? favoritesStore])
+    : favoritesStore = favoritesStore ?? InMemoryFavoritesStore();
 
   final PreferencesStore deviceStore;
+
+  /// The device's favorites, kept apart from preferences (`OI-41`).
+  final FavoritesStore favoritesStore;
   RecordingStore get store => deviceStore as RecordingStore;
 
   /// A new launch on the same device.
-  App relaunch() => App.on(deviceStore);
+  App relaunch() => App.on(deviceStore, favoritesStore);
 
   late final preferences = Preferences(deviceStore);
+  late final favorites = Favorites(favoritesStore);
   final speech = FakeSpeechService();
 
   Future<void> pump(WidgetTester tester) async {
     await preferences.load();
+    await favorites.load();
     await tester.pumpWidget(
       MonnigApp(
         preferences: preferences,
+        favorites: favorites,
         speech: speech,
         meteorites: FakeMeteoriteRepository(),
         gallery: FakeGalleryRepository(),

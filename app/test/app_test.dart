@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 import 'package:monnig_gallery/speech/interruption_listener.dart';
@@ -24,6 +25,7 @@ void main() {
       await tester.pumpWidget(
         MonnigApp(
           preferences: preferences,
+          favorites: Favorites(InMemoryFavoritesStore()),
           speech: FakeSpeechService(),
           interruptions: FakeAudioInterruptions(),
           meteorites: FakeMeteoriteRepository(),

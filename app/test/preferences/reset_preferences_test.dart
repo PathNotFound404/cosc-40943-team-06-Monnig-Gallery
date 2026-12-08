@@ -1,6 +1,8 @@
 // `UC-PREF-reset-preferences`.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
+import 'package:monnig_gallery/collection/screens/favorite_star.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
 
 import 'settings_harness.dart';
@@ -190,4 +192,41 @@ void main() {
       );
     }
   }
+
+  group('POST-3: favorites are kept (OI-41)', () {
+    testWidgets('the confirmation says so, in Spanish', (tester) async {
+      await askToReset(tester);
+      expect(
+        find.textContaining('Tus favoritos se conservan.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the confirmation says so, in English', (tester) async {
+      app = App(changed.copyWith(language: AppLanguage.english));
+      await app.pump(tester);
+      await tap(tester, 'Settings');
+      await tap(tester, 'Reset preferences');
+      expect(find.textContaining('Your favorites are kept.'), findsOneWidget);
+    });
+
+    testWidgets('a reset leaves the favorites store unchanged and the star '
+        'still filled', (tester) async {
+      final favorites = InMemoryFavoritesStore(['M8', 'M350']);
+      app = App.on(RecordingStore(changed), favorites);
+      await askToReset(tester);
+      await tap(tester, 'Restablecer');
+
+      expect(favorites.saved, ['M8', 'M350']);
+      await tap(tester, 'Database');
+      await tap(tester, 'Toluca');
+      expect(
+        find.descendant(
+          of: find.byType(FavoriteStar),
+          matching: find.byIcon(Icons.star),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
 }

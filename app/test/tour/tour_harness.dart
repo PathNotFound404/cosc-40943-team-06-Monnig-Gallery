@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/theme.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/l10n/app_localizations.dart';
@@ -32,6 +33,7 @@ Widget tourApp(
   Locale locale = const Locale('en'),
   ThemeMode themeMode = ThemeMode.light,
   double textScale = 1,
+  Favorites? favorites,
 }) {
   return MultiProvider(
     providers: [
@@ -42,6 +44,10 @@ Widget tourApp(
         value: meteorites ?? FakeMeteoriteRepository(tourMeteorites),
       ),
       Provider<SpeechService>(create: (_) => FakeSpeechService()),
+      // The meteorite view's star reads these (UC-DAT-save-favorite).
+      ChangeNotifierProvider<Favorites>.value(
+        value: favorites ?? Favorites(InMemoryFavoritesStore()),
+      ),
       // Loaded in the screen's language, as the app's own Preferences are.
       ChangeNotifierProvider<Preferences>(
         lazy: false,
