@@ -1,15 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
-import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/shared/localized_text.dart';
 import 'package:monnig_gallery/speech/listen_button.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
-import 'package:monnig_gallery/tour/gallery_repository.dart';
 import 'package:monnig_gallery/tour/screens/exhibit_screen.dart';
 import 'package:monnig_gallery/tour/screens/gallery_map_screen.dart';
 import 'package:monnig_gallery/tour/screens/room_screen.dart';
@@ -25,9 +20,10 @@ const _room = Room(
 );
 
 /// Stones, with three displays. Display 6 holds Abbott (placed by its
-/// record) and a meteorite that is not in the database; "In storage" is
-/// placed there too but is not on display. Display 7 holds NWA 5000, and the
-/// theater area has no number and no meteorites (`tourMeteorites`).
+/// record) and a meteorite that is not in the database. Display 7 holds
+/// NWA 5000, and the theater area has no number and no meteorites
+/// (`tourMeteorites`). The section screen lists none of them: they are shown
+/// on the exhibit screen.
 const _stones = Section(
   id: 'stones',
   name: 'Stones',
@@ -43,24 +39,31 @@ const _stones = Section(
   ],
 );
 
-Widget _screen(Section section, {MeteoriteRepository? meteorites, Locale? locale, double textScale = 1}) =>
-    tourApp(
-      SectionScreen(room: _room, section: section),
-      meteorites: meteorites,
-      locale: locale ?? const Locale('en'),
-      textScale: textScale,
-    );
+Widget _screen(
+  Section section, {
+  MeteoriteRepository? meteorites,
+  Locale? locale,
+  double textScale = 1,
+}) => tourApp(
+  SectionScreen(room: _room, section: section),
+  meteorites: meteorites,
+  locale: locale ?? const Locale('en'),
+  textScale: textScale,
+);
 
 List<String?> _texts(WidgetTester tester) => tester
     .widgetList<Text>(
-      find.descendant(of: find.byType(SectionScreen), matching: find.byType(Text)),
+      find.descendant(
+        of: find.byType(SectionScreen),
+        matching: find.byType(Text),
+      ),
     )
     .map((t) => t.data)
     .toList();
 
 void main() {
-  testWidgets('main: name, room, description and displays in order, each '
-      'with its meteorites; a display opens', (tester) async {
+  testWidgets('main: name, room, description and displays in order, with '
+      'no meteorites under them; a display opens', (tester) async {
     await tester.pumpWidget(_screen(_stones));
     await tester.pumpAndSettle();
     expect(_texts(tester), [
@@ -69,10 +72,7 @@ void main() {
       'Stony meteorites.',
       'Display cases',
       'Display 6',
-      'Abbott',
-      'On loan from a museum',
       'Display 7',
-      'NWA 5000',
       'Theater area',
     ]);
 
@@ -84,87 +84,12 @@ void main() {
     expect(exhibit.room.id, 'room-1');
   });
 
-  testWidgets('3a: a failing load shows the names, the message and try '
-      'again; a retry that works shows the details', (tester) async {
+  testWidgets('Nothing is looked up: the section shows at once, and the '
+      'meteorite repository is never called', (tester) async {
     final meteorites = CountingMeteorites()
       ..error = const ContentLoadException('broken');
     await tester.pumpWidget(_screen(_stones, meteorites: meteorites));
-    await tester.pumpAndSettle();
-    expect(find.text('Stones'), findsOneWidget);
-    expect(find.text('Room 1'), findsOneWidget);
-    expect(find.text('This section could not be loaded.'), findsOneWidget);
-    expect(find.text('Display 6'), findsNothing);
-    expect(find.text('broken'), findsNothing);
-
-    meteorites.error = null;
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
-    expect(find.text('Abbott'), findsOneWidget);
-  });
-
-  testWidgets('3a: the other tabs still open', (tester) async {
-    final meteorites = CountingMeteorites()
-      ..error = const ContentLoadException('broken');
-    await pumpApp(
-      tester,
-      meteorites,
-      gallery: FakeGalleryRepository(
-        rooms: [
-          Room(id: 'room-1', name: _room.name, order: 1, sections: [_stones]),
-        ],
-      ),
-    );
-    await _settle(tester);
-    await tester.scrollUntilVisible(
-      find.widgetWithText(ListTile, 'Room 1'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.widgetWithText(ListTile, 'Room 1'));
-    await _settle(tester);
-    await tester.tap(find.text('Stones'));
-    await _settle(tester);
-    expect(find.text('This section could not be loaded.'), findsOneWidget);
-
-    await tester.tap(find.text('Settings'));
-    await _settle(tester);
-    expect(find.text('Language'), findsWidgets);
-  });
-
-  testWidgets('3a: a result that arrives after the screen closes throws '
-      'nothing', (tester) async {
-    final gate = Completer<void>();
-    await tester.pumpWidget(
-      _screen(_stones, meteorites: _SlowMeteorites(gate.future)),
-    );
-    await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-    // The visitor leaves while the meteorites are still loading.
-    await tester.pumpWidget(const SizedBox());
-    gate.complete();
-    await tester.pump();
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('No numbered displays: the repository is never called, and '
-      'the section shows even if a call would fail', (tester) async {
-    final meteorites = CountingMeteorites()
-      ..error = const ContentLoadException('broken');
-    const plain = Section(
-      id: 'impacts',
-      name: 'Impacts',
-      displays: [
-        Display(name: 'Display 13'),
-        Display(
-          name: 'Cast corner',
-          meteorites: [DisplayedMeteorite(name: 'A cast')],
-        ),
-      ],
-    );
-    await tester.pumpWidget(_screen(plain, meteorites: meteorites));
-    expect(find.text('Display 13'), findsOneWidget, reason: 'no loading flash');
-    expect(find.text('A cast'), findsOneWidget);
+    expect(find.text('Display 6'), findsOneWidget, reason: 'no loading flash');
     expect(meteorites.calls, 0);
   });
 
@@ -218,7 +143,10 @@ void main() {
     expect(find.text('New Acquisitions'), findsOneWidget);
     expect(find.text('Room 1'), findsOneWidget);
     expect(find.text('Coming soon.'), findsOneWidget);
-    expect(find.text('No displays are listed for this section.'), findsOneWidget);
+    expect(
+      find.text('No displays are listed for this section.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('4c: a display with no meteorites is listed and opens', (
@@ -234,59 +162,37 @@ void main() {
     );
   });
 
-  testWidgets('4d: one that is not on display is not shown; one not in the '
-      'database is shown and opens nothing', (tester) async {
-    await tester.pumpWidget(_screen(_stones));
-    await tester.pumpAndSettle();
-    expect(find.text('In storage'), findsNothing);
-    expect(find.text('On loan from a museum'), findsOneWidget);
-    expect(
-      find.ancestor(
-        of: find.text('On loan from a museum'),
-        matching: find.byType(ListTile),
-      ),
-      findsNothing,
-      reason: 'plain text, not a button',
-    );
-    await tester.tap(find.text('On loan from a museum'));
-    await tester.pumpAndSettle();
-    expect(find.byType(MeteoriteDetailScreen), findsNothing);
-  });
-
-  testWidgets('5a, 6a: a meteorite opens with the returned record; Back '
-      'keeps the place and nothing loads again', (tester) async {
+  testWidgets('6a: Back from a display keeps the place', (tester) async {
     await usePhone(tester, size: const Size(360, 480));
-    final meteorites = CountingMeteorites();
-    await tester.pumpWidget(_screen(_stones, meteorites: meteorites));
+    final many = Section(
+      id: 'many',
+      name: 'Stones',
+      displays: [for (var n = 1; n <= 12; n++) Display(number: 100 + n)],
+    );
+    await tester.pumpWidget(_screen(many));
     await tester.pumpAndSettle();
-    final calls = meteorites.calls;
 
     final list = find.byType(Scrollable).first;
-    await tester.drag(list, const Offset(0, -100));
+    await tester.drag(list, const Offset(0, -300));
     await tester.pumpAndSettle();
     final offset = tester.state<ScrollableState>(list).position.pixels;
+    expect(offset, greaterThan(0));
 
-    await tester.tap(find.text('NWA 5000'));
+    await tester.tap(find.text('Display 110'));
     await tester.pumpAndSettle();
-    final detail = tester.widget<MeteoriteDetailScreen>(
-      find.byType(MeteoriteDetailScreen),
+    expect(
+      tester.widget<ExhibitScreen>(find.byType(ExhibitScreen)).display.number,
+      110,
     );
-    expect(detail.meteorite.monnigNumber, 'M1431');
-
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Display 7'));
-    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
-      tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels,
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels,
       offset,
     );
-    // The only new lookups are the meteorite view's and the exhibit's own
-    // (each looks its meteorite up again, by design); the section did not
-    // reload.
-    expect(meteorites.calls, calls + 2);
   });
 
   testWidgets('*a: Back goes to the room screen, or to the map', (
@@ -348,7 +254,7 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('es')]) {
     testWidgets('Text size, screen reader ($locale): no overflow with long '
-        'names; each row that can be selected has one label', (tester) async {
+        'names; each display has one label', (tester) async {
       await usePhone(tester);
       final semantics = tester.ensureSemantics();
       const long = Section(
@@ -359,7 +265,6 @@ void main() {
         }),
         displays: [
           Display(name: 'The Very Long Named Display Case Of The Gallery'),
-          // Sikhote-Alin is placed in section "long", display 7.
           Display(number: 7),
         ],
       );
@@ -368,35 +273,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Sikhote-Alin'));
+      final name = locale.languageCode == 'es' ? 'Vitrina 7' : 'Display 7';
+      await tester.ensureVisible(find.text(name));
       await tester.pumpAndSettle();
       expect(
-        tester.getSemantics(find.text('Sikhote-Alin')),
-        containsSemantics(label: 'Sikhote-Alin', isButton: true, hasTapAction: true),
+        tester.getSemantics(find.text(name)),
+        containsSemantics(label: name, isButton: true, hasTapAction: true),
       );
-      expect(find.bySemanticsLabel('Sikhote-Alin'), findsOneWidget);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+      expect(find.text('Sikhote-Alin'), findsNothing);
       semantics.dispose();
     });
-  }
-}
-
-/// Pumps long enough for page transitions, without waiting for a spinner to
-/// stop.
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
-/// Meteorites that answer only once [gate] completes.
-class _SlowMeteorites with ListMeteoriteQueries {
-  _SlowMeteorites(this.gate);
-
-  final Future<void> gate;
-
-  @override
-  Future<List<Meteorite>> records() async {
-    await gate;
-    return tourMeteorites;
   }
 }

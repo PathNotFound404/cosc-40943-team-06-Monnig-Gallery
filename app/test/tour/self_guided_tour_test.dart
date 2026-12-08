@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
-import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
 import 'package:monnig_gallery/shared/content_load_exception.dart';
 import 'package:monnig_gallery/shared/localized_text.dart';
 import 'package:monnig_gallery/tour/gallery.dart';
@@ -161,7 +160,9 @@ void main() {
 
   for (final rooms in [
     const <Room>[],
-    const [Room(id: 'r', name: LocalizedText({'en': 'Room 1'}))],
+    const [
+      Room(id: 'r', name: LocalizedText({'en': 'Room 1'})),
+    ],
   ]) {
     testWidgets('2b: no sections at all (${rooms.length} rooms)', (
       tester,
@@ -176,8 +177,8 @@ void main() {
     });
   }
 
-  testWidgets('4a: a display and a meteorite open; Back finds the same '
-      'section', (tester) async {
+  testWidgets('4a: a display opens; meteorites are not listed on the '
+      'section; Back finds the same section', (tester) async {
     await usePhone(tester);
     final gallery = FakeGalleryRepository(
       rooms: const [
@@ -220,10 +221,7 @@ void main() {
     expect(find.byType(ExhibitScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await _tapControl(tester, 'Toluca');
-    expect(find.byType(MeteoriteDetailScreen), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(find.text('Toluca'), findsNothing);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Room 1, section 2 of 2'), findsOneWidget);
   });
@@ -350,41 +348,6 @@ void main() {
     });
   });
 
-  testWidgets('A section that fails to load shows its error inside the '
-      'tour, and Next still works', (tester) async {
-    await usePhone(tester);
-    final meteorites = CountingMeteorites()
-      ..error = const ContentLoadException('broken');
-    final gallery = FakeGalleryRepository(
-      rooms: const [
-        Room(
-          id: 'room-1',
-          name: LocalizedText({'en': 'Room 1'}),
-          order: 1,
-          sections: [
-            Section(
-              id: 'a',
-              name: 'Asteroids',
-              order: 1,
-              displays: [
-                // A numbered display looks its meteorites up.
-                Display(number: 2),
-              ],
-            ),
-            Section(id: 'b', name: 'History', order: 2),
-          ],
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      _Session().tour(gallery: gallery, meteorites: meteorites),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('This section could not be loaded.'), findsOneWidget);
-    await _tapControl(tester, 'Next');
-    expect(find.text('History'), findsOneWidget);
-  });
-
   testWidgets('Language: controls, place line and messages in Spanish', (
     tester,
   ) async {
@@ -463,4 +426,3 @@ void main() {
     expect(announced, hasLength(6));
   });
 }
-

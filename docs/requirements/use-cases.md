@@ -51,7 +51,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.17 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new 2b (cannot be loaded), 2c (missing field), 3b (maps cannot be opened) and \*a; a *Language* note; Secondary Actors named; directions kept and cited as `SI-device-maps`; hours checked against the gallery's website | Koen Dolezar |
 | 12/2/26 | 2.18 | From the questions tests of the `TOUR` designs ([tour.md](../design/tour.md)): `UC-TOUR-view-exhibit` 4a1 says Listen is still offered when an exhibit holds no meteorites | Koen Dolezar |
 | 12/7/26 | 2.19 | From the `UC-DAT-save-favorite` design ([dat.md](../design/dat.md)): POST-3 and the *Persistence* note say a "new visitor" reset (`FR-PREF-reset-for-new-visitor`) also clears favorites, as the 2026-11-13 review said (developer's decision) | Cody Pinkston |
-| 12/7/26 | 2.20 | From the `UC-DAT-view-favorites` design ([dat.md](../design/dat.md)): the Trigger names the Favorites entry on the Meteorite Database screen; new 2b (the favorites list cannot be read); 5a offers Undo and covers a remove that cannot be saved (developer's decision); step 4 lists favorites in the database list's order; Business Rules cites `BR-only-admin-can-edit-database` and `BR-accessibility-standard`, as `UC-DAT-save-favorite` does | Cody Pinkston |
+| 12/8/26 | 2.20 | `UC-TOUR-browse-gallery-section`: the section screen lists displays only, not the meteorites in them, because selecting a display shows them in View exhibit; 4d and 5a removed; 3a cannot happen in release 1.0. `UC-TOUR-take-self-guided-tour` step 3 and 4a, and the related-use-case notes, follow | Cody Pinkston |
 
 ---
 
@@ -1538,7 +1538,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Secondary Actors:** The app's content source: the content bundled with the app in release 1.0 (`KD-bundled-content`), Cloud Firestore from the Spring (`KD-firestore`); `SI-monnig-catalog`
 
-**Trigger:** The visitor selects a meteorite in any list that shows meteorites: the Meteorite Database list, search or filter results, favorites, on-display items, a gallery section, an exhibit, or similar meteorites.
+**Trigger:** The visitor selects a meteorite in any list that shows meteorites: the Meteorite Database list, search or filter results, favorites, on-display items, an exhibit, or similar meteorites.
 
 **Description:** The visitor opens one meteorite to see what the gallery knows about it: its name, its classification (class, group, composition), where and when it was found and whether its fall was observed, its description, and its pictures. If the gallery has a 3D scan of the meteorite, the 3D model takes the place of the main picture, and the visitor can still look at the photos. There is no separate 3D screen (team decision, 2026-11-20). The visitor can swipe through the photos and open any of them full screen. From this view the visitor can also have the description read aloud, save the meteorite as a favorite, open similar meteorites, or turn the 3D model; each of those is its own use case. Whether the view is a full screen or a popup over the list is left to the design. This use case replaces `UC-DAT-display-meteorite`, which has been removed.
 
@@ -1670,7 +1670,6 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - `UC-DAT-filter-database`: Filter the Meteorite Database. Its results open a meteorite here.
 - `UC-DAT-view-favorites`: View favorites. Opens a saved meteorite here.
 - `UC-DAT-view-on-display-items`: View on-display items. Opens a meteorite here.
-- `UC-TOUR-browse-gallery-section`: Browse a Gallery Section. Opens a meteorite listed in the section here.
 - `UC-TOUR-view-exhibit`: View exhibit. Opens a meteorite in the display here.
 - `UC-DAT-view-similar-meteorites`: View similar meteorites. Reached from this view (5f), and opens a meteorite here.
 - `UC-DAT-save-favorite`: Save favorite. Reached from this view (5e).
@@ -2111,7 +2110,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Trigger:** The visitor selects a section on a room screen (`UC-TOUR-view-gallery-map` step 7) or taps a section on the gallery map (its 5b), or the self-guided tour moves to a section (`UC-TOUR-take-self-guided-tour`).
 
-**Description:** The gallery is organized as rooms, then sections, then displays (team decision, 2026-11-20). The visitor reaches a section from Home → Gallery Map → room → section (`UC-TOUR-view-gallery-map`). This use case is the section screen: the section's name, its room, its description, and the displays in it, with the meteorites each display holds. From here, and only from here, the visitor opens a display in View exhibit or a meteorite in View a Meteorite. A section is a themed area within a room where the displays, exhibits, and meteorites are (glossary: Section, `OI-47`). The gallery map and room screens, a single exhibit's details, the self-guided tour, and visitor information are separate use cases.
+**Description:** The gallery is organized as rooms, then sections, then displays (team decision, 2026-11-20). The visitor reaches a section from Home → Gallery Map → room → section (`UC-TOUR-view-gallery-map`). This use case is the section screen: the section's name, its room, its description, and the displays in it. The meteorites a display holds are listed in View exhibit, not here. From here, and only from here, the visitor opens a display in View exhibit. A section is a themed area within a room where the displays, exhibits, and meteorites are (glossary: Section, `OI-47`). The gallery map and room screens, a single exhibit's details, the self-guided tour, and visitor information are separate use cases.
 
 **Preconditions:**
 
@@ -2119,8 +2118,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 
 **Postconditions:**
 
-- POST-1. The visitor has seen the section's details and the displays and meteorites in it.
-- POST-2. If the visitor selected a display, View exhibit has opened with that display. If they selected a meteorite, View a Meteorite has opened with it.
+- POST-1. The visitor has seen the section's details and the displays in it.
+- POST-2. If the visitor selected a display, View exhibit has opened with that display.
 - POST-3. No content has changed (`FR-CONTENT-visitor-read-only`).
 
 **Main Success Scenario:**
@@ -2128,7 +2127,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 1. The visitor selects a section on a room screen or on the map.
 2. The system requests the section's details.
 3. The content source returns the section's details.
-4. The system shows the section screen: the section's name, its room, its description, and the list of displays in it, in the order a visitor walks them. Each display shows its name and the meteorites it holds, by name.
+4. The system shows the section screen: the section's name, its room, its description, and the list of displays in it, in the order a visitor walks them. Each display shows its name. The meteorites it holds are not listed here: View exhibit lists them.
 5. The visitor selects a display.
 6. The system opens the selected display in View exhibit (`UC-TOUR-view-exhibit`).
 7. Use case ends.
@@ -2140,6 +2139,7 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
 - **3a. The section's details cannot be loaded.**
     - 3a1. The system shows a message on the section screen saying the section could not be loaded, with a way to try again (`FR-DATA-load-failure`, applied here to any content). The rest of the app stays usable.
     - 3a2. If the visitor tries again, flow rejoins at step 2. If the visitor goes back, they return to the screen they came from (\*a), and use case ends.
+    - 3a3. In release 1.0 this cannot happen: the section arrives with the gallery map, and nothing else is loaded.
 - **4a. The section has no description, or no description in the selected language.**
     - 4a1. With no description at all, the system shows "[NOT INDICATED]" in its place (`FR-DATA-missing-field`, applied here to any content).
     - 4a2. With an English description only, the system shows the English text, marked as not translated (`FR-LANG-content-fallback`, Proposed).
@@ -2148,13 +2148,8 @@ _Data fields (read from the catalog; visitors cannot change them). Definitions a
     - 4b1. The system shows the section's name, room, and description, with a message saying no displays are listed for this section.
     - 4b2. The visitor goes back, and use case ends.
 - **4c. A display holds no meteorites (for example, the theater area).**
-    - 4c1. The system lists the display by name with no meteorites under it. It can still be selected.
-- **4d. A meteorite listed in a display is hidden, or is not in the database.**
-    - 4d1. A hidden meteorite is not listed (`UC-ADM-update-content`). A meteorite not in the database is listed by name but cannot be selected.
-- **5a. The visitor selects a meteorite instead of a display.**
-    - 5a1. The system opens it in View a Meteorite (`UC-DAT-view-meteorite`).
-    - 5a2. Use case ends.
-- **6a. The visitor comes back from View exhibit or View a Meteorite.**
+    - 4c1. The system lists the display by name, like any other. It can still be selected.
+- **6a. The visitor comes back from View exhibit.**
     - 6a1. The system shows the section screen at the same place, without reloading it.
     - 6a2. Flow rejoins at step 5.
 - **\*a. The visitor goes back from the section screen.**
@@ -2179,19 +2174,18 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Section o
 | `room` | reference to a Room | Required; one of the gallery's three rooms. Everything in the gallery is in a room. | Read-only to visitors | Room |
 | `order` | integer | Required. The section's place in the order a visitor walks its room. | Read-only to visitors | — |
 | `description` | long text, per language | Optional; see 4a | Read-only to visitors | — |
-| `displays` | ordered list of Display, each with its list of meteorites (name, and `monnigNumber` if the meteorite is in the database; see 4d) | Optional; may be empty (see 4b). A display's meteorites may be empty (4c). | Read-only to visitors | Display |
+| `displays` | ordered list of Display, each with its list of meteorites (name, and `monnigNumber` if the meteorite is in the database), shown in View exhibit | Optional; may be empty (see 4b). A display's meteorites may be empty (4c). | Read-only to visitors | Display |
 
 - **Order.** Displays are shown in walking order (see Assumptions).
 - **Language.** Interface text follows `FR-LANG-interface-text`. Translating section content is out of scope for this use case, so an English description is shown in its place and marked as not translated (4a2). Section names are never marked.
 - **No Listen.** The section screen has no Listen control. Listen belongs on the meteorite view and the exhibit screen, where the descriptions are (`UC-TTS-listen-to-content`, team decision 2026-11-20).
-- **Accessibility.** Every display and meteorite in the list has a screen-reader label (`USE-screen-reader`) and stays readable at every text size (`USE-text-scaling`).
+- **Accessibility.** Every display in the list has a screen-reader label (`USE-screen-reader`) and stays readable at every text size (`USE-text-scaling`).
 - **Systemic failure.** This use case only reads, so a failure leaves nothing partly changed.
 
 **Related Use Cases:**
 
 - `UC-TOUR-view-gallery-map`: View Gallery Map. Its room screen lists the sections and opens the one selected here (step 1).
 - `UC-TOUR-view-exhibit`: View an Exhibit. Opens the display selected at step 5.
-- `UC-DAT-view-meteorite`: View a Meteorite. Opens a meteorite selected at 5a.
 - `UC-TOUR-take-self-guided-tour`: Take a Self-Guided Tour. Moves the visitor through the sections in order, showing each with this screen.
 - `UC-TOUR-view-visitor-info`: View Visitor Information. Hours and location; not shown here.
 
@@ -2200,7 +2194,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Section o
 - Everything in the gallery is in a room. Each section is in exactly one room, and each display is in exactly one section (`OI-47`).
 - Displays in a section are shown in the order a visitor walks the section. The order is in `docs/data/sections.json` (`OI-23`).
 - Displays are mostly meteorites but can be other things. The section screen lists them all the same way, and View exhibit shows what each one holds.
-- A meteorite or exhibit is opened only from the section screen, never directly from the map or a room screen (team decision, 2026-11-20).
+- An exhibit is opened only from the section screen, and a meteorite in the gallery only from View exhibit, never directly from the map or a room screen (team decision, 2026-11-20).
 - Translating section names and descriptions is out of scope for this use case.
 
 **Open Issues:**
@@ -2316,7 +2310,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 **Related Use Cases:**
 
-- `UC-TOUR-browse-gallery-section`: Browse a Gallery Section. The section screen, opened from the room screen at step 7 or from the map at 5b. Displays and meteorites are opened from there.
+- `UC-TOUR-browse-gallery-section`: Browse a Gallery Section. The section screen, opened from the room screen at step 7 or from the map at 5b. Displays are opened from there.
 - `UC-DAT-view-on-display-items`: View Meteorites on Display. Lists on-display meteorites, which is why the room screen does not.
 - `UC-TOUR-take-self-guided-tour`: Take a Self-Guided Tour. Walks the visitor through the same rooms and sections in order; not shown here.
 - `UC-TOUR-view-visitor-info`: View Visitor Information. Hours and location; not shown here.
@@ -2363,7 +2357,7 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 
 1. The visitor chooses to start the tour.
 2. The system loads the gallery's rooms and sections in walking order.
-3. The system shows the first section with the section screen (`UC-TOUR-browse-gallery-section`): its name, its room, its description, and its displays and meteorites, with Next and Previous controls and the visitor's place in the tour (for example, "Room 1, section 2 of 4").
+3. The system shows the first section with the section screen (`UC-TOUR-browse-gallery-section`): its name, its room, its description, and its displays, with Next and Previous controls and the visitor's place in the tour (for example, "Room 1, section 2 of 4").
 4. The visitor reads the section and, if they want, opens a display or meteorite from it.
 5. The visitor selects Next.
 6. The system shows the next section in walking order. When the next section is in a new room, the system says which room the visitor is entering.
@@ -2379,8 +2373,8 @@ _Data fields. All are **Proposed**: the SRS domain model (§7.1) gives Room and 
 - **2b. No room has any sections.**
     - 2b1. The system shows a message saying the tour is not available.
     - 2b2. Use case ends.
-- **4a. The visitor opens a display or a meteorite in the section.**
-    - 4a1. `UC-TOUR-browse-gallery-section` 5 and 5a handle it (`UC-TOUR-view-exhibit`, `UC-DAT-view-meteorite`).
+- **4a. The visitor opens a display in the section.**
+    - 4a1. `UC-TOUR-browse-gallery-section` 5 handles it (`UC-TOUR-view-exhibit`). A meteorite is opened from there.
     - 4a2. When the visitor returns, flow rejoins at step 4.
 - **5a. The visitor selects Previous.**
     - 5a1. The system shows the previous section in walking order, or, at the first section, keeps it.
@@ -2805,7 +2799,7 @@ _Data fields (set by the administrator in the portal; visitors only read them, `
 - `UC-DAT-view-on-display-items`: View Meteorites on Display. Lists the meteorites whose `onDisplay` is set here.
 - `UC-DAT-view-favorites`: View Favorite Meteorites. Leaves hidden meteorites out of the list.
 - `UC-DAT-save-favorite`: Save a Favorite Meteorite. Stores the `monnigNumber`, which is why it is locked here.
-- `UC-TOUR-view-exhibit` and `UC-TOUR-browse-gallery-section`: Show the meteorites placed in a display or room here.
+- `UC-TOUR-view-exhibit`: Shows the meteorites placed in a display here.
 
 **Assumptions:**
 
