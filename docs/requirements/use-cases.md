@@ -51,6 +51,7 @@ _Within one use case, `PRE-1`, `POST-1`, and the step numbers are local and may 
 | 12/2/26 | 2.17 | From the `UC-TOUR-view-visitor-info` design ([tour.md](../design/tour.md)): new 2b (cannot be loaded), 2c (missing field), 3b (maps cannot be opened) and \*a; a *Language* note; Secondary Actors named; directions kept and cited as `SI-device-maps`; hours checked against the gallery's website | Koen Dolezar |
 | 12/2/26 | 2.18 | From the questions tests of the `TOUR` designs ([tour.md](../design/tour.md)): `UC-TOUR-view-exhibit` 4a1 says Listen is still offered when an exhibit holds no meteorites | Koen Dolezar |
 | 12/7/26 | 2.19 | From the `UC-DAT-save-favorite` design ([dat.md](../design/dat.md)): POST-3 and the *Persistence* note say a "new visitor" reset (`FR-PREF-reset-for-new-visitor`) also clears favorites, as the 2026-11-13 review said (developer's decision) | Cody Pinkston |
+| 12/7/26 | 2.20 | From the `UC-DAT-view-favorites` design ([dat.md](../design/dat.md)): the Trigger names the Favorites entry on the Meteorite Database screen; new 2b (the favorites list cannot be read); 5a offers Undo and covers a remove that cannot be saved (developer's decision); step 4 lists favorites in the database list's order; Business Rules cites `BR-only-admin-can-edit-database` and `BR-accessibility-standard`, as `UC-DAT-save-favorite` does | Cody Pinkston |
 
 ---
 
@@ -1857,7 +1858,7 @@ _Data fields (stored on the device only; no account, no server):_
 
 **Secondary Actors:** The content database, which supplies each favorite's name and picture
 
-**Trigger:** The visitor chooses to view their favorites.
+**Trigger:** On the Meteorite Database screen, the visitor selects Favorites.
 
 **Description:** The visitor sees the list of meteorites they saved as favorites on this device, and can open or remove any of them. Favorites are saved on the device only for now (minutes, 2026-11-09). The device stores only each favorite's `monnigNumber`; the name, picture, and everything else come from the database (team decision, 2026-11-20).
 
@@ -1874,7 +1875,7 @@ _Data fields (stored on the device only; no account, no server):_
 1. The visitor chooses to view favorites.
 2. The system reads the saved `monnigNumber` list from the device.
 3. The system retrieves the current name and picture for each favorite from the database.
-4. The system shows the favorites, each with its name and picture if one exists.
+4. The system shows the favorites, each with its name and picture if one exists, in the same order as the database list (`UC-DAT-browse-database`).
 5. The visitor selects a favorite to see it in detail (`UC-DAT-view-meteorite`).
 6. Use case ends.
 
@@ -1883,6 +1884,9 @@ _Data fields (stored on the device only; no account, no server):_
 - **2a. The visitor has no saved favorites.**
     - 2a1. The system says there are no favorites yet and explains how to save one.
     - 2a2. Use case ends.
+- **2b. The favorites list on the device cannot be read.**
+    - 2b1. The system says, in the selected language, that the favorites could not be read, with a way to try again. It never says there are no favorites.
+    - 2b2. If the visitor tries again, flow rejoins at step 2. Otherwise use case ends.
 - **3a. The system cannot reach the database.**
     - 3a1. The system shows the favorites whose details the app already has from earlier loads (`ROB-offline`), and a message that the rest could not be loaded, with a way to try again (`FR-DATA-load-failure`).
     - 3a2. If the visitor tries again, flow rejoins at step 3. Otherwise use case ends.
@@ -1891,13 +1895,16 @@ _Data fields (stored on the device only; no account, no server):_
     - 3b2. Flow continues at step 4.
 - **5a. The visitor removes a favorite.**
     - 5a1. The system removes it from the device and updates the list.
-    - 5a2. Rejoin at step 4.
+    - 5a2. The system shows a message, in the selected language, that the favorite was removed, with a way to undo it.
+    - 5a3. If the visitor undoes it, the system saves the favorite on the device again, and it returns to the list.
+    - 5a4. If the list cannot be saved on the device, the system shows a message, in the selected language, that the favorite could not be removed, and the favorite stays in the list (as in `UC-DAT-save-favorite` \*a).
+    - 5a5. Rejoin at step 4.
 
 **Priority:** Medium
 
 **Frequency of Use:** A few times per visit, for visitors who save favorites.
 
-**Business Rules:**
+**Business Rules:** `BR-only-admin-can-edit-database`, `BR-accessibility-standard`
 
 **Associated Information:**
 
