@@ -195,6 +195,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterTitle => 'Filter Meteorites';
 
   @override
+  String filterButtonLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filter, $count active',
+      zero: 'Filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noFilterMatches => 'No meteorites match current filters.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
   String get favoritesTitle => 'Favorites';
 
   @override

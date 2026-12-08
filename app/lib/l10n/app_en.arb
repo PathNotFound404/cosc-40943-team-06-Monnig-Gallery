@@ -67,6 +67,12 @@
   "searchFailed": "The search could not be completed.",
   "filter": "Filter",
   "filterTitle": "Filter Meteorites",
+  "filterButtonLabel": "{count, plural, =0{Filter} other{Filter, {count} active}}",
+  "@filterButtonLabel": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "noFilterMatches": "No meteorites match current filters.",
+  "clearFilters": "Clear filters",
   "favoritesTitle": "Favorites",
   "onDisplayTitle": "On Display",
   "similarTitle": "Similar Meteorites",

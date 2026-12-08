@@ -440,6 +440,24 @@ abstract class AppLocalizations {
   /// **'Filter Meteorites'**
   String get filterTitle;
 
+  /// No description provided for @filterButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Filter} other{Filter, {count} active}}'**
+  String filterButtonLabel(int count);
+
+  /// No description provided for @noFilterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No meteorites match current filters.'**
+  String get noFilterMatches;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
   /// No description provided for @favoritesTitle.
   ///
   /// In en, this message translates to:

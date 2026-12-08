@@ -38,14 +38,10 @@ abstract final class FoundDate {
   /// date this reads (`1920 or 1921`), or is impossible (`1952-13-40`).
   /// Never throws (`ROB-no-crash-on-bad-data`).
   static String? format(String? value, String locale) {
-    if (value == null) return null;
     try {
-      final parts = _parse(value.trim());
+      final parts = _date(value);
       if (parts == null) return null;
-      final (year, month, day) = parts;
-      final date = DateTime.utc(year, month ?? 1, day ?? 1);
-      // DateTime rolls an impossible date over into another one.
-      if (date.month != (month ?? 1) || date.day != (day ?? 1)) return null;
+      final (date, month, day) = parts;
       final format = month == null
           ? DateFormat.y(locale)
           : day == null
@@ -55,6 +51,30 @@ abstract final class FoundDate {
     } catch (_) {
       return null;
     }
+  }
+
+  /// The year of [value], or null exactly when [format] gives null for it,
+  /// so the filter and the view agree on which records have a year
+  /// (`UC-DAT-filter-database`; dat.md, Components). Never throws.
+  static int? year(String? value) {
+    try {
+      return _date(value)?.$1.year;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The date [value] names, with the month and day it gives, or null when
+  /// it is missing, unreadable or impossible.
+  static (DateTime, int?, int?)? _date(String? value) {
+    if (value == null) return null;
+    final parts = _parse(value.trim());
+    if (parts == null) return null;
+    final (year, month, day) = parts;
+    final date = DateTime.utc(year, month ?? 1, day ?? 1);
+    // DateTime rolls an impossible date over into another one.
+    if (date.month != (month ?? 1) || date.day != (day ?? 1)) return null;
+    return (date, month, day);
   }
 
   static (int, int?, int?)? _parse(String text) {
