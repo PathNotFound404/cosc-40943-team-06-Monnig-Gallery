@@ -459,4 +459,70 @@ void main() {
       expect(_outlined, findsNothing);
     });
   });
+
+  group('the bulge', () {
+    /// The star's size now, as a multiple of its own.
+    double scaleOf(WidgetTester tester) => tester
+        .widget<ScaleTransition>(
+          find.descendant(of: _star, matching: find.byType(ScaleTransition)),
+        )
+        .scale
+        .value;
+
+    /// Taps the star and returns its largest size during the bulge.
+    Future<double> peakAfterTap(WidgetTester tester) async {
+      await tester.tap(_star);
+      var peak = scaleOf(tester);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        if (scaleOf(tester) > peak) peak = scaleOf(tester);
+      }
+      return peak;
+    }
+
+    testWidgets('saving makes the star grow briefly, then return to its '
+        'size', (tester) async {
+      await _open(tester, InMemoryFavoritesStore());
+      expect(scaleOf(tester), 1.0);
+
+      final peak = await peakAfterTap(tester);
+      await tester.pumpAndSettle();
+
+      expect(peak, greaterThan(1.2));
+      expect(peak, lessThanOrEqualTo(FavoriteStar.bulgeScale));
+      expect(scaleOf(tester), 1.0);
+      expect(_filled, findsOneWidget);
+    });
+
+    testWidgets('removing bulges too', (tester) async {
+      await _open(tester, InMemoryFavoritesStore(['M8.1']));
+
+      expect(await peakAfterTap(tester), greaterThan(1.2));
+      await tester.pumpAndSettle();
+      expect(_outlined, findsOneWidget);
+    });
+
+    testWidgets('*a: a failed save does not bulge', (tester) async {
+      await _open(tester, InMemoryFavoritesStore()..failSaves = true);
+
+      expect(await peakAfterTap(tester), 1.0);
+      await tester.pumpAndSettle();
+      expect(_outlined, findsOneWidget);
+    });
+
+    testWidgets('no bulge when the device asks for reduced motion', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _open(tester, InMemoryFavoritesStore());
+
+      expect(await peakAfterTap(tester), 1.0);
+      await tester.pumpAndSettle();
+      expect(_filled, findsOneWidget);
+    });
+  });
 }
