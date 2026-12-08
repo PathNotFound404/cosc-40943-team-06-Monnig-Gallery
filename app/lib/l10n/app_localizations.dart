@@ -620,6 +620,18 @@ abstract class AppLocalizations {
   /// **'On Display'**
   String get onDisplayTitle;
 
+  /// No description provided for @onDisplayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On Display on.'**
+  String get onDisplayOn;
+
+  /// No description provided for @onDisplayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'On Display off.'**
+  String get onDisplayOff;
+
   /// No description provided for @similarTitle.
   ///
   /// In en, this message translates to:
@@ -631,12 +643,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3D Model'**
   String get model3dTitle;
-
-  /// No description provided for @noResults.
-  ///
-  /// In en, this message translates to:
-  /// **'No meteorites found'**
-  String get noResults;
 
   /// No description provided for @notIndicated.
   ///

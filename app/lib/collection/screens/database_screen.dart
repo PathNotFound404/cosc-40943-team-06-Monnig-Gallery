@@ -13,14 +13,14 @@ import 'favorites_screen.dart';
 import 'filter_panel.dart';
 import 'meteorite_list_item.dart';
 import 'meteorite_search_field.dart';
-import 'on_display_screen.dart';
 
 /// The Meteorite Database screen, the Database tab's first screen
 /// (`UC-DAT-browse-database`, `UC-DAT-search-database`,
-/// `UC-DAT-filter-database`).
+/// `UC-DAT-filter-database`, `UC-DAT-view-on-display-items`).
 ///
-/// One scroll view: a header that scrolls with the list (the search box and
-/// the On Display and Favorites tiles, hand-offs to their own use cases, *a),
+/// One scroll view: a header that scrolls with the list (the search box, the
+/// On Display switch, which turns the applied "On display only" filter on
+/// and off, and the Favorites tile, *a),
 /// then exactly one of four states: loading, load failed (3a), no meteorites
 /// (3b), or the list, whose rows are built only as they scroll into view
 /// (steps 5–6). The search text and the applied filters are one query. While
@@ -98,6 +98,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     setState(_runQuery);
   }
 
+  /// On Display step 2 and 1a: the tile turns "On display only" on or off,
+  /// keeping the search text last applied and the other filters, and runs
+  /// the query as Apply does.
+  void _toggleOnDisplay(bool on) {
+    _filters = _filters.copyWith(onDisplayOnly: on);
+    setState(() => _runQuery(fromOnDisplay: true));
+  }
+
   /// Step 1: the panel opens with the applied filters. Null (4a) changes
   /// nothing. It may open while a query loads; applying starts a newer one,
   /// and the sequence number drops the older result.
@@ -112,7 +120,10 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   /// filters, then by the search text. With neither, it is the unnarrowed
   /// list, with no count (search 3b1, 3c1; filter 4b1). A new result set
   /// starts at the top.
-  void _runQuery() {
+  ///
+  /// A query [fromOnDisplay] is announced once, the tile's state and then
+  /// its result, so the two cannot cut each other off (dat.md, on display).
+  void _runQuery({bool fromOnDisplay = false}) {
     final id = ++_queryId;
     final text = _appliedText;
     final filters = _filters;
@@ -131,28 +142,53 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           _meteorites = results;
           _state = _LoadState.loaded;
         });
-        if (narrowed) {
-          final l10n = AppLocalizations.of(context);
-          _announce(
-            results.isNotEmpty
-                ? l10n.meteoritesFound(results.length)
-                : filters.isEmpty
-                ? l10n.noSearchMatches
-                : l10n.noFilterMatches,
-          );
-        }
+        final l10n = AppLocalizations.of(context);
+        _announceResult(
+          filters,
+          fromOnDisplay,
+          !narrowed
+              ? null
+              : results.isNotEmpty
+              ? l10n.meteoritesFound(results.length)
+              : filters.isEmpty
+              ? l10n.noSearchMatches
+              : l10n.noFilterMatches,
+        );
       },
       // The repository's ContentLoadException (browse 3a, search 5a,
       // filter 6a). Its message is never shown (architecture §8.2.1).
       onError: (Object _) {
         if (!mounted || id != _queryId) return;
         setState(() => _state = _LoadState.failed);
-        if (narrowed) {
-          final l10n = AppLocalizations.of(context);
-          _announce(searching ? l10n.searchFailed : l10n.meteoritesLoadFailed);
-        }
+        final l10n = AppLocalizations.of(context);
+        _announceResult(
+          filters,
+          fromOnDisplay,
+          !narrowed
+              ? null
+              : searching
+              ? l10n.searchFailed
+              : l10n.meteoritesLoadFailed,
+        );
       },
     );
+  }
+
+  /// Announces a query's [result], if any. After the On Display tile, the
+  /// tile's new state comes first, in the app's language, even with no
+  /// result to say (the unfiltered list).
+  void _announceResult(
+    MeteoriteFilters filters,
+    bool fromOnDisplay,
+    String? result,
+  ) {
+    if (!fromOnDisplay) {
+      if (result != null) _announce(result);
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final state = filters.onDisplayOnly ? l10n.onDisplayOn : l10n.onDisplayOff;
+    _announce(result == null ? state : '$state $result');
   }
 
   /// Every new result set is announced, even with an unchanged count
@@ -215,10 +251,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         children: [
           MeteoriteSearchField(controller: _searchText, onSearch: _onSearch),
           const SizedBox(height: 8),
-          NavTile(
-            icon: Icons.visibility_outlined,
-            title: l10n.onDisplayTitle,
-            builder: (_) => const OnDisplayScreen(),
+          // A switch, so "on" is a shape and its semantics are toggled. Its
+          // value is the applied filter, so the tile, the panel's switch and
+          // the badge always agree (on display POST-1, 5b1).
+          SwitchListTile(
+            secondary: const Icon(Icons.visibility_outlined),
+            title: Text(l10n.onDisplayTitle),
+            value: _filters.onDisplayOnly,
+            onChanged: _toggleOnDisplay,
           ),
           NavTile(
             icon: Icons.star_outline,

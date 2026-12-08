@@ -301,13 +301,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onDisplayTitle => 'En exhibición';
 
   @override
+  String get onDisplayOn => 'En exhibición activado.';
+
+  @override
+  String get onDisplayOff => 'En exhibición desactivado.';
+
+  @override
   String get similarTitle => 'Meteoritos similares';
 
   @override
   String get model3dTitle => 'Modelo 3D';
-
-  @override
-  String get noResults => 'No se encontraron meteoritos';
 
   @override
   String get notIndicated => '[NO INDICADO]';
