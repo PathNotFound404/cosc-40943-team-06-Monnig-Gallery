@@ -74,6 +74,15 @@
   "favoriteRemoved": "Removed from favorites",
   "favoriteSaveFailed": "The favorite could not be saved.",
   "favoriteRemoveFailed": "The favorite could not be removed.",
+  "favoritesEmpty": "You have no favorites yet.",
+  "favoritesEmptyHowTo": "Open a meteorite and select the star to save it.",
+  "favoritesUnreadable": "Your favorites could not be read.",
+  "favoritesLoadFailed": "Your favorites could not be loaded.",
+  "favoriteRemoveNamed": "Remove {name} from favorites",
+  "@favoriteRemoveNamed": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "undo": "Undo",
   "onDisplayTitle": "On Display",
   "similarTitle": "Similar Meteorites",
   "model3dTitle": "3D Model",

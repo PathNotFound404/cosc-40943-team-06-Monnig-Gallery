@@ -66,14 +66,29 @@ class Favorites extends ChangeNotifier {
   /// The read at launch failed, so the stored list must not be overwritten
   /// until it has been read (dat.md, Key decisions).
   bool _unreadable = false;
-  bool _saving = false;
+
+  /// A load or a toggle is reading or writing the store. Only one runs at a
+  /// time, so neither can overwrite the other's list (dat.md, View
+  /// favorites).
+  bool _busy = false;
 
   /// Whether [monnigNumber] is a favorite.
   bool contains(String monnigNumber) => _numbers.contains(monnigNumber);
 
-  /// Loads the saved favorites. Call once at startup. Never throws: if the
-  /// device cannot be read, the list is empty and marked unreadable.
+  /// Whether there are no favorites in memory (`UC-DAT-view-favorites` 2a).
+  /// Also true while [isUnreadable], so check that first.
+  bool get isEmpty => _numbers.isEmpty;
+
+  /// Whether the last read of the device failed (`UC-DAT-view-favorites` 2b).
+  bool get isUnreadable => _unreadable;
+
+  /// Loads the saved favorites: once at startup, and again when the visitor
+  /// tries again (`UC-DAT-view-favorites` 2b2). Never throws: if the device
+  /// cannot be read, the list is empty and marked unreadable. While a toggle
+  /// is saving it does nothing, because that toggle reads the list itself.
   Future<void> load() async {
+    if (_busy) return;
+    _busy = true;
     try {
       _numbers = LinkedHashSet.of(await _store.load());
       _unreadable = false;
@@ -81,16 +96,18 @@ class Favorites extends ChangeNotifier {
       debugPrint('Favorites: cannot read favorites: $error');
       _numbers = LinkedHashSet<String>();
       _unreadable = true;
+    } finally {
+      _busy = false;
     }
     notifyListeners();
   }
 
   /// Saves [monnigNumber] if it is not a favorite, and removes it if it is
-  /// (step 2, 2a). While another toggle is saving, returns
-  /// [FavoriteToggle.ignored] and does nothing.
+  /// (step 2, 2a). While another toggle is saving, or a load is reading,
+  /// returns [FavoriteToggle.ignored] and does nothing.
   Future<FavoriteToggle> toggle(String monnigNumber) async {
-    if (_saving) return FavoriteToggle.ignored;
-    _saving = true;
+    if (_busy) return FavoriteToggle.ignored;
+    _busy = true;
     try {
       if (_unreadable) {
         // Every star showed "Save favorite", so the visitor asked to save:
@@ -123,7 +140,7 @@ class Favorites extends ChangeNotifier {
       notifyListeners();
       return wasFavorite ? FavoriteToggle.removed : FavoriteToggle.added;
     } finally {
-      _saving = false;
+      _busy = false;
     }
   }
 }

@@ -20,6 +20,26 @@ class _HeldStore extends InMemoryFavoritesStore {
   }
 }
 
+/// A store whose reads can be held open until released.
+class _HeldReadStore extends InMemoryFavoritesStore {
+  _HeldReadStore([super.saved]);
+
+  int saves = 0;
+  Completer<void>? holdRead;
+
+  @override
+  Future<List<String>> load() async {
+    await holdRead?.future;
+    return super.load();
+  }
+
+  @override
+  Future<void> save(List<String> monnigNumbers) async {
+    saves++;
+    await super.save(monnigNumbers);
+  }
+}
+
 Future<Favorites> _launch(FavoritesStore store) async {
   final favorites = Favorites(store);
   await favorites.load();
@@ -145,5 +165,60 @@ void main() {
     expect(store.saves, 1);
     expect(changes, 1);
     expect(store.saved, ['M1.1']);
+  });
+
+  group('UC-DAT-view-favorites: load and toggle together', () {
+    test('isEmpty and isUnreadable follow each load', () async {
+      final store = InMemoryFavoritesStore(['M1.1']);
+      final favorites = await _launch(store);
+      expect(favorites.isEmpty, isFalse);
+      expect(favorites.isUnreadable, isFalse);
+
+      store.failReads = true;
+      await favorites.load();
+      expect(favorites.isEmpty, isTrue);
+      expect(favorites.isUnreadable, isTrue);
+
+      store
+        ..failReads = false
+        ..saved = [];
+      await favorites.load();
+      expect(favorites.isEmpty, isTrue);
+      expect(favorites.isUnreadable, isFalse);
+
+      store.saved = ['M2.1'];
+      await favorites.load();
+      expect(favorites.isEmpty, isFalse);
+      expect(favorites.contains('M2.1'), isTrue);
+    });
+
+    test('a load while a toggle is saving reads nothing and keeps the '
+        "toggle's result", () async {
+      final store = _HeldStore(['M1.1']);
+      final favorites = await _launch(store);
+      store.hold = Completer<void>();
+      final toggle = favorites.toggle('M2.1');
+      store.saved = ['M9.1']; // What a stray read would find.
+      await favorites.load();
+      store.hold!.complete();
+      expect(await toggle, FavoriteToggle.added);
+      expect(favorites.contains('M2.1'), isTrue);
+      expect(favorites.contains('M9.1'), isFalse);
+    });
+
+    test(
+      'a toggle while a load is reading is ignored and saves nothing',
+      () async {
+        final store = _HeldReadStore(['M1.1']);
+        final favorites = await _launch(store);
+        store.holdRead = Completer<void>();
+        final load = favorites.load();
+        expect(await favorites.toggle('M2.1'), FavoriteToggle.ignored);
+        store.holdRead!.complete();
+        await load;
+        expect(store.saves, 0);
+        expect(favorites.contains('M2.1'), isFalse);
+      },
+    );
   });
 }

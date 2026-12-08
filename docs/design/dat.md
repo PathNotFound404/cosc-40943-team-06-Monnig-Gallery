@@ -383,7 +383,7 @@ classDiagram
   - `toggle` is reused unchanged: its API contract row already allowed View favorites to call it.
 - [`app/lib/collection/screens/database_screen.dart`](../../app/lib/collection/screens/database_screen.dart): **unchanged**. Its Favorites `NavTile` already pushes `FavoritesScreen` (Trigger).
 - l10n, `app_en.arb` and `app_es.arb` (changed, for view favorites): "You have no favorites yet.", "Open a meteorite and select the star to save it.", "Your favorites could not be read.", "Your favorites could not be loaded.", "Remove {name} from favorites", and "Undo". It reuses `favoritesTitle`, `favoriteRemoved`, `favoriteSaved`, `favoriteRemoveFailed` and `favoriteSaveFailed`. The Spanish is drafted for the `OI-9` reviewer.
-- Test support: unchanged. The harnesses already accept a `FavoritesStore`, and `InMemoryFavoritesStore` can fail reads and saves.
+- Test support: unchanged. The harnesses already accept a `FavoritesStore`, and `InMemoryFavoritesStore` can fail reads and saves. **As built:** the "kept current" test saves a favorite through `Favorites` itself while the screen is open, which is what a star on the Map tab does, rather than driving a view on the Map tab.
 
 ## Sequence
 
