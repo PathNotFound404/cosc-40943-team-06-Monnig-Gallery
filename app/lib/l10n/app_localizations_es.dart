@@ -398,9 +398,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapTheater => 'Teatro';
 
   @override
-  String get sectionLoadFailed => 'No se pudo cargar esta sección.';
-
-  @override
   String get sectionNoDisplays =>
       'No hay vitrinas registradas para esta sección.';
 

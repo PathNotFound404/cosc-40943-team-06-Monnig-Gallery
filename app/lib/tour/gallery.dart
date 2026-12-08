@@ -86,7 +86,7 @@ String _id(Object? json) => json is String || json is num ? '$json'.trim() : '';
 
 /// A meteorite in a display that is **not in the database**, listed in
 /// `sections.json` by name only. It is shown by name and cannot be selected
-/// (`UC-TOUR-browse-gallery-section` 4d, `UC-TOUR-view-exhibit` 4b).
+/// (`UC-TOUR-view-exhibit` 4b).
 ///
 /// Meteorites that are in the database are not listed here: each record in
 /// `meteorites.json` names its own section and display, and the tour reads
