@@ -6,24 +6,27 @@ import '../../l10n/app_localizations.dart';
 import '../../shared/content_error_view.dart';
 import '../../shared/placeholder_page.dart';
 import '../meteorite.dart';
+import '../meteorite_filters.dart';
 import '../meteorite_repository.dart';
 import '../meteorite_search.dart';
 import 'favorites_screen.dart';
-import 'filter_screen.dart';
+import 'filter_panel.dart';
 import 'meteorite_list_item.dart';
 import 'meteorite_search_field.dart';
 import 'on_display_screen.dart';
 
 /// The Meteorite Database screen, the Database tab's first screen
-/// (`UC-DAT-browse-database`, `UC-DAT-search-database`).
+/// (`UC-DAT-browse-database`, `UC-DAT-search-database`,
+/// `UC-DAT-filter-database`).
 ///
 /// One scroll view: a header that scrolls with the list (the search box and
 /// the On Display and Favorites tiles, hand-offs to their own use cases, *a),
 /// then exactly one of four states: loading, load failed (3a), no meteorites
 /// (3b), or the list, whose rows are built only as they scroll into view
-/// (steps 5–6). While a search is active the four states are search's:
-/// loading, search failed (5a), no matches (5b), or a count line and the
-/// matches. The screen stays mounted while the visitor opens a meteorite or
+/// (steps 5–6). The search text and the applied filters are one query. While
+/// either is set, the four states are the query's: loading, failed (search
+/// 5a, filter 6a), no matches (search 5b, filter 6b), or a count line and
+/// the matches. The screen stays mounted while the visitor opens a meteorite or
 /// switches tabs, so the list, the search text and the place in the list are
 /// kept without loading again (browse 8a, *b; search 8a, *a).
 class DatabaseScreen extends StatefulWidget {
@@ -51,6 +54,12 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   String _appliedFold = '';
 
   bool get _searching => _appliedFold.isNotEmpty;
+
+  /// The applied filters, the query's other half (`UC-DAT-filter-database`).
+  MeteoriteFilters _filters = MeteoriteFilters.none;
+
+  /// Search text or filters: the list is narrowed and shows a count.
+  bool get _narrowed => _searching || !_filters.isEmpty;
 
   /// Only the latest query may change the screen (search 3a1).
   int _queryId = 0;
@@ -80,39 +89,68 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     setState(_runQuery);
   }
 
+  /// The filter panel returned [filters] (filter step 5), or the visitor
+  /// cleared them (filter 6b2). Filters equal to the applied ones change
+  /// nothing, so the list keeps its place.
+  void _applyFilters(MeteoriteFilters filters) {
+    if (filters == _filters) return;
+    _filters = filters;
+    setState(_runQuery);
+  }
+
+  /// Step 1: the panel opens with the applied filters. Null (4a) changes
+  /// nothing. It may open while a query loads; applying starts a newer one,
+  /// and the sequence number drops the older result.
+  Future<void> _openFilters() async {
+    final result = await FilterPanel.show(context, _filters);
+    if (!mounted || result == null) return;
+    _applyFilters(result);
+  }
+
   /// Shows the loading state, gets every meteorite from the Content
-  /// Repository (cached after the first load), and narrows it by the search
-  /// text. Text that folds to empty is no search: the unsearched list, with
-  /// no count (search 3b1, 3c1). A new result set starts at the top.
+  /// Repository (cached after the first load), and narrows it by the applied
+  /// filters, then by the search text. With neither, it is the unnarrowed
+  /// list, with no count (search 3b1, 3c1; filter 4b1). A new result set
+  /// starts at the top.
   void _runQuery() {
     final id = ++_queryId;
     final text = _appliedText;
+    final filters = _filters;
     final searching = _searching;
+    final narrowed = _narrowed;
     _state = _LoadState.loading;
     if (_scroll.hasClients) _scroll.jumpTo(0);
     context.read<MeteoriteRepository>().getAll().then(
       (meteorites) {
         if (!mounted || id != _queryId) return;
-        final results = MeteoriteSearch.apply(meteorites, text) ?? meteorites;
+        // Filters first, then search, so search's order wins when there is
+        // text (filter step 7; dat.md, Key decisions).
+        final filtered = filters.apply(meteorites);
+        final results = MeteoriteSearch.apply(filtered, text) ?? filtered;
         setState(() {
           _meteorites = results;
           _state = _LoadState.loaded;
         });
-        if (searching) {
+        if (narrowed) {
           final l10n = AppLocalizations.of(context);
           _announce(
-            results.isEmpty
+            results.isNotEmpty
+                ? l10n.meteoritesFound(results.length)
+                : filters.isEmpty
                 ? l10n.noSearchMatches
-                : l10n.meteoritesFound(results.length),
+                : l10n.noFilterMatches,
           );
         }
       },
-      // The repository's ContentLoadException (browse 3a, search 5a). Its
-      // message is never shown (architecture §8.2.1).
+      // The repository's ContentLoadException (browse 3a, search 5a,
+      // filter 6a). Its message is never shown (architecture §8.2.1).
       onError: (Object _) {
         if (!mounted || id != _queryId) return;
         setState(() => _state = _LoadState.failed);
-        if (searching) _announce(AppLocalizations.of(context).searchFailed);
+        if (narrowed) {
+          final l10n = AppLocalizations.of(context);
+          _announce(searching ? l10n.searchFailed : l10n.meteoritesLoadFailed);
+        }
       },
     );
   }
@@ -127,16 +165,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     );
   }
 
-  /// Browse 3a2 and search 5a2: Try again runs the query again for the text
-  /// in the box, which was kept.
+  /// Browse 3a2, search 5a2 and filter 6a2: Try again runs the query again
+  /// for the text in the box and the applied filters, which were kept.
   void _retry() {
     _appliedText = _searchText.text;
     _appliedFold = MeteoriteSearch.fold(_appliedText);
     setState(_runQuery);
   }
-
-  void _push(WidgetBuilder builder) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: builder));
 
   @override
   Widget build(BuildContext context) {
@@ -145,11 +180,18 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       appBar: AppBar(
         title: Text(l10n.databaseTitle),
         actions: [
-          // In the app bar, so it is always visible (*a, filter hand-off).
+          // In the app bar, so it is always visible, in every state (browse
+          // *a, filter 6a2). The badge counts the active filters (POST-1).
           IconButton(
-            tooltip: l10n.filter,
-            icon: const Icon(Icons.filter_list),
-            onPressed: () => _push((_) => const FilterScreen()),
+            tooltip: l10n.filterButtonLabel(_filters.activeCount),
+            icon: ExcludeSemantics(
+              child: Badge.count(
+                count: _filters.activeCount,
+                isLabelVisible: _filters.activeCount > 0,
+                child: const Icon(Icons.filter_list),
+              ),
+            ),
+            onPressed: _openFilters,
           ),
         ],
       ),
@@ -206,6 +248,24 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
             onRetry: _retry,
           ),
         );
+      case _LoadState.loaded when _meteorites.isEmpty && !_filters.isEmpty:
+        // Filter 6b1 and search 5b1 with filters: the filters' message, with
+        // a control that clears them and keeps the search text (6b2).
+        return SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Text(l10n.noFilterMatches, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => _applyFilters(MeteoriteFilters.none),
+                  child: Text(l10n.clearFilters),
+                ),
+              ],
+            ),
+          ),
+        );
       case _LoadState.loaded when _meteorites.isEmpty:
         // Browse 3b1 and search 5b1: a message, never an empty list.
         return SliverToBoxAdapter(
@@ -225,8 +285,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           itemBuilder: (context, index) =>
               MeteoriteListItem(meteorite: _meteorites[index]),
         );
-        if (!_searching) return list;
-        // Search step 6: how many were found, then the matches.
+        if (!_narrowed) return list;
+        // Search step 6 and filter step 7: how many were found, then the
+        // matches.
         return SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(

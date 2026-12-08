@@ -67,6 +67,28 @@
   "searchFailed": "The search could not be completed.",
   "filter": "Filter",
   "filterTitle": "Filter Meteorites",
+  "filterButtonLabel": "{count, plural, =0{Filter} other{Filter, {count} active}}",
+  "@filterButtonLabel": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "noFilterMatches": "No meteorites match current filters.",
+  "clearFilters": "Clear filters",
+  "filterClass": "Class",
+  "filterGroup": "Group",
+  "filterComposition": "Composition",
+  "filterCountry": "Country found",
+  "filterYear": "Year found",
+  "filterOnDisplayOnly": "On display only",
+  "filterAll": "All",
+  "filterApply": "Apply",
+  "filterClearAll": "Clear all",
+  "filterFrom": "From",
+  "filterTo": "To",
+  "noValueMatches": "No value matches",
+  "yearRangeValue": "{from} to {to}",
+  "@yearRangeValue": {
+    "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } }
+  },
   "favoritesTitle": "Favorites",
   "favoriteSave": "Save favorite",
   "favoriteRemove": "Remove favorite",

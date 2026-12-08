@@ -58,6 +58,20 @@ void main() {
       '9' * 1000,
     ]) {
       expect(FoundDate.format(value, 'en'), isNull, reason: '$value');
+      // The filter gives no year exactly where the view shows none
+      // (UC-DAT-filter-database 6c).
+      expect(FoundDate.year(value), isNull, reason: '$value');
     }
+  });
+
+  test('the year is the date\'s year, never the leading time of day', () {
+    // UC-DAT-filter-database: the first four digits of "1105hrs, ..." are
+    // a time, not the year (dat.md, Components).
+    expect(FoundDate.year('1951'), 1951);
+    expect(FoundDate.year('1952-06'), 1952);
+    expect(FoundDate.year('1952-06-10'), 1952);
+    expect(FoundDate.year('1105hrs, June 10, 1952'), 1952);
+    expect(FoundDate.year('0105 hrs. Feb, 8, 1969'), 1969);
+    expect(FoundDate.year('July, 1959'), 1959);
   });
 }
