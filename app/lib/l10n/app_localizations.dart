@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your language, text size, and color mode will return to their defaults.'**
+  /// **'Your language, text size, and color mode will return to their defaults. Your favorites are kept.'**
   String get resetConfirmMessage;
 
   /// No description provided for @resetConfirm.
@@ -541,6 +541,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorites'**
   String get favoritesTitle;
+
+  /// No description provided for @favoriteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save favorite'**
+  String get favoriteSave;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove favorite'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoriteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to favorites'**
+  String get favoriteSaved;
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
+  String get favoriteRemoved;
+
+  /// No description provided for @favoriteSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The favorite could not be saved.'**
+  String get favoriteSaveFailed;
+
+  /// No description provided for @favoriteRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The favorite could not be removed.'**
+  String get favoriteRemoveFailed;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no favorites yet.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesEmptyHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a meteorite and select the star to save it.'**
+  String get favoritesEmptyHowTo;
+
+  /// No description provided for @favoritesUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites could not be read.'**
+  String get favoritesUnreadable;
+
+  /// No description provided for @favoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites could not be loaded.'**
+  String get favoritesLoadFailed;
+
+  /// No description provided for @favoriteRemoveNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from favorites'**
+  String favoriteRemoveNamed(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 
   /// No description provided for @onDisplayTitle.
   ///
@@ -925,12 +997,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theater'**
   String get mapTheater;
-
-  /// No description provided for @sectionLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This section could not be loaded.'**
-  String get sectionLoadFailed;
 
   /// No description provided for @sectionNoDisplays.
   ///

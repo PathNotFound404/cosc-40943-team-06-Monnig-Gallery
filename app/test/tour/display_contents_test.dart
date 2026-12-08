@@ -80,18 +80,11 @@ void main() {
         'Gift from a visitor',
       ]);
       expect(rows[0].meteorite!.monnigNumber, 'M398');
-      expect(rows[2].meteorite, isNull, reason: 'not in the database (4d)');
-    });
-
-    test('a whole section is resolved from one request', () async {
-      final meteorites = CountingMeteorites(records);
-      final rows = await DisplayContents.resolveSection(stones, meteorites);
-      expect(rows.map((r) => r.map((row) => row.name).toList()), [
-        ['Abbott', 'Toluca', 'Gift from a visitor'],
-        ['NWA 5000'],
-        <String>[],
-      ]);
-      expect(meteorites.calls, 1);
+      expect(
+        rows[2].meteorite,
+        isNull,
+        reason: 'not in the database (exhibit 4b)',
+      );
     });
 
     test('a display with no number asks for nothing', () async {

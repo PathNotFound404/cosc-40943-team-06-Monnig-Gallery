@@ -12,10 +12,17 @@ import 'meteorite_detail_screen.dart';
 ///
 /// Every list of meteorites in the app uses this row, so a meteorite looks
 /// the same everywhere.
+///
+/// A [trailing] control, such as View favorites' remove star, replaces the
+/// chevron and sits outside the row's semantics node, so it is a control of
+/// its own with its own label (dat.md, View favorites).
 class MeteoriteListItem extends StatelessWidget {
-  const MeteoriteListItem({super.key, required this.meteorite});
+  const MeteoriteListItem({super.key, required this.meteorite, this.trailing});
 
   final Meteorite meteorite;
+
+  /// A control at the end of the row, in place of the chevron.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +36,7 @@ class MeteoriteListItem extends StatelessWidget {
 
     // One semantics node per row, labeled with the name; the thumbnail adds
     // nothing (USE-screen-reader, use case Accessibility note).
-    return Semantics(
+    final row = Semantics(
       container: true,
       button: true,
       label: name,
@@ -42,9 +49,18 @@ class MeteoriteListItem extends StatelessWidget {
         // No maxLines and no ellipsis: the name wraps onto as many lines as
         // it needs at every text size (USE-text-scaling).
         title: Text(name),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: trailing == null ? const Icon(Icons.chevron_right) : null,
         onTap: open,
       ),
+    );
+    final control = trailing;
+    if (control == null) return row;
+    return Row(
+      children: [
+        Expanded(child: row),
+        control,
+        const SizedBox(width: 8),
+      ],
     );
   }
 }

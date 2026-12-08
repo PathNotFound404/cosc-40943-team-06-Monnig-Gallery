@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/l10n/app_localizations.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
@@ -78,6 +79,7 @@ Future<void> _pumpToluca(WidgetTester tester, FakeSpeechService speech) async {
   await tester.pumpWidget(
     MonnigApp(
       preferences: await _preferences(AppLanguage.english),
+      favorites: Favorites(InMemoryFavoritesStore()),
       speech: speech,
       interruptions: FakeAudioInterruptions(),
       meteorites: FakeMeteoriteRepository(),

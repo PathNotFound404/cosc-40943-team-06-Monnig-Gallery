@@ -74,9 +74,8 @@ class _SelfGuidedTourScreenState extends State<SelfGuidedTourScreen> {
           _status = _Status.offer;
         });
         _announce(
-          AppLocalizations.of(
-            context,
-          ).tourResumeOffer(_sectionName(places[resume])),
+          AppLocalizations.of(context)
+              .tourResumeOffer(_sectionName(places[resume])),
         );
       } else {
         _show(0, entering: false);
@@ -230,8 +229,7 @@ class _SelfGuidedTourScreenState extends State<SelfGuidedTourScreen> {
         style: theme.textTheme.labelLarge,
       ),
       const SizedBox(height: 12),
-      // A fresh SectionDetails per section: it loads its own meteorites, and
-      // its own load failure shows inside it.
+      // A fresh SectionDetails per section.
       SectionDetails(
         key: ValueKey('${place.section.id}#$_index'),
         room: place.room,
@@ -267,7 +265,10 @@ class _SelfGuidedTourScreenState extends State<SelfGuidedTourScreen> {
             const Divider(height: 1),
             SafeArea(
               top: false,
-              child: Padding(padding: const EdgeInsets.all(12), child: controls),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: controls,
+              ),
             ),
           ],
         );
@@ -347,7 +348,11 @@ class _TourControls extends StatelessWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [next, const SizedBox(height: _gap), previous],
+          children: [
+            next,
+            const SizedBox(height: _gap),
+            previous,
+          ],
         );
       },
     );

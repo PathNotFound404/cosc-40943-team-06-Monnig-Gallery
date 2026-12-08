@@ -40,7 +40,7 @@
   "retakeConfirm": "Retake",
   "resetPreferences": "Reset preferences",
   "resetConfirmTitle": "Reset preferences?",
-  "resetConfirmMessage": "Your language, text size, and color mode will return to their defaults.",
+  "resetConfirmMessage": "Your language, text size, and color mode will return to their defaults. Your favorites are kept.",
   "resetConfirm": "Reset",
   "resetFailed": "The reset did not complete. Please try again.",
   "resetDone": "Preferences reset to defaults",
@@ -90,6 +90,21 @@
     "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } }
   },
   "favoritesTitle": "Favorites",
+  "favoriteSave": "Save favorite",
+  "favoriteRemove": "Remove favorite",
+  "favoriteSaved": "Saved to favorites",
+  "favoriteRemoved": "Removed from favorites",
+  "favoriteSaveFailed": "The favorite could not be saved.",
+  "favoriteRemoveFailed": "The favorite could not be removed.",
+  "favoritesEmpty": "You have no favorites yet.",
+  "favoritesEmptyHowTo": "Open a meteorite and select the star to save it.",
+  "favoritesUnreadable": "Your favorites could not be read.",
+  "favoritesLoadFailed": "Your favorites could not be loaded.",
+  "favoriteRemoveNamed": "Remove {name} from favorites",
+  "@favoriteRemoveNamed": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "undo": "Undo",
   "onDisplayTitle": "On Display",
   "similarTitle": "Similar Meteorites",
   "model3dTitle": "3D Model",
@@ -163,7 +178,6 @@
   "mapExit": "Exit",
   "mapTheater": "Theater",
 
-  "sectionLoadFailed": "This section could not be loaded.",
   "sectionNoDisplays": "No displays are listed for this section.",
 
   "exhibitLoadFailed": "This exhibit could not be loaded.",

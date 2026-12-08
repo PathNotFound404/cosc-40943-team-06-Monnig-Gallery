@@ -128,7 +128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetConfirmMessage =>
-      'Your language, text size, and color mode will return to their defaults.';
+      'Your language, text size, and color mode will return to their defaults. Your favorites are kept.';
 
   @override
   String get resetConfirm => 'Reset';
@@ -254,6 +254,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoritesTitle => 'Favorites';
+
+  @override
+  String get favoriteSave => 'Save favorite';
+
+  @override
+  String get favoriteRemove => 'Remove favorite';
+
+  @override
+  String get favoriteSaved => 'Saved to favorites';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get favoriteSaveFailed => 'The favorite could not be saved.';
+
+  @override
+  String get favoriteRemoveFailed => 'The favorite could not be removed.';
+
+  @override
+  String get favoritesEmpty => 'You have no favorites yet.';
+
+  @override
+  String get favoritesEmptyHowTo =>
+      'Open a meteorite and select the star to save it.';
+
+  @override
+  String get favoritesUnreadable => 'Your favorites could not be read.';
+
+  @override
+  String get favoritesLoadFailed => 'Your favorites could not be loaded.';
+
+  @override
+  String favoriteRemoveNamed(String name) {
+    return 'Remove $name from favorites';
+  }
+
+  @override
+  String get undo => 'Undo';
 
   @override
   String get onDisplayTitle => 'On Display';
@@ -452,9 +491,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapTheater => 'Theater';
-
-  @override
-  String get sectionLoadFailed => 'This section could not be loaded.';
 
   @override
   String get sectionNoDisplays => 'No displays are listed for this section.';
