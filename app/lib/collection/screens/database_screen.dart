@@ -10,7 +10,7 @@ import '../meteorite_filters.dart';
 import '../meteorite_repository.dart';
 import '../meteorite_search.dart';
 import 'favorites_screen.dart';
-import 'filter_screen.dart';
+import 'filter_panel.dart';
 import 'meteorite_list_item.dart';
 import 'meteorite_search_field.dart';
 import 'on_display_screen.dart';
@@ -98,6 +98,15 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     setState(_runQuery);
   }
 
+  /// Step 1: the panel opens with the applied filters. Null (4a) changes
+  /// nothing. It may open while a query loads; applying starts a newer one,
+  /// and the sequence number drops the older result.
+  Future<void> _openFilters() async {
+    final result = await FilterPanel.show(context, _filters);
+    if (!mounted || result == null) return;
+    _applyFilters(result);
+  }
+
   /// Shows the loading state, gets every meteorite from the Content
   /// Repository (cached after the first load), and narrows it by the applied
   /// filters, then by the search text. With neither, it is the unnarrowed
@@ -164,9 +173,6 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     setState(_runQuery);
   }
 
-  void _push(WidgetBuilder builder) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: builder));
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -185,7 +191,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                 child: const Icon(Icons.filter_list),
               ),
             ),
-            onPressed: () => _push((_) => const FilterScreen()),
+            onPressed: _openFilters,
           ),
         ],
       ),

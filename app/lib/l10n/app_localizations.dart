@@ -458,6 +458,84 @@ abstract class AppLocalizations {
   /// **'Clear filters'**
   String get clearFilters;
 
+  /// No description provided for @filterClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get filterClass;
+
+  /// No description provided for @filterGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get filterGroup;
+
+  /// No description provided for @filterComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Composition'**
+  String get filterComposition;
+
+  /// No description provided for @filterCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country found'**
+  String get filterCountry;
+
+  /// No description provided for @filterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year found'**
+  String get filterYear;
+
+  /// No description provided for @filterOnDisplayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'On display only'**
+  String get filterOnDisplayOnly;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get filterApply;
+
+  /// No description provided for @filterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get filterClearAll;
+
+  /// No description provided for @filterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get filterFrom;
+
+  /// No description provided for @filterTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get filterTo;
+
+  /// No description provided for @noValueMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No value matches'**
+  String get noValueMatches;
+
+  /// No description provided for @yearRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String yearRangeValue(String from, String to);
+
   /// No description provided for @favoritesTitle.
   ///
   /// In en, this message translates to:

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/screens/database_screen.dart';
-import 'package:monnig_gallery/collection/screens/filter_screen.dart';
+import 'package:monnig_gallery/collection/screens/filter_panel.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_detail_screen.dart';
 import 'package:monnig_gallery/collection/screens/meteorite_list_item.dart';
 import 'package:monnig_gallery/preferences/screens/settings_screen.dart';
@@ -222,7 +222,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Filter'));
       await tester.pumpAndSettle();
-      expect(find.byType(FilterScreen), findsOneWidget);
+      expect(find.byType(FilterPanel), findsOneWidget);
     },
   );
 

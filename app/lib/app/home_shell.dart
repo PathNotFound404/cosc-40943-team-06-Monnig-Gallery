@@ -68,8 +68,12 @@ class _HomeShellState extends State<HomeShell> {
     } else {
       if (_index == _settings && !await _mayLeaveSettings()) return;
       if (!mounted) return;
-      // An open dropdown menu does not survive leaving its tab.
-      _navigatorKeys[_index].currentState?.popUntil((r) => r is! PopupRoute);
+      // An open dropdown menu does not survive leaving its tab. The filter
+      // panel's sheet does, with its unapplied changes
+      // (UC-DAT-filter-database *a).
+      _navigatorKeys[_index].currentState?.popUntil(
+        (r) => r is! PopupRoute || r is ModalBottomSheetRoute,
+      );
       // Reading stops with the screen it was on (`FR-TTS-stop-on-leave`).
       context.read<SpeechService>().stop();
       // The tabs stay mounted, so a focused text box (the Database screen's
