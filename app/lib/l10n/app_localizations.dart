@@ -482,6 +482,42 @@ abstract class AppLocalizations {
   /// **'The favorite could not be removed.'**
   String get favoriteRemoveFailed;
 
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no favorites yet.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesEmptyHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a meteorite and select the star to save it.'**
+  String get favoritesEmptyHowTo;
+
+  /// No description provided for @favoritesUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites could not be read.'**
+  String get favoritesUnreadable;
+
+  /// No description provided for @favoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites could not be loaded.'**
+  String get favoritesLoadFailed;
+
+  /// No description provided for @favoriteRemoveNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from favorites'**
+  String favoriteRemoveNamed(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @onDisplayTitle.
   ///
   /// In en, this message translates to:

@@ -216,6 +216,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoriteRemoveFailed => 'The favorite could not be removed.';
 
   @override
+  String get favoritesEmpty => 'You have no favorites yet.';
+
+  @override
+  String get favoritesEmptyHowTo =>
+      'Open a meteorite and select the star to save it.';
+
+  @override
+  String get favoritesUnreadable => 'Your favorites could not be read.';
+
+  @override
+  String get favoritesLoadFailed => 'Your favorites could not be loaded.';
+
+  @override
+  String favoriteRemoveNamed(String name) {
+    return 'Remove $name from favorites';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get onDisplayTitle => 'On Display';
 
   @override

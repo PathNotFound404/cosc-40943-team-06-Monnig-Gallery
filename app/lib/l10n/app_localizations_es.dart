@@ -217,6 +217,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get favoriteRemoveFailed => 'No se pudo quitar el favorito.';
 
   @override
+  String get favoritesEmpty => 'Todavía no tienes favoritos.';
+
+  @override
+  String get favoritesEmptyHowTo =>
+      'Abre un meteorito y selecciona la estrella para guardarlo.';
+
+  @override
+  String get favoritesUnreadable => 'No se pudieron leer tus favoritos.';
+
+  @override
+  String get favoritesLoadFailed => 'No se pudieron cargar tus favoritos.';
+
+  @override
+  String favoriteRemoveNamed(String name) {
+    return 'Quitar $name de favoritos';
+  }
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
   String get onDisplayTitle => 'En exhibición';
 
   @override
