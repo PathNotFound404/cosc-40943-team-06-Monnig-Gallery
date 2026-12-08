@@ -12,6 +12,7 @@ import '../catalog_terms.dart';
 import '../found_date.dart';
 import '../meteorite.dart';
 import '../meteorite_repository.dart';
+import 'favorite_star.dart';
 import 'model_3d_screen.dart';
 import 'photo_gallery.dart';
 import 'similar_meteorites_screen.dart';
@@ -26,8 +27,9 @@ import 'similar_meteorites_screen.dart';
 /// or the details.
 ///
 /// Leaving the view, or opening another screen over it, stops reading: that
-/// is `ListenButton`'s job (`FR-TTS-stop-on-leave`). The favorite star, the
-/// Similar tile and the 3D model tile wait on their own use cases.
+/// is `ListenButton`'s job (`FR-TTS-stop-on-leave`). The favorite star is
+/// `UC-DAT-save-favorite`'s; the Similar tile and the 3D model tile wait on
+/// their own use cases.
 class MeteoriteDetailScreen extends StatefulWidget {
   const MeteoriteDetailScreen({super.key, required this.meteorite});
 
@@ -89,12 +91,11 @@ class _MeteoriteDetailScreenState extends State<MeteoriteDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(NotIndicated.format(_meteorite.meteoriteName, l10n)),
+        // The star only once the details show (UC-DAT-save-favorite PRE-1),
+        // last of the actions.
         actions: [
-          IconButton(
-            tooltip: l10n.favoritesTitle,
-            icon: const Icon(Icons.star_outline),
-            onPressed: null,
-          ),
+          if (_status == _Status.loaded)
+            FavoriteStar(monnigNumber: _meteorite.monnigNumber),
         ],
       ),
       // Not a lazy list: scrolling must not dispose the gallery and lose the

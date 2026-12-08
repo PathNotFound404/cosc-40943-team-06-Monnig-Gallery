@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monnig_gallery/app/app.dart';
+import 'package:monnig_gallery/collection/favorites.dart';
 import 'package:monnig_gallery/collection/meteorite.dart';
 import 'package:monnig_gallery/collection/meteorite_repository.dart';
 import 'package:monnig_gallery/preferences/preferences.dart';
@@ -79,6 +80,9 @@ List<Meteorite> syntheticMeteorites(int count) => [
 /// Pumps the whole app, past the survey, with [meteorites] as the content
 /// and [gallery] (by default the fake gallery) as the tour.
 ///
+/// [favorites] is the device's favorites store; by default an empty one. A
+/// test that pumps again with the same store sees a new launch (POST-3).
+///
 /// Every test that needs the whole app builds it here, so a change to
 /// [MonnigApp]'s arguments is made once.
 Future<void> pumpApp(
@@ -87,6 +91,7 @@ Future<void> pumpApp(
   AppLanguage language = AppLanguage.english,
   TextSize textSize = TextSize.medium,
   GalleryRepository? gallery,
+  FavoritesStore? favorites,
 }) async {
   final preferences = Preferences(
     InMemoryPreferencesStore(
@@ -98,9 +103,12 @@ Future<void> pumpApp(
     ),
   );
   await preferences.load();
+  final saved = Favorites(favorites ?? InMemoryFavoritesStore());
+  await saved.load();
   await tester.pumpWidget(
     MonnigApp(
       preferences: preferences,
+      favorites: saved,
       speech: FakeSpeechService(),
       interruptions: FakeAudioInterruptions(),
       meteorites: meteorites,
