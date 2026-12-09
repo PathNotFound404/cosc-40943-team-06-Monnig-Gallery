@@ -2,7 +2,7 @@
   {
     "id": "room-1",
     "name": "Room 1",
-    "description": "Room 1 description",
+    "description": {"en": "Room 1 introduces meteorites: what they are, where they come from, and how people have studied them. Its sections cover the asteroids most meteorites come from, the history of meteorite science, and the three main kinds of meteorite: stones, irons, and stony-irons.", "es": "La Sala 1 presenta los meteoritos: qué son, de dónde vienen y cómo se han estudiado. Sus secciones tratan de los asteroides de los que proviene la mayoría de los meteoritos, la historia de la ciencia de los meteoritos y los tres tipos principales de meteorito: rocosos, metálicos y metalorrocosos."},
     "order": 1,
     "buttonArea": [
       [

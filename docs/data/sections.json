@@ -24,7 +24,7 @@
     {
       "id": "room-1",
       "name": "Room 1",
-      "description": "Room 1 description",
+      "description": {"en": "Room 1 introduces meteorites: what they are, where they come from, and how people have studied them. Its sections cover the asteroids most meteorites come from, the history of meteorite science, and the three main kinds of meteorite: stones, irons, and stony-irons.", "es": "La Sala 1 presenta los meteoritos: qué son, de dónde vienen y cómo se han estudiado. Sus secciones tratan de los asteroides de los que proviene la mayoría de los meteoritos, la historia de la ciencia de los meteoritos y los tres tipos principales de meteorito: rocosos, metálicos y metalorrocosos."},
       "order": 1,
       "sections": [
         {
@@ -54,10 +54,10 @@
         {
           "id": "stones",
           "name": "Stones",
-          "description": "Stones section description",
+          "description": {"en": "Stony meteorites are made mostly of silicate minerals, like rocks on Earth, and are the most common meteorites seen to fall. They fall into two groups: chondrites, which have changed little since the solar system formed, and achondrites, which were melted on the bodies they came from.", "es": "Los meteoritos rocosos están formados sobre todo por minerales de silicato, como las rocas de la Tierra, y son los meteoritos que más a menudo se ven caer. Se dividen en dos grupos: las condritas, que han cambiado poco desde la formación del sistema solar, y las acondritas, que se fundieron en los cuerpos de los que proceden."},
           "order": 3,
           "displays": [
-            {"number": 6, "description": "Display 6 description", "meteorites": []},
+            {"number": 6, "description": {"en": "Chondrites are named for chondrules, small round grains that formed as molten droplets about 4.6 billion years ago. This display shows ordinary chondrites (H, L, and LL), such as Kendleton, which fell in Texas in 1939, and carbonaceous chondrites, such as Murchison, which contains water-bearing minerals and organic compounds.", "es": "Las condritas deben su nombre a los cóndrulos, pequeños granos redondos que se formaron como gotas fundidas hace unos 4600 millones de años. Esta vitrina muestra condritas ordinarias (H, L y LL), como Kendleton, que cayó en Texas en 1939, y condritas carbonáceas, como Murchison, que contiene minerales con agua y compuestos orgánicos."}, "meteorites": []},
             {"number": 7, "description": "Display 7 description", "meteorites": []},
             {"number": 9, "description": "Display 9 description", "meteorites": []}
           ],
