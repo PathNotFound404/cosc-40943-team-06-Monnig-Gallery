@@ -298,13 +298,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDisplayTitle => 'On Display';
 
   @override
+  String get onDisplayOn => 'On Display on.';
+
+  @override
+  String get onDisplayOff => 'On Display off.';
+
+  @override
   String get similarTitle => 'Similar Meteorites';
 
   @override
   String get model3dTitle => '3D Model';
-
-  @override
-  String get noResults => 'No meteorites found';
 
   @override
   String get notIndicated => '[NOT INDICATED]';
