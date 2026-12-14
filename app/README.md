@@ -46,12 +46,12 @@ While it runs: `r` hot reload, `R` hot restart, `q` quit.
 
 Building for iOS needs a Mac with Xcode. On a Mac, run `open -a Simulator`, then `flutter run` and pick the iPhone simulator. From Windows you can only run Android.
 
-### What to expect right now
+### What to expect
 
-- **The setup survey opens on every launch.** Preferences are kept in memory only until the real store is built, so they reset when the app restarts. Finish or Skip to reach the tabs.
-- **Map, Database and Settings tabs.** Screens whose use cases are not built yet (Filter, On Display, meteorite details, Favorites, Similar, 3D model, Visitor information) still use `PlaceholderPage`, which shows chips with the `UC-*` ids still to build.
-- **Works with the real content:** browsing and searching the 2,245 meteorites of the gallery catalog, the on-display list, rooms and sections, and Settings (language, text size, color mode; press Save to apply). Content is bundled in the app; see [Content](#content).
-- **Listen makes no sound.** `FakeSpeechService` prints the text to the debug console instead (look for `FakeSpeechService:`), and the button still steps through Listen, Pause, Resume and Replay.
+- **The setup survey opens on the first launch.** Your answers are saved on the device, so later launches go straight to the tabs. Settings can retake the survey or reset the preferences.
+- **Map, Database and Settings tabs.** Map holds the gallery map, rooms, sections, exhibits and the self-guided tour. Database holds the meteorite list with search, filters, the On Display switch, meteorite details and favorites.
+- **Some screens are still placeholders.** Visitor information, Similar meteorites and 3D model use `PlaceholderPage`, which shows the `UC-*` ids still to build.
+- **Listen uses the device's text-to-speech engine.** On an emulator, install an English or Spanish voice in Android's text-to-speech settings if nothing plays.
 - To try Spanish, pick Español in the survey or in Settings, then press Save.
 
 ## Test
@@ -64,7 +64,7 @@ flutter analyze    # lints; should say "No issues found!"
 
 In VS Code you can also open the **Testing** panel (flask icon) and run tests from there, or click **Run** above a `testWidgets(...)` line.
 
-There is one test so far, `test/app_test.dart`. It starts the app in Spanish with the fakes, checks the tab labels, and checks that the Database tab lists the fake meteorites. Use it as the pattern for new widget tests: build `MonnigApp` with fakes, never the real speech engine (architecture §8.2.10).
+Tests are in `test/`, one folder per area (`collection/`, `preferences/`, `speech/`, `tour/`, `shared/`). Widget tests build `MonnigApp` with the fakes, never the real speech engine (architecture §8.2.10). Start from `test/app_test.dart` and the harnesses (`test/support/collection_harness.dart`, `test/tour/tour_harness.dart`, `test/preferences/settings_harness.dart`).
 
 The first `flutter test` after a fresh checkout can take a few minutes while it compiles; later runs take seconds.
 
@@ -75,26 +75,31 @@ Code is split by use case area (architecture §4, §5.2):
 | Folder | Area | What's there |
 |---|---|---|
 | `lib/app/` | — | `MonnigApp` (providers, theme, locale, text size), `HomeShell` (bottom nav: Map, Database, Settings), `AppTheme` |
-| `lib/preferences/` | `PREF` | `VisitorPreferences`, `PreferencesStore`, `Preferences` (ChangeNotifier); Settings and setup survey screens |
-| `lib/speech/` | `TTS` | `SpeechService`, `FakeSpeechService`, `ListenButton` |
-| `lib/collection/` | `DAT` | `Meteorite`, `MeteoriteRepository`, `FakeMeteoriteRepository`; database screens |
-| `lib/tour/` | `TOUR` | `Room`, `Section`, `GalleryRepository`, `FakeGalleryRepository`; map, room, section, exhibit, tour, visitor info screens |
-| `lib/shared/` | — | `PlaceholderPage`, `NavTile` |
+| `lib/preferences/` | `PREF` | `Preferences` (ChangeNotifier), `PreferencesStore` and `SharedPreferencesStore`; Settings and setup survey screens |
+| `lib/speech/` | `TTS` | `SpeechService`, `FlutterTtsSpeechService`, `ReadingSession`, `ListenButton`, playback controls, voice choice and speed |
+| `lib/collection/` | `DAT` | `Meteorite`, `MeteoriteRepository`, search, filters, `Favorites`; database, detail and favorites screens |
+| `lib/tour/` | `TOUR` | `Room`, `Section`, `GalleryRepository`, walking order; map, room, section, exhibit, tour, visitor info screens |
+| `lib/shared/` | — | Content error view, "[NOT INDICATED]" formatter, localized text, `PlaceholderPage` |
 | `lib/l10n/` | — | `app_en.arb`, `app_es.arb` (gen-l10n; regenerate with `flutter gen-l10n`) |
 
-## Fakes still in use
+## Real implementations and fakes
 
-Real implementations are swapped in at one place, `lib/main.dart`:
+`lib/main.dart` is the one place the real implementations are wired in:
 
-- `InMemoryPreferencesStore` → a `shared_preferences` store (preferences are lost on restart until then, so the setup survey shows on every launch).
-- `FakeSpeechService` → a `flutter_tts` implementation (`KD-flutter-tts`). The fake only prints what it would say.
-- Content is real: `BundledMeteoriteRepository` and `BundledGalleryRepository` read the bundled JSON. `FakeMeteoriteRepository` and `FakeGalleryRepository` remain for tests.
-
-Tests build `MonnigApp` with the fakes directly; see `test/app_test.dart`.
+| Interface | In the app | In tests |
+|---|---|---|
+| Preferences store | `SharedPreferencesStore` | `InMemoryPreferencesStore` |
+| Favorites store | `SharedPreferencesFavoritesStore` | `InMemoryFavoritesStore` |
+| Speech | `FlutterTtsSpeechService` (`KD-flutter-tts`) | `FakeSpeechService` |
+| Audio interruptions | `DeviceAudioInterruptions` | `FakeAudioInterruptions` |
+| Meteorites | `BundledMeteoriteRepository` | `FakeMeteoriteRepository` |
+| Gallery | `BundledGalleryRepository` | `FakeGalleryRepository` |
 
 ## Content
 
-Meteorites, rooms and sections ship inside the app as JSON in `assets/content/` (`KD-bundled-content`). They are **generated** from `docs/data`; don't edit them by hand. After changing anything in `docs/data`, rebuild and commit the output:
+Meteorites, rooms and sections ship inside the app as JSON in `assets/content/` (`KD-bundled-content`). They are **generated** from `docs/data`; don't edit them by hand.
+
+> **Until after the demo:** `assets/content/meteorites.json` was edited by hand so that only the 26 described meteorites are on display, with room, section and display numbers. Don't run `build_content.dart` until then, or the edits are lost (see `CLAUDE.md`). After changing anything in `docs/data`, rebuild and commit the output:
 
 ```sh
 cd app
@@ -106,6 +111,15 @@ The script prints what it wrote and a list of warnings about the source data (co
 Every column of `docs/data` is kept, renamed to camelCase, with values as written ("Unknown" included). Each meteorite has summary fields taken from the catalog (name, class, `onDisplay`, ...), a `specimens` list holding every catalog row for it, and, if it has one, `description`, `picture` (the photo's file name, as text) and `descriptionRecord` (the descriptions file's other columns, which often disagree with the catalog). `onDisplay` is true only if a specimen says exactly "Yes".
 
 Only `BundledMeteoriteRepository` and `BundledGalleryRepository` read these files. Screens ask the repositories, never the assets, so the Spring move to Firestore replaces those two classes and nothing else.
+
+## Build a release APK
+
+```sh
+cd app
+flutter build apk --release
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`, with its SHA-1 fingerprint in `app-release.apk.sha1` beside it. Release 1.0 is signed with the debug key (`android/app/build.gradle.kts`), which is fine for installing by hand but not for an app store. Publish it as a GitHub release with the version from `pubspec.yaml` as the tag (for example `v1.0.0`).
 
 ## Adding a string
 
